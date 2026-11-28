@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from serial-plot!")
+"""시리얼 값을 PC에서 실시간 그래프로 보는 도구."""
+
+__all__: list[str] = []
