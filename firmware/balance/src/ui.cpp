@@ -1,0 +1,196 @@
+#include "ui.h"
+
+#include <M5Unified.h>
+#include <math.h>
+
+namespace {
+
+M5Canvas canvas(&M5.Display);  // 화면 밖에서 그린 뒤 한 번에 옮겨 깜빡임을 없앤다
+bool screenOn = true;
+bool canvasReady = false;
+
+// 상단 오른쪽의 작은 4칸 배터리 아이콘. 충전 중이면 번개를 함께 그린다.
+void drawSmallBattery(int x, int y, int level, bool charging) {
+  constexpr int kW = 40, kH = 18, kBorder = 2, kGap = 2, kCells = 4;
+  constexpr int kNubW = 4, kNubH = 8;
+  auto& d = canvas;
+
+  const int filled = level <= 0 ? 0 : (level + 24) / 25;  // 0~4칸
+  const uint16_t color = filled >= 3 ? TFT_GREEN : filled == 2 ? TFT_YELLOW : TFT_RED;
+
+  for (int i = 0; i < kBorder; ++i) {
+    d.drawRect(x + i, y + i, kW - 2 * i, kH - 2 * i, TFT_WHITE);
+  }
+  d.fillRect(x + kW, y + (kH - kNubH) / 2, kNubW, kNubH, TFT_WHITE);
+
+  const int innerX = x + kBorder + kGap;
+  const int innerY = y + kBorder + kGap;
+  const int innerW = kW - 2 * (kBorder + kGap);
+  const int innerH = kH - 2 * (kBorder + kGap);
+  const int cellW = (innerW - (kCells - 1) * kGap) / kCells;
+  for (int i = 0; i < kCells; ++i) {
+    const int cx = innerX + i * (cellW + kGap);
+    if (i < filled) {
+      d.fillRect(cx, innerY, cellW, innerH, color);
+    } else {
+      d.drawRect(cx, innerY, cellW, innerH, TFT_DARKGREY);
+    }
+  }
+
+  if (charging) {  // 번개 표시
+    const int bx = x + kW + kNubW + 4;
+    const int by = y - 2;
+    d.fillTriangle(bx + 5, by, bx, by + 10, bx + 5, by + 10, TFT_YELLOW);
+    d.fillTriangle(bx + 3, by + 7, bx + 9, by + 7, bx + 1, by + 18, TFT_YELLOW);
+  }
+}
+
+// 충전 화면의 큰 4칸 배터리 아이콘(charge-only 펌웨어와 같은 구성).
+void drawBigBattery(int x, int y, int level, bool charging) {
+  constexpr int kW = 140, kH = 56, kBorder = 4, kGap = 4, kCells = 4;
+  constexpr int kNubW = 10, kNubH = 24;
+  auto& d = canvas;
+
+  const int filled = level <= 0 ? 0 : (level + 24) / 25;  // 0~4칸
+  const uint16_t color = filled >= 3 ? TFT_GREEN : filled == 2 ? TFT_YELLOW : TFT_RED;
+
+  for (int i = 0; i < kBorder; ++i) {
+    d.drawRect(x + i, y + i, kW - 2 * i, kH - 2 * i, TFT_WHITE);
+  }
+  d.fillRect(x + kW, y + (kH - kNubH) / 2, kNubW, kNubH, TFT_WHITE);
+
+  const int innerX = x + kBorder + kGap;
+  const int innerY = y + kBorder + kGap;
+  const int innerW = kW - 2 * (kBorder + kGap);
+  const int innerH = kH - 2 * (kBorder + kGap);
+  const int cellW = (innerW - (kCells - 1) * kGap) / kCells;
+  for (int i = 0; i < kCells; ++i) {
+    const int cx = innerX + i * (cellW + kGap);
+    if (i < filled) {
+      d.fillRect(cx, innerY, cellW, innerH, color);
+    } else {
+      d.drawRect(cx, innerY, cellW, innerH, TFT_DARKGREY);
+    }
+  }
+
+  if (charging) {  // 번개 표시
+    const int bx = x + kW + kNubW + 16;
+    const int by = y + 4;
+    d.fillTriangle(bx + 14, by, bx, by + 28, bx + 14, by + 28, TFT_YELLOW);
+    d.fillTriangle(bx + 10, by + 20, bx + 24, by + 20, bx + 6, by + 48, TFT_YELLOW);
+  }
+}
+
+// 센서 화면: 모드·배터리, 기울기, 가속도·자이로.
+void drawSensorScreen(const UiState& s) {
+  auto& d = canvas;
+  d.fillScreen(TFT_BLACK);
+
+  // 맨 위 줄: 이름, 모드 표시, 작은 배터리 아이콘
+  d.setTextSize(2);
+  d.setTextColor(TFT_WHITE, TFT_BLACK);
+  d.setCursor(10, 8);
+  d.print("Bala2");
+  if (s.mode == Mode::Wired) {
+    d.fillRect(80, 2, 84, 24, TFT_ORANGE);  // 유선 모드 배지
+    d.setTextColor(TFT_WHITE, TFT_ORANGE);
+    d.setCursor(88, 6);
+    d.print("WIRED");
+  } else {
+    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    d.setCursor(88, 6);
+    d.print(modeName(s.mode));
+  }
+  drawSmallBattery(258, 6, s.batteryLevel, s.charging);
+
+  // 가운데: 기울기
+  d.setTextColor(TFT_WHITE, TFT_BLACK);
+  d.setTextSize(2);
+  d.setCursor(10, 48);
+  d.print("TILT");
+  d.setTextSize(4);
+  d.setCursor(10, 72);
+  if (isnan(s.tiltDeg)) {
+    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    d.print("--");
+  } else {
+    d.setTextColor(TFT_CYAN, TFT_BLACK);
+    d.printf("%.1f deg", s.tiltDeg);
+  }
+
+  // 가속도·자이로
+  d.setTextSize(2);
+  d.setCursor(10, 128);
+  if (!s.imu.ok) {
+    d.setTextColor(TFT_RED, TFT_BLACK);
+    d.print("ACC imu fail");
+  } else {
+    d.setTextColor(TFT_WHITE, TFT_BLACK);
+    d.printf("ACC %.2f %.2f %.2f", s.imu.ax, s.imu.ay, s.imu.az);
+  }
+  d.setCursor(10, 160);
+  if (!s.imu.ok) {
+    d.setTextColor(TFT_RED, TFT_BLACK);
+    d.print("GYR imu fail");
+  } else {
+    d.setTextColor(TFT_WHITE, TFT_BLACK);
+    d.printf("GYR %.1f %.1f %.1f", s.imu.gx, s.imu.gy, s.imu.gz);
+  }
+
+  // 맨 아래 안내
+  d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+  d.setCursor(10, 210);
+  d.print("A:screen  B:wired");
+}
+
+// 충전 화면: charge-only 펌웨어와 같은 구성.
+void drawChargingScreen(const UiState& s) {
+  auto& d = canvas;
+  d.fillScreen(TFT_BLACK);
+
+  d.setTextColor(TFT_WHITE, TFT_BLACK);
+  d.setTextSize(2);
+  d.setCursor(10, 10);
+  d.print("Bala2 charge mode");
+
+  drawBigBattery(10, 45, s.batteryLevel, s.charging);
+
+  d.setCursor(10, 115);
+  d.print(s.charging ? "CHARGING" : "NOT CHARGING");
+
+  d.setCursor(10, 150);
+  d.setTextColor(s.motorOk ? TFT_GREEN : TFT_RED, TFT_BLACK);
+  d.print(s.motorOk ? "motor: stopped" : "motor: I2C FAIL");
+
+  d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+  d.setCursor(10, 215);
+  d.print("B: wired mode");
+}
+
+}  // namespace
+
+void uiBegin() {
+  canvas.setColorDepth(8);
+  canvasReady = canvas.createSprite(M5.Display.width(), M5.Display.height()) != nullptr;
+  if (!canvasReady) Serial.println("canvas alloc failed");
+}
+
+void uiSetScreenOn(bool on) {
+  screenOn = on;
+  if (on) {
+    M5.Display.wakeup();
+    M5.Display.setBrightness(40);
+  } else {
+    M5.Display.sleep();
+  }
+}
+
+void uiDraw(const UiState& s) {
+  if (!screenOn || !canvasReady) return;
+  if (s.mode == Mode::Charging) {
+    drawChargingScreen(s);
+  } else {
+    drawSensorScreen(s);
+  }
+  canvas.pushSprite(0, 0);
+}
