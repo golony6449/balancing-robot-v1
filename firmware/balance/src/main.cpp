@@ -5,6 +5,8 @@
 #include <stdio.h>
 
 #include "bala_motor.h"
+#include "cal_store.h"
+#include "gyro_cal.h"
 #include "imu_reader.h"
 #include "mode.h"
 #include "tilt.h"
@@ -31,9 +33,92 @@ uint32_t lastBattery = 0;
 ImuSample imuSample = {};
 float tiltDeg = NAN;
 float gyroDeg = 0.0f;
+GyroOffset gyroOffset = {0.0f, 0.0f, 0.0f};  // deg/s, 보정으로 정한 값
+CalSource calSource = CalSource::None;
 int batteryLevel = 0;
 bool charging = false;
 bool motorOk = true;
+
+// 부팅 직후 3초 동안 가만히 두고 자이로 오프셋을 잰다(SCRUM-350).
+// 판단 함수(computeGyroStats/isStill)는 사용자가 작성하므로, 지금은 항상 "움직였다"로
+// 판정되어 저장값이 있으면 그 값을, 없으면 0을 쓴다.
+void runGyroCalibration() {
+  constexpr uint32_t kCalDurationMs = 3000;
+  constexpr uint32_t kCalSettleMs = 500;  // 손 떨림이 가라앉을 때까지 버리는 구간
+  constexpr uint32_t kCalSampleIntervalMs = 10;
+  constexpr uint32_t kCalStopIntervalMs = 200;
+  constexpr uint32_t kCalUiIntervalMs = 100;
+  constexpr int kCalMaxSamples = 300;
+
+  static float calGx[kCalMaxSamples];
+  static float calGy[kCalMaxSamples];
+  static float calGz[kCalMaxSamples];
+  int count = 0;
+
+  const uint32_t start = millis();
+  uint32_t lastSample = start;
+  uint32_t lastStop = start - kCalStopIntervalMs;  // 첫 반복에서 바로 한 번 정지시킨다
+  uint32_t lastUi = start - kCalUiIntervalMs;  // 시작하자마자 한 번 그린다
+
+  while (millis() - start < kCalDurationMs) {
+    M5.update();
+    const uint32_t now = millis();
+    const uint32_t elapsed = now - start;
+
+    // 보정 중에도 모터 정지 명령은 200ms마다 계속 보낸다.
+    if (now - lastStop >= kCalStopIntervalMs) {
+      lastStop = now;
+      motorOk = bala::stopMotors();
+    }
+
+    // IMU는 10ms마다 읽고, 앞 500ms 샘플은 버린 뒤 ok인 샘플만 모은다.
+    if (now - lastSample >= kCalSampleIntervalMs) {
+      lastSample = now;
+      const ImuSample s = imuRead();
+      if (elapsed >= kCalSettleMs && s.ok && count < kCalMaxSamples) {
+        calGx[count] = s.gx;
+        calGy[count] = s.gy;
+        calGz[count] = s.gz;
+        ++count;
+      }
+    }
+
+    // 남은 초(3, 2, 1, 올림)를 100ms마다 다시 그린다.
+    if (now - lastUi >= kCalUiIntervalMs) {
+      lastUi = now;
+      uiDrawCalibration((int)((kCalDurationMs - elapsed + 999) / 1000));
+    }
+
+    delay(1);
+  }
+
+  // 판정 순서: 측정 성공 → 저장값 → 0. 측정에 성공했을 때만 NVS에 쓴다.
+  const GyroStats stats = computeGyroStats(calGx, calGy, calGz, count);
+  const bool still = isStill(stats);
+  Serial.printf(
+      "gyro cal stats: n=%d mean=%.3f,%.3f,%.3f std=%.3f,%.3f,%.3f maxdev=%.3f,%.3f,%.3f "
+      "still=%d\n",
+      stats.count, stats.meanX, stats.meanY, stats.meanZ, stats.stdX, stats.stdY, stats.stdZ,
+      stats.maxDevX, stats.maxDevY, stats.maxDevZ, still ? 1 : 0);
+
+  if (still) {
+    gyroOffset = GyroOffset{stats.meanX, stats.meanY, stats.meanZ};
+    calSource = CalSource::Measured;
+    saveGyroOffset(gyroOffset);
+  } else {
+    GyroOffset stored = {};
+    if (loadGyroOffset(stored)) {
+      gyroOffset = stored;
+      calSource = CalSource::Stored;
+    } else {
+      gyroOffset = GyroOffset{0.0f, 0.0f, 0.0f};
+      calSource = CalSource::None;
+    }
+  }
+
+  Serial.printf("gyro offset: x=%.3f y=%.3f z=%.3f source=%s\n", gyroOffset.x, gyroOffset.y,
+                gyroOffset.z, calSourceName(calSource));
+}
 
 void scanI2c() {
   bool found[120] = {};
@@ -64,10 +149,10 @@ void printStatus(Mode mode) {
 
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s gyro=%s\n",
+      "motor=%s gyro=%s cal=%s\n",
       (unsigned long)millis(), modeName(mode), imuSample.ax, imuSample.ay, imuSample.az,
       imuSample.gx, imuSample.gy, imuSample.gz, tiltText, batteryLevel, charging ? 1 : 0,
-      motorOk ? "ok" : "fail", gyroText);
+      motorOk ? "ok" : "fail", gyroText, calSourceName(calSource));
 }
 
 }  // namespace
@@ -83,6 +168,9 @@ void setup() {
   uiBegin();
   scanI2c();
   imuBegin();
+
+  // 켤 때마다 3초 동안 자이로 오프셋을 잰다(보정 중에도 모터는 정지).
+  runGyroCalibration();
 
   // 첫 상태 줄이 잔량 0으로 나가지 않도록 한 번 읽어 둔다.
   batteryLevel = M5.Power.getBatteryLevel();
@@ -105,7 +193,7 @@ void loop() {
         gyroStarted = true;
       } else {
         const float dtSec = (imuSample.tMs - lastGyroMs) / 1000.0f;
-        const float rateDegPerSec = -imuSample.gx;  // 앞으로 기울 때 gx가 음수(실측)
+        const float rateDegPerSec = -(imuSample.gx - gyroOffset.x);  // 앞으로 기울 때 gx가 음수(실측)
         gyroDeg = gyroDeg + rateDegPerSec * dtSec;
       }
       lastGyroMs = imuSample.tMs;
@@ -144,6 +232,7 @@ void loop() {
     state.batteryLevel = batteryLevel;
     state.charging = charging;
     state.motorOk = motorOk;
+    state.cal = calSource;
     uiDraw(state);
   }
 

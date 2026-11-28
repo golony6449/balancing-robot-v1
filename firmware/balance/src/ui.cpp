@@ -2,12 +2,21 @@
 
 #include <M5Unified.h>
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 namespace {
 
 M5Canvas canvas(&M5.Display);  // 화면 밖에서 그린 뒤 한 번에 옮겨 깜빡임을 없앤다
 bool screenOn = true;
 bool canvasReady = false;
+
+// 기본 폰트(ASCII) 기준으로 글자를 가운데 정렬할 x를 구한다.
+// 기본 폰트는 글자 폭 6px, 높이 8px에 텍스트 크기를 곱한 크기로 그려진다.
+int centeredX(const char* text, int textSize) {
+  const int w = (int)strlen(text) * 6 * textSize;
+  return (canvas.width() - w) / 2;
+}
 
 // 상단 오른쪽의 작은 4칸 배터리 아이콘. 충전 중이면 번개를 함께 그린다.
 void drawSmallBattery(int x, int y, int level, bool charging) {
@@ -103,6 +112,24 @@ void drawSensorScreen(const UiState& s) {
   }
   drawSmallBattery(258, 6, s.batteryLevel, s.charging);
 
+  // 자이로 보정 결과 표시: 모드 배지와 배터리 아이콘 사이의 빈 자리
+  d.setTextSize(1);
+  d.setCursor(176, 12);
+  switch (s.cal) {
+    case CalSource::Measured:
+      d.setTextColor(TFT_GREEN, TFT_BLACK);
+      d.print("CAL OK");
+      break;
+    case CalSource::Stored:
+      d.setTextColor(TFT_YELLOW, TFT_BLACK);
+      d.print("CAL OLD");
+      break;
+    case CalSource::None:
+      d.setTextColor(TFT_RED, TFT_BLACK);
+      d.print("CAL NONE");
+      break;
+  }
+
   // 가운데: 기울기
   d.setTextColor(TFT_WHITE, TFT_BLACK);
   d.setTextSize(2);
@@ -192,5 +219,31 @@ void uiDraw(const UiState& s) {
   } else {
     drawSensorScreen(s);
   }
+  canvas.pushSprite(0, 0);
+}
+
+void uiDrawCalibration(int secondsLeft) {
+  if (!canvasReady) return;  // 화면 꺼짐(screenOn)과 상관없이 그린다
+
+  auto& d = canvas;
+  d.fillScreen(TFT_BLACK);
+
+  d.setTextColor(TFT_WHITE, TFT_BLACK);
+  d.setTextSize(2);
+  d.setCursor(centeredX("KEEP STILL", 2), 24);
+  d.print("KEEP STILL");
+
+  char secondsText[8];
+  snprintf(secondsText, sizeof(secondsText), "%d", secondsLeft);
+  d.setTextColor(TFT_CYAN, TFT_BLACK);
+  d.setTextSize(8);
+  d.setCursor(centeredX(secondsText, 8), 80);
+  d.print(secondsText);
+
+  d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+  d.setTextSize(2);
+  d.setCursor(centeredX("gyro calibrating", 2), 180);
+  d.print("gyro calibrating");
+
   canvas.pushSprite(0, 0);
 }
