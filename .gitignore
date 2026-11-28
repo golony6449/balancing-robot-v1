@@ -1,3 +1,4 @@
 .pio/
 .vscode/
 tools/serial-plot/logs/
+__pycache__/
