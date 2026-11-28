@@ -1,0 +1,25 @@
+[project]
+name = "serial-plot"
+version = "0.1.0"
+description = "밸런싱 로봇 시리얼 값을 PC에서 실시간 그래프로 보는 도구"
+readme = "README.md"
+authors = [
+    { name = "Park SeongHeum", email = "ab6449@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+serial-plot = "serial_plot.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
