@@ -3,10 +3,12 @@
 // 하드웨어에 기대지 않는 순수 모드 판정.
 enum class Mode { Normal, Wired, Charging };
 
-// 작업 2(SCRUM-370)에서 유선 모드 규칙을 확정한다. 작업 1에서는 wiredOn=false로만 부른다.
+// 유선 모드가 충전보다 먼저다. USB를 꽂으면 거의 항상 충전 중이라, 유선 모드에서는
+// 충전 중이어도 센서 화면을 유지한다(사용자 확인).
 inline Mode decideMode(bool wiredOn, bool charging) {
-  (void)wiredOn;
-  return charging ? Mode::Charging : Mode::Normal;
+  if (wiredOn) return Mode::Wired;
+  if (charging) return Mode::Charging;
+  return Mode::Normal;
 }
 
 // Normal일 때만 모터를 움직일 수 있다(이 회차에서는 모터를 움직이지 않는다).

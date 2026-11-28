@@ -91,9 +91,16 @@ void drawSensorScreen(const UiState& s) {
   d.setTextColor(TFT_WHITE, TFT_BLACK);
   d.setCursor(10, 8);
   d.print("Bala2");
-  d.setTextColor(TFT_DARKGREY, TFT_BLACK);
-  d.setCursor(88, 6);
-  d.print(modeName(s.mode));
+  if (s.mode == Mode::Wired) {
+    d.fillRect(80, 2, 84, 24, TFT_ORANGE);  // 유선 모드 배지
+    d.setTextColor(TFT_WHITE, TFT_ORANGE);
+    d.setCursor(88, 6);
+    d.print("WIRED");
+  } else {
+    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    d.setCursor(88, 6);
+    d.print(modeName(s.mode));
+  }
   drawSmallBattery(258, 6, s.batteryLevel, s.charging);
 
   // 가운데: 기울기

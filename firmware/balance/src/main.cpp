@@ -19,6 +19,7 @@ constexpr uint32_t kUiIntervalMs = 200;
 constexpr uint32_t kBatteryIntervalMs = 1000;
 
 bool screenOn = true;
+bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
 uint32_t lastImu = 0;
 uint32_t lastStop = 0;
 uint32_t lastStatus = 0;
@@ -97,7 +98,12 @@ void loop() {
     charging = M5.Power.isCharging() == m5::Power_Class::is_charging;
   }
 
-  const Mode mode = decideMode(false, charging);
+  if (M5.BtnB.wasPressed()) {
+    wiredOn = !wiredOn;
+    Serial.printf("wired: %s\n", wiredOn ? "on" : "off");
+  }
+
+  const Mode mode = decideMode(wiredOn, charging);
 
   if (now - lastStatus >= kStatusIntervalMs) {
     lastStatus = now;
