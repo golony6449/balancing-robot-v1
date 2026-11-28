@@ -21,6 +21,8 @@ constexpr uint32_t kBatteryIntervalMs = 1000;
 bool screenOn = true;
 bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
 uint32_t lastImu = 0;
+uint32_t lastGyroMs = 0;
+bool gyroStarted = false;  // 첫 번째 IMU 읽기 전에는 적분하지 않는다
 uint32_t lastStop = 0;
 uint32_t lastStatus = 0;
 uint32_t lastUi = 0;
@@ -28,6 +30,7 @@ uint32_t lastBattery = 0;
 
 ImuSample imuSample = {};
 float tiltDeg = NAN;
+float gyroDeg = 0.0f;
 int batteryLevel = 0;
 bool charging = false;
 bool motorOk = true;
@@ -45,17 +48,26 @@ void scanI2c() {
 // 2단계 그래프 도구가 key=value로 나눠 읽는 상태 줄. 형식을 바꾸지 않는다.
 void printStatus(Mode mode) {
   char tiltText[16];
+  char gyroText[16];
+
   if (isnan(tiltDeg)) {
     snprintf(tiltText, sizeof(tiltText), "nan");
   } else {
     snprintf(tiltText, sizeof(tiltText), "%.2f", tiltDeg);
   }
+
+  if (isnan(gyroDeg)) {
+    snprintf(gyroText, sizeof(gyroText), "nan");
+  } else {
+    snprintf(gyroText, sizeof(gyroText), "%.2f", gyroDeg);
+  }
+
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s\n",
+      "motor=%s gyro=%s\n",
       (unsigned long)millis(), modeName(mode), imuSample.ax, imuSample.ay, imuSample.az,
       imuSample.gx, imuSample.gy, imuSample.gz, tiltText, batteryLevel, charging ? 1 : 0,
-      motorOk ? "ok" : "fail");
+      motorOk ? "ok" : "fail", gyroText);
 }
 
 }  // namespace
@@ -82,9 +94,22 @@ void loop() {
   const uint32_t now = millis();
 
   if (now - lastImu >= kImuIntervalMs) {
+    // tilt: 가속도로 구한 각도
     lastImu = now;
     imuSample = imuRead();
     tiltDeg = tiltFromAccel(imuSample.ax, imuSample.ay, imuSample.az);
+
+    // 자이로 적분: 각도 += 회전 속도 × 지난 시간 (SCRUM-371, 보정 없이 드리프트 관찰)
+    if (imuSample.ok) {          // 읽기 실패면 gx를 믿을 수 없으니 건너뛴다
+      if (!gyroStarted) {        // 첫 읽기: 시각만 기억한다(dt가 부팅 후 전체 시간이 되지 않게)
+        gyroStarted = true;
+      } else {
+        const float dtSec = (imuSample.tMs - lastGyroMs) / 1000.0f;
+        const float rateDegPerSec = -imuSample.gx;  // 앞으로 기울 때 gx가 음수(실측)
+        gyroDeg = gyroDeg + rateDegPerSec * dtSec;
+      }
+      lastGyroMs = imuSample.tMs;
+    }
   }
 
   if (now - lastStop >= kStopIntervalMs) {
