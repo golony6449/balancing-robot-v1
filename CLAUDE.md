@@ -6,6 +6,7 @@ M5Stack Bala2 Fire(ESP32, 플래시 16MB, PSRAM 없음으로 보임) 밸런싱 �
 
 - `backup/`: 공장 펌웨어 플래시 전체 덤프와 복원 방법
 - `firmware/charge-only/`: 충전 전용 펌웨어(모터 정지, 4칸 배터리 아이콘). PlatformIO, `pio run -t upload`
+- `docs/journal/`: 집필 노트. 책 『웹 개발자의 밸런싱 로봇 개발기』의 재료. 형식은 `thermostat-esp32`의 `docs/journal/`과 같다(이 노트에 대해, 사용자 발언 원문 그대로, 근거 표기 `실측`·`문헌 기반`·`추정`·`확인 필요`)
 
 ## 하드웨어 메모(실측)
 
