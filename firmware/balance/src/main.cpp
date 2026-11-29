@@ -6,6 +6,7 @@
 
 #include "bala_motor.h"
 #include "cal_store.h"
+#include "comp_filter.h"
 #include "gyro_cal.h"
 #include "imu_reader.h"
 #include "mode.h"
@@ -19,6 +20,8 @@ constexpr uint32_t kStopIntervalMs = 200;
 constexpr uint32_t kStatusIntervalMs = 100;
 constexpr uint32_t kUiIntervalMs = 200;
 constexpr uint32_t kBatteryIntervalMs = 1000;
+// 상보 필터 계수: 자이로 예측 98%, 가속도 각도 2%. 100Hz에서 시간 상수 약 0.5초(SCRUM-351).
+constexpr float kFilterAlpha = 0.98f;
 
 bool screenOn = true;
 bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
@@ -32,7 +35,8 @@ uint32_t lastBattery = 0;
 
 ImuSample imuSample = {};
 float tiltDeg = NAN;
-float gyroDeg = 0.0f;
+float gyroDeg = 0.0f;   // 자이로만 쌓은 각도(드리프트 비교용으로 남겨 둔다)
+float filterDeg = NAN;  // 상보 필터 각도. 첫 샘플에서 가속도 각도로 시작한다
 GyroOffset gyroOffset = {0.0f, 0.0f, 0.0f};  // deg/s, 보정으로 정한 값
 CalSource calSource = CalSource::None;
 int batteryLevel = 0;
@@ -140,6 +144,7 @@ void scanI2c() {
 void printStatus(Mode mode) {
   char tiltText[16];
   char gyroText[16];
+  char filtText[16];
 
   if (isnan(tiltDeg)) {
     snprintf(tiltText, sizeof(tiltText), "nan");
@@ -153,12 +158,19 @@ void printStatus(Mode mode) {
     snprintf(gyroText, sizeof(gyroText), "%.2f", gyroDeg);
   }
 
+  if (isnan(filterDeg)) {
+    snprintf(filtText, sizeof(filtText), "nan");
+  } else {
+    snprintf(filtText, sizeof(filtText), "%.2f", filterDeg);
+  }
+
+  // filt=는 맨 끝에만 덧붙인다(기존 키·순서는 그대로)
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s gyro=%s cal=%s\n",
+      "motor=%s gyro=%s cal=%s filt=%s\n",
       (unsigned long)millis(), modeName(mode), imuSample.ax, imuSample.ay, imuSample.az,
       imuSample.gx, imuSample.gy, imuSample.gz, tiltText, batteryLevel, charging ? 1 : 0,
-      motorOk ? "ok" : "fail", gyroText, calSourceName(calSource));
+      motorOk ? "ok" : "fail", gyroText, calSourceName(calSource), filtText);
 }
 
 }  // namespace
@@ -197,10 +209,14 @@ void loop() {
     if (imuSample.ok) {          // 읽기 실패면 gx를 믿을 수 없으니 건너뛴다
       if (!gyroStarted) {        // 첫 읽기: 시각만 기억한다(dt가 부팅 후 전체 시간이 되지 않게)
         gyroStarted = true;
+        filterDeg = tiltDeg;     // 필터는 가속도 각도에서 시작한다(NAN이면 다음 걸음에서 다시 시도)
       } else {
         const float dtSec = (imuSample.tMs - lastGyroMs) / 1000.0f;
         const float rateDegPerSec = -(imuSample.gx - gyroOffset.x);  // 앞으로 기울 때 gx가 음수(실측)
         gyroDeg = gyroDeg + rateDegPerSec * dtSec;
+
+        // 상보 필터(SCRUM-351): 자이로로 예측하고 가속도 각도로 조금씩 바로잡는다
+        filterDeg = compFilterStep(filterDeg, rateDegPerSec, dtSec, tiltDeg, kFilterAlpha);
       }
       lastGyroMs = imuSample.tMs;
     }
