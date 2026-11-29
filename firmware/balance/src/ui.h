@@ -1,4 +1,5 @@
 #pragma once
+#include "gyro_cal.h"
 #include "imu_reader.h"
 #include "mode.h"
 
@@ -9,6 +10,7 @@ struct UiState {
   int batteryLevel;  // 0~100
   bool charging;
   bool motorOk;
+  CalSource cal;  // 자이로 보정 출처
 };
 
 // 캔버스(8비트 색, 화면 크기)를 setup에서 한 번 만든다. 실패하면 시리얼에 "canvas alloc failed".
@@ -19,3 +21,6 @@ void uiSetScreenOn(bool on);
 
 // 화면이 꺼져 있으면 아무것도 하지 않는다. Charging이면 충전 화면, 아니면 센서 화면.
 void uiDraw(const UiState& s);
+
+// 자이로 보정 카운트다운 화면. 부팅 직후 보정이라 화면이 꺼져 있어도 그린다.
+void uiDrawCalibration(int secondsLeft);
