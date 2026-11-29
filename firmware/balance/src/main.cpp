@@ -59,6 +59,7 @@ void runGyroCalibration() {
   uint32_t lastSample = start;
   uint32_t lastStop = start - kCalStopIntervalMs;  // 첫 반복에서 바로 한 번 정지시킨다
   uint32_t lastUi = start - kCalUiIntervalMs;  // 시작하자마자 한 번 그린다
+  int lastSecondsDrawn = -1;
 
   while (millis() - start < kCalDurationMs) {
     M5.update();
@@ -83,10 +84,13 @@ void runGyroCalibration() {
       }
     }
 
-    // 남은 초(3, 2, 1, 올림)를 100ms마다 다시 그린다.
-    if (now - lastUi >= kCalUiIntervalMs) {
+    // 남은 초(3, 2, 1, 올림)가 바뀔 때만 다시 그린다.
+    // 화면 전체를 옮기는 데 시간이 걸려, 100ms마다 그리면 IMU 읽기가 밀려 샘플이 약 175개로 줄었다(실측).
+    const int secondsLeft = (int)((kCalDurationMs - elapsed + 999) / 1000);
+    if (secondsLeft != lastSecondsDrawn && now - lastUi >= kCalUiIntervalMs) {
       lastUi = now;
-      uiDrawCalibration((int)((kCalDurationMs - elapsed + 999) / 1000));
+      lastSecondsDrawn = secondsLeft;
+      uiDrawCalibration(secondsLeft);
     }
 
     delay(1);
