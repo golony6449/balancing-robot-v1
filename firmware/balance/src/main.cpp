@@ -43,12 +43,14 @@ bool motorOk = true;
 // 판단 함수(computeGyroStats/isStill)는 사용자가 작성하므로, 지금은 항상 "움직였다"로
 // 판정되어 저장값이 있으면 그 값을, 없으면 0을 쓴다.
 void runGyroCalibration() {
-  constexpr uint32_t kCalDurationMs = 3000;
-  constexpr uint32_t kCalSettleMs = 500;  // 손 떨림이 가라앉을 때까지 버리는 구간
+  // 버튼을 떼는 순간의 흔들림이 0.5초 버림 구간을 넘겨 측정에 섞이는 일이 있어,
+  // 버리는 구간을 1초로 늘리고 측정 3초를 그 뒤에 둔다(전체 4초, 사용자 결정 2026-11-29).
+  constexpr uint32_t kCalDurationMs = 4000;
+  constexpr uint32_t kCalSettleMs = 1000;  // 손 떨림이 가라앉을 때까지 버리는 구간
   constexpr uint32_t kCalSampleIntervalMs = 10;
   constexpr uint32_t kCalStopIntervalMs = 200;
   constexpr uint32_t kCalUiIntervalMs = 100;
-  constexpr int kCalMaxSamples = 300;
+  constexpr int kCalMaxSamples = 400;  // 3초 × 약 98Hz ≈ 290개, 여유를 둔다
 
   static float calGx[kCalMaxSamples];
   static float calGy[kCalMaxSamples];
@@ -101,9 +103,9 @@ void runGyroCalibration() {
   const bool still = isStill(stats);
   Serial.printf(
       "gyro cal stats: n=%d mean=%.3f,%.3f,%.3f std=%.3f,%.3f,%.3f maxdev=%.3f,%.3f,%.3f "
-      "still=%d\n",
+      "still=%d reason=%s\n",
       stats.count, stats.meanX, stats.meanY, stats.meanZ, stats.stdX, stats.stdY, stats.stdZ,
-      stats.maxDevX, stats.maxDevY, stats.maxDevZ, still ? 1 : 0);
+      stats.maxDevX, stats.maxDevY, stats.maxDevZ, still ? 1 : 0, stillFailReason(stats));
 
   if (still) {
     gyroOffset = GyroOffset{stats.meanX, stats.meanY, stats.meanZ};
