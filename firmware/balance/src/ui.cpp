@@ -112,23 +112,25 @@ void drawSensorScreen(const UiState& s) {
   }
   drawSmallBattery(258, 6, s.batteryLevel, s.charging);
 
-  // 자이로 보정 결과 표시: 모드 배지와 배터리 아이콘 사이의 빈 자리
+  // 자이로 보정 결과 표시: 모드 배지와 배터리 아이콘 사이의 빈 자리(한글 폰트 efontKR)
+  d.setFont(&fonts::efontKR_12);
   d.setTextSize(1);
-  d.setCursor(176, 12);
+  d.setCursor(176, 8);
   switch (s.cal) {
     case CalSource::Measured:
       d.setTextColor(TFT_GREEN, TFT_BLACK);
-      d.print("CAL OK");
+      d.print("보정됨");
       break;
     case CalSource::Stored:
       d.setTextColor(TFT_YELLOW, TFT_BLACK);
-      d.print("CAL OLD");
+      d.print("이전 보정");
       break;
     case CalSource::None:
       d.setTextColor(TFT_RED, TFT_BLACK);
-      d.print("CAL NONE");
+      d.print("보정 안 됨");
       break;
   }
+  d.setFont(&fonts::Font0);  // 나머지는 기본 폰트
 
   // 가운데: 기울기
   d.setTextColor(TFT_WHITE, TFT_BLACK);
@@ -228,10 +230,14 @@ void uiDrawCalibration(int secondsLeft) {
   auto& d = canvas;
   d.fillScreen(TFT_BLACK);
 
+  // 한글 문구는 efontKR(M5GFX 내장 한글 폰트)로, 숫자는 기본 폰트로 그린다
+  const char* kTitle = "가만히 두세요";
+  d.setFont(&fonts::efontKR_24);
+  d.setTextSize(1);
   d.setTextColor(TFT_WHITE, TFT_BLACK);
-  d.setTextSize(2);
-  d.setCursor(centeredX("KEEP STILL", 2), 24);
-  d.print("KEEP STILL");
+  d.setCursor((d.width() - d.textWidth(kTitle)) / 2, 24);
+  d.print(kTitle);
+  d.setFont(&fonts::Font0);
 
   char secondsText[8];
   snprintf(secondsText, sizeof(secondsText), "%d", secondsLeft);
@@ -240,10 +246,13 @@ void uiDrawCalibration(int secondsLeft) {
   d.setCursor(centeredX(secondsText, 8), 80);
   d.print(secondsText);
 
+  const char* kSub = "자이로 보정 중";
+  d.setFont(&fonts::efontKR_16);
+  d.setTextSize(1);
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
-  d.setTextSize(2);
-  d.setCursor(centeredX("gyro calibrating", 2), 180);
-  d.print("gyro calibrating");
+  d.setCursor((d.width() - d.textWidth(kSub)) / 2, 180);
+  d.print(kSub);
+  d.setFont(&fonts::Font0);
 
   canvas.pushSprite(0, 0);
 }
