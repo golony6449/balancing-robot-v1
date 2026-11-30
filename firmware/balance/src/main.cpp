@@ -42,8 +42,31 @@ constexpr BaseType_t kUiCore = 0;
 
 GyroOffset gyroOffset = {0.0f, 0.0f, 0.0f};  // deg/s, 보정으로 정한 값(제어 태스크만 읽는다)
 CalSource calSource = CalSource::None;      // setup에서 정해진 뒤에는 바뀌지 않는다
-int initBatteryLevel = 0;                   // 화면/관리 태스크 시작값
-bool initCharging = false;
+int initBatteryLevel = 0;  // 화면/관리 태스크 시작값
+UsbPowerState initUsbPower = UsbPowerState::Unknown;
+
+// IP5306 충전 상태를 USB 전원 연결 상태로 변환한다(SCRUM-372).
+// 만충(full)이어도 USB가 꽂혀 있으면 모터를 막아야 하므로 Full을 별도로 구분하고,
+// 읽기 오류·미확정 등은 안전을 위해 Unknown(fail-safe)으로 반환한다.
+UsbPowerState readUsbPowerState(int* rawOut = nullptr) {
+  const m5::charge_state_t st = M5.Power.getChargeState();
+  if (rawOut != nullptr) {
+    *rawOut = static_cast<int>(st);
+  }
+  switch (st) {
+    case m5::charge_state_t::charging: return UsbPowerState::Charging;
+    case m5::charge_state_t::full: return UsbPowerState::Full;
+    case m5::charge_state_t::not_charging:
+    case m5::charge_state_t::discharging:
+    case m5::charge_state_t::idle:
+    case m5::charge_state_t::disabled: return UsbPowerState::Disconnected;
+    case m5::charge_state_t::io_error:
+    case m5::charge_state_t::undetermined:
+    case m5::charge_state_t::not_initialized:
+    case m5::charge_state_t::unsupported:
+    default: return UsbPowerState::Unknown;
+  }
+}
 
 // 부팅 직후 3초 동안 가만히 두고 자이로 오프셋을 잰다(SCRUM-350).
 // 태스크를 띄우기 전 setup()에서 한 번만 돌므로 I2C 잠금이 필요 없다.
@@ -142,7 +165,7 @@ void scanI2c() {
 }
 
 // 2단계 그래프 도구가 key=value로 나눠 읽는 상태 줄. 키와 순서를 바꾸지 않는다.
-void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, bool charging) {
+void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPowerState usbPower) {
   char tiltText[16];
   char gyroText[16];
   char filtText[16];
@@ -170,7 +193,7 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, bool 
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
       "motor=%s gyro=%s cal=%s filt=%s\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
-      snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, charging ? 1 : 0,
+      snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
       snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText);
 }
 
@@ -245,7 +268,7 @@ void uiTask(void*) {
   bool screenOn = true;
   bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
   int batteryLevel = initBatteryLevel;
-  bool charging = initCharging;
+  UsbPowerState usbPower = initUsbPower;
   uint32_t lastStatus = 0;
   uint32_t lastUi = 0;
   uint32_t lastBattery = 0;
@@ -270,21 +293,33 @@ void uiTask(void*) {
     }
 
     // 배터리·충전은 전원 칩(0x75) I2C라 잠금 안에서 읽는다.
+    bool usbPowerChanged = false;
+    int rawChargeState = 0;
     if (now - lastBattery >= kBatteryIntervalMs) {
       lastBattery = now;
       I2cGuard guard;
       if (guard.locked()) {
         batteryLevel = M5.Power.getBatteryLevel();
-        charging = M5.Power.isCharging() == m5::Power_Class::is_charging;
+        const UsbPowerState nextUsbPower = readUsbPowerState(&rawChargeState);
+        if (nextUsbPower != usbPower) {
+          usbPower = nextUsbPower;
+          usbPowerChanged = true;
+        }
       }
     }
 
-    const Mode mode = decideMode(wiredOn, charging);
+    const Mode mode = decideMode(wiredOn, usbPower);
+
+    // 실기 검증용: USB 전원 상태가 바뀔 때마다 원시값과 모터 허용 여부를 남긴다.
+    if (usbPowerChanged) {
+      Serial.printf("usb_power: %s (raw=%d) motors_allowed=%d\n", usbPowerStateName(usbPower),
+                    rawChargeState, motorsAllowed(mode) ? 1 : 0);
+    }
 
     if (now - lastStatus >= kStatusIntervalMs) {
       lastStatus = now;
       const ControlSnapshot snap = sharedReadControl();
-      printStatus(mode, snap, batteryLevel, charging);
+      printStatus(mode, snap, batteryLevel, usbPower);
     }
 
     if (now - lastUi >= kUiIntervalMs) {
@@ -295,7 +330,7 @@ void uiTask(void*) {
       state.imu = snap.imu;
       state.tiltDeg = snap.tiltDeg;
       state.batteryLevel = batteryLevel;
-      state.charging = charging;
+      state.usbPower = usbPower;
       state.motorOk = snap.motorOk;
       state.cal = snap.cal;
       uiDraw(state);
@@ -331,7 +366,11 @@ void setup() {
 
   // 첫 상태 줄이 잔량 0으로 나가지 않도록 한 번 읽어 둔다.
   initBatteryLevel = M5.Power.getBatteryLevel();
-  initCharging = M5.Power.isCharging() == m5::Power_Class::is_charging;
+  int initRawChargeState = 0;
+  initUsbPower = readUsbPowerState(&initRawChargeState);
+  const Mode initMode = decideMode(false, initUsbPower);
+  Serial.printf("usb_power: %s (raw=%d) motors_allowed=%d\n", usbPowerStateName(initUsbPower),
+                initRawChargeState, motorsAllowed(initMode) ? 1 : 0);
 
   // 태스크를 띄우기 전에 I2C 뮤텍스와 공유 상태를 준비한다.
   if (!i2cLockInit()) {

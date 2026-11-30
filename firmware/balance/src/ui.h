@@ -8,7 +8,7 @@ struct UiState {
   ImuSample imu;
   float tiltDeg;     // NAN 가능
   int batteryLevel;  // 0~100
-  bool charging;
+  UsbPowerState usbPower;
   bool motorOk;
   CalSource cal;  // 자이로 보정 출처
 };
