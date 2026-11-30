@@ -1,0 +1,46 @@
+ets Jul 29 2019 12:21:46
+
+rsets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:4640
+load:0x40078000,len:15632
+load:0x40080400,len:3164
+entry 0x4008059c
+E (610) quad_psram: PSRAM ID read error: 0xffffffff, PSRAM chi��сfound or not supported
+I2C devices: 0x3A 0x68 0x75
+imu: enabled
+gyro cal stats: n=291 mean=0.314,0.021,-0.687 std=0.281,1.150,0.278 maxdev=0.803,3.317,0.870 still=1 reason=ok
+gyro offset: x=0.314 y=0.021 z=-0.687 source=measured
+before_single_loop: n=165 min_us=4990 avg_us=6043 max_us=40010
+before_single_loop: n=165 min_us=4990 avg_us=6060 max_us=40010
+before_single_loop: n=165 min_us=4990 avg_us=6060 max_us=40010
+before_single_loop: n=165 min_us=4990 avg_us=6060 max_us=40010
+before_single_loop: n=165 min_us=4990 avg_us=6060 max_us=40010
+race_unprotected: reads=860 torn=170 last_b=199 last_e=198
+split_jitter: n=206 min_us=4998 avg_us=4999 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=399 last_e=398
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
+race_unprotected: reads=823 torn=163 last_b=599 last_e=598
+split_jitter: n=200 min_us=4999 avg_us=5000 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=799 last_e=798
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
+race_unprotected: reads=821 torn=161 last_b=999 last_e=998
+split_jitter: n=200 min_us=4999 avg_us=5000 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=1199 last_e=1198
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
+race_unprotected: reads=823 torn=163 last_b=1399 last_e=1398
+split_jitter: n=200 min_us=4999 avg_us=5000 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=1599 last_e=1598
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
+race_unprotected: reads=823 torn=163 last_b=1799 last_e=1798
+split_jitter: n=200 min_us=4999 avg_us=5000 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=1999 last_e=1998
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
+race_unprotected: reads=823 torn=163 last_b=2199 last_e=2198
+split_jitter: n=200 min_us=4999 avg_us=5000 max_us=5001
+race_unprotected: reads=823 torn=163 last_b=2399 last_e=2398
+split_jitter: n=200 min_us=5000 avg_us=5000 max_us=5000
