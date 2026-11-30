@@ -18,8 +18,23 @@ int centeredX(const char* text, int textSize) {
   return (canvas.width() - w) / 2;
 }
 
-// 상단 오른쪽의 작은 4칸 배터리 아이콘. 충전 중이면 번개를 함께 그린다.
-void drawSmallBattery(int x, int y, int level, bool charging) {
+// 번개 아이콘은 충전 중이거나 만충(USB 연결 확인)일 때만 표시한다(Unknown 제외).
+bool hasUsbPowerBolt(UsbPowerState s) {
+  return s == UsbPowerState::Charging || s == UsbPowerState::Full;
+}
+
+const char* usbPowerScreenText(UsbPowerState s) {
+  switch (s) {
+    case UsbPowerState::Charging: return "CHARGING";
+    case UsbPowerState::Full: return "CHARGED (USB)";
+    case UsbPowerState::Unknown: return "USB UNKNOWN";
+    case UsbPowerState::Disconnected: return "NOT CHARGING";
+  }
+  return "USB UNKNOWN";
+}
+
+// 상단 오른쪽의 작은 4칸 배터리 아이콘. USB 전원이 확인되면 번개를 함께 그린다.
+void drawSmallBattery(int x, int y, int level, bool showBolt) {
   constexpr int kW = 40, kH = 18, kBorder = 2, kGap = 2, kCells = 4;
   constexpr int kNubW = 4, kNubH = 8;
   auto& d = canvas;
@@ -46,7 +61,7 @@ void drawSmallBattery(int x, int y, int level, bool charging) {
     }
   }
 
-  if (charging) {  // 번개 표시
+  if (showBolt) {  // 번개 표시
     const int bx = x + kW + kNubW + 4;
     const int by = y - 2;
     d.fillTriangle(bx + 5, by, bx, by + 10, bx + 5, by + 10, TFT_YELLOW);
@@ -55,7 +70,7 @@ void drawSmallBattery(int x, int y, int level, bool charging) {
 }
 
 // 충전 화면의 큰 4칸 배터리 아이콘(charge-only 펌웨어와 같은 구성).
-void drawBigBattery(int x, int y, int level, bool charging) {
+void drawBigBattery(int x, int y, int level, bool showBolt) {
   constexpr int kW = 140, kH = 56, kBorder = 4, kGap = 4, kCells = 4;
   constexpr int kNubW = 10, kNubH = 24;
   auto& d = canvas;
@@ -82,7 +97,7 @@ void drawBigBattery(int x, int y, int level, bool charging) {
     }
   }
 
-  if (charging) {  // 번개 표시
+  if (showBolt) {  // 번개 표시
     const int bx = x + kW + kNubW + 16;
     const int by = y + 4;
     d.fillTriangle(bx + 14, by, bx, by + 28, bx + 14, by + 28, TFT_YELLOW);
@@ -110,7 +125,7 @@ void drawSensorScreen(const UiState& s) {
     d.setCursor(88, 6);
     d.print(modeName(s.mode));
   }
-  drawSmallBattery(258, 6, s.batteryLevel, s.charging);
+  drawSmallBattery(258, 6, s.batteryLevel, hasUsbPowerBolt(s.usbPower));
 
   // 자이로 보정 결과 표시: 모드 배지와 배터리 아이콘 사이의 빈 자리(한글 폰트 efontKR)
   d.setFont(&fonts::efontKR_12);
@@ -182,10 +197,10 @@ void drawChargingScreen(const UiState& s) {
   d.setCursor(10, 10);
   d.print("Bala2 charge mode");
 
-  drawBigBattery(10, 45, s.batteryLevel, s.charging);
+  drawBigBattery(10, 45, s.batteryLevel, hasUsbPowerBolt(s.usbPower));
 
   d.setCursor(10, 115);
-  d.print(s.charging ? "CHARGING" : "NOT CHARGING");
+  d.print(usbPowerScreenText(s.usbPower));
 
   d.setCursor(10, 150);
   d.setTextColor(s.motorOk ? TFT_GREEN : TFT_RED, TFT_BLACK);
