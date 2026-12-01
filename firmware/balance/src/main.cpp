@@ -16,7 +16,10 @@
 #include "imu_reader.h"
 #include "jitter.h"
 #include "mode.h"
+#include "net_task.h"
 #include "shared_state.h"
+#include "telemetry_packet.h"
+#include "telemetry_queue.h"
 #include "tilt.h"
 #include "ui.h"
 
@@ -29,16 +32,21 @@ constexpr uint32_t kStatusIntervalMs = 100;
 constexpr uint32_t kUiIntervalMs = 200;
 constexpr uint32_t kBatteryIntervalMs = 1000;
 constexpr uint32_t kJitterPrintIntervalMs = 1000;
+constexpr uint32_t kTelemetryDivisor = 4;  // 200Hz / 4 = 50Hz 샘플
+constexpr uint32_t kNetPrintIntervalMs = 1000;
 // 상보 필터 계수: 200Hz에서 시간 상수 τ ≈ 0.99 × 0.005 / 0.01 = 0.495초.
 // 100Hz에서 검증한 0.98(τ ≈ 0.49초, SCRUM-352)과 같은 시간 상수다.
 constexpr float kFilterAlpha = 0.99f;
 
 constexpr uint32_t kControlStackSize = 4096;
 constexpr uint32_t kUiStackSize = 4096;
+constexpr uint32_t kNetStackSize = 6144;
 constexpr UBaseType_t kControlPriority = tskIDLE_PRIORITY + 3;
 constexpr UBaseType_t kUiPriority = tskIDLE_PRIORITY + 1;
+constexpr UBaseType_t kNetPriority = tskIDLE_PRIORITY + 1;
 constexpr BaseType_t kControlCore = 1;
 constexpr BaseType_t kUiCore = 0;
+constexpr BaseType_t kNetCore = 0;
 
 GyroOffset gyroOffset = {0.0f, 0.0f, 0.0f};  // deg/s, 보정으로 정한 값(제어 태스크만 읽는다)
 CalSource calSource = CalSource::None;      // setup에서 정해진 뒤에는 바뀌지 않는다
@@ -208,6 +216,7 @@ void controlTask(void*) {
   bool hasPrevTick = false;
   uint32_t stopTicks = kStopIntervalTicks;  // 첫 틱에서 바로 한 번 정지시킨다
   uint32_t seq = 0;
+  uint32_t telemetryTicks = 0;
   bool motorOk = true;
 
   TickType_t lastWake = xTaskGetTickCount();
@@ -260,6 +269,23 @@ void controlTask(void*) {
 
     ControlSnapshot snap = {++seq, s, tiltDeg, gyroDeg, filterDeg, motorOk, calSource};
     sharedPublishControl(snap);
+
+    // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
+    ++telemetryTicks;
+    if (telemetryTicks >= kTelemetryDivisor) {
+      telemetryTicks = 0;
+      const UiMeta meta = sharedReadUiMeta();
+      TelemetrySample ts = {};
+      ts.tMs = millis();
+      ts.mode = telemetryModeCode(meta.mode);
+      ts.tiltDeg = tiltDeg;
+      ts.gyroDeg = gyroDeg;
+      ts.filterDeg = filterDeg;
+      ts.gx = s.gx;
+      ts.batteryLevel = meta.batteryLevel;
+      ts.jitterMaxUs = meta.lastJitterMaxUs;
+      telemetryQueuePush(ts);  // 5~6단계 예약 슬롯(enc/motor)은 0으로 둔다
+    }
   }
 }
 
@@ -273,6 +299,11 @@ void uiTask(void*) {
   uint32_t lastUi = 0;
   uint32_t lastBattery = 0;
   uint32_t lastJitter = millis();
+  uint32_t lastJitterMaxUs = 0;
+  uint32_t lastNetPrint = millis();
+  Mode publishedMode = decideMode(wiredOn, usbPower);
+  int publishedBattery = batteryLevel;
+  sharedPublishUiMeta({publishedMode, publishedBattery, 0});
 
   TickType_t lastWake = xTaskGetTickCount();
 
@@ -292,6 +323,14 @@ void uiTask(void*) {
       uiSetScreenOn(screenOn);
     }
 
+    if (M5.BtnC.wasPressed()) {
+      const bool nextOn = netToggleEnabled();
+      Serial.printf("net: toggle %s\n", nextOn ? "on" : "off");
+      if (nextOn && !netGetStatus().configured) {
+        Serial.println("net: not configured (wifi_secrets.h)");
+      }
+    }
+
     // 배터리·충전은 전원 칩(0x75) I2C라 잠금 안에서 읽는다.
     bool usbPowerChanged = false;
     int rawChargeState = 0;
@@ -309,6 +348,20 @@ void uiTask(void*) {
     }
 
     const Mode mode = decideMode(wiredOn, usbPower);
+
+    // 제어 태스크가 텔레메트리 샘플에 쓸 메타데이터(mode·bat·jitter)를 갱신한다.
+    bool metaChanged = false;
+    if (mode != publishedMode) {
+      publishedMode = mode;
+      metaChanged = true;
+    }
+    if (batteryLevel != publishedBattery) {
+      publishedBattery = batteryLevel;
+      metaChanged = true;
+    }
+    if (metaChanged) {
+      sharedPublishUiMeta({mode, batteryLevel, lastJitterMaxUs});
+    }
 
     // 실기 검증용: USB 전원 상태가 바뀔 때마다 원시값과 모터 허용 여부를 남긴다.
     if (usbPowerChanged) {
@@ -333,6 +386,11 @@ void uiTask(void*) {
       state.usbPower = usbPower;
       state.motorOk = snap.motorOk;
       state.cal = snap.cal;
+      const NetStatus ns = netGetStatus();
+      state.netEnabled = ns.enabled;
+      state.netState = ns.state;
+      state.netRssi = ns.rssi;
+      state.netTxPackets = ns.txPackets;
       uiDraw(state);
     }
 
@@ -340,9 +398,21 @@ void uiTask(void*) {
     if (now - lastJitter >= kJitterPrintIntervalMs) {
       lastJitter = now;
       const JitterSummary js = sharedTakeJitterSummary();
+      lastJitterMaxUs = js.maxUs;
+      sharedPublishUiMeta({mode, batteryLevel, lastJitterMaxUs});
       Serial.printf("jitter: n=%lu min_us=%lu avg_us=%lu max_us=%lu over=%lu screen=%d\n",
                     (unsigned long)js.count, (unsigned long)js.minUs, (unsigned long)js.avgUs,
                     (unsigned long)js.maxUs, (unsigned long)js.overCount, screenOn ? 1 : 0);
+    }
+
+    // 네트워크 통계(SCRUM-357). 기존 상태 줄·지터 줄과 별개로 1초마다 한 줄.
+    if (now - lastNetPrint >= kNetPrintIntervalMs) {
+      lastNetPrint = now;
+      const NetStatus ns = netGetStatus();
+      Serial.printf("net: enabled=%d state=%s rssi=%d tx_pkt=%lu drop=%lu q=%u\n",
+                    ns.enabled ? 1 : 0, netStateName(ns.state), ns.rssi,
+                    (unsigned long)ns.txPackets, (unsigned long)ns.dropSamples,
+                    (unsigned)ns.queueDepth);
     }
   }
 }
@@ -378,6 +448,11 @@ void setup() {
   }
   sharedStateInit(calSource);
 
+  // 텔레메트리 준비: 초기 메타데이터 → 링 버퍼 → Wi-Fi 상태(netTask 생성 전에 한 번).
+  sharedPublishUiMeta({initMode, initBatteryLevel, 0});
+  telemetryQueueInit();
+  netInit();
+
   if (xTaskCreatePinnedToCore(controlTask, "ctrl", kControlStackSize, nullptr, kControlPriority,
                               nullptr, kControlCore) != pdPASS) {
     Serial.println("control task create failed");
@@ -385,6 +460,10 @@ void setup() {
   if (xTaskCreatePinnedToCore(uiTask, "ui", kUiStackSize, nullptr, kUiPriority, nullptr,
                               kUiCore) != pdPASS) {
     Serial.println("ui task create failed");
+  }
+  if (xTaskCreatePinnedToCore(netTask, "net", kNetStackSize, nullptr, kNetPriority, nullptr,
+                              kNetCore) != pdPASS) {
+    Serial.println("net task create failed");
   }
 }
 
