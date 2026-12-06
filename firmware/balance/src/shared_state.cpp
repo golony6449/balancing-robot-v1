@@ -13,6 +13,7 @@ ControlSnapshot latestSnapshot = {};
 JitterStats jitterStats = {};
 UiMeta latestUiMeta = {Mode::Charging, 0, 0};
 uint32_t motorTestUntilMs = 0;
+EstopCounts estopCounts = {0, 0};
 
 }  // namespace
 
@@ -25,10 +26,13 @@ void sharedStateInit(CalSource cal) {
   latestSnapshot.motorOk = true;
   latestSnapshot.cal = cal;
   latestSnapshot.seq = 0;
+  latestSnapshot.safetyAllow = false;
+  latestSnapshot.safetyReason = SafetyReason::Rearm;
   jitterReset(jitterStats);
   // 초기 안전 기본값: 모드 불명이면 충전(모터 차단)으로 두고 지터는 아직 없다.
   latestUiMeta = {Mode::Charging, 0, 0};
   motorTestUntilMs = 0;
+  estopCounts = {0, 0};
   portEXIT_CRITICAL(&stateMux);
 }
 
@@ -68,6 +72,25 @@ void sharedSetMotorTestUntil(uint32_t untilMs) {
 uint32_t sharedReadMotorTestUntil() {
   portENTER_CRITICAL(&stateMux);
   const uint32_t copy = motorTestUntilMs;
+  portEXIT_CRITICAL(&stateMux);
+  return copy;
+}
+
+void sharedRequestEstop() {
+  portENTER_CRITICAL(&stateMux);
+  ++estopCounts.estop;
+  portEXIT_CRITICAL(&stateMux);
+}
+
+void sharedRequestEstopClear() {
+  portENTER_CRITICAL(&stateMux);
+  ++estopCounts.clear;
+  portEXIT_CRITICAL(&stateMux);
+}
+
+EstopCounts sharedReadEstopCounts() {
+  portENTER_CRITICAL(&stateMux);
+  const EstopCounts copy = estopCounts;
   portEXIT_CRITICAL(&stateMux);
   return copy;
 }

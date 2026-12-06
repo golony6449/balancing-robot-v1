@@ -2,6 +2,7 @@
 #include "gyro_cal.h"
 #include "imu_reader.h"
 #include "mode.h"
+#include "motor_safety.h"
 #include "net_task.h"
 
 struct UiState {
@@ -21,6 +22,9 @@ struct UiState {
   NetState netState;
   int netRssi;
   uint32_t netTxPackets;
+  // 모터 안전(SCRUM-362): 게이트가 막은 이유와 제어 루프 감시 결과
+  SafetyReason safetyReason;
+  bool controlStalled;
 };
 
 // 캔버스(8비트 색, 화면 크기)를 setup에서 한 번 만든다. 실패하면 시리얼에 "canvas alloc failed".

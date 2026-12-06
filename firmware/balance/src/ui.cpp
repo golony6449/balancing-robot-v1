@@ -11,6 +11,10 @@ M5Canvas canvas(&M5.Display);  // 화면 밖에서 그린 뒤 한 번에 옮겨 
 bool screenOn = true;
 bool canvasReady = false;
 
+// 맨 아래 버튼 안내(SCRUM-362). 크기 2(글자 12px)에서 x=10부터 25자(310px)가 화면 폭 320px 안에 든다.
+// C는 1초 길게 눌러야 네트워크 토글(C 짧게는 비상 정지 해제).
+constexpr const char* kButtonGuide = "A:scr/hold B:wire C:net1s";
+
 // 기본 폰트(ASCII) 기준으로 글자를 가운데 정렬할 x를 구한다.
 // 기본 폰트는 글자 폭 6px, 높이 8px에 텍스트 크기를 곱한 크기로 그려진다.
 int centeredX(const char* text, int textSize) {
@@ -125,6 +129,36 @@ void drawNetLine(const UiState& s, int y) {
   }
 }
 
+// 모터 안전 배지(SCRUM-362): "TILT" 글자 오른쪽(y=44~68)의 빈 자리. 하나만 보인다.
+// 제어 루프 멈춤 > 비상 정지 > 기울기 > 센서 > 손 떼기 대기. 모드 차단은 맨 위 모드 표시로 충분하다.
+void drawSafetyBadge(const UiState& s) {
+  auto& d = canvas;
+  const char* text = nullptr;
+  uint16_t bg = TFT_RED;
+  if (s.controlStalled) {
+    text = "CTRL STALL";
+  } else {
+    switch (s.safetyReason) {
+      case SafetyReason::EStop: text = "E-STOP  C:release"; break;
+      case SafetyReason::Tilt: text = "TILT LOCK"; break;
+      case SafetyReason::Sensor: text = "SENSOR LOCK"; break;
+      case SafetyReason::Rearm:
+        text = "RELEASE A";
+        bg = TFT_ORANGE;
+        break;
+      case SafetyReason::None:
+      case SafetyReason::Mode: break;
+    }
+  }
+  if (text == nullptr) return;
+  d.setTextSize(2);
+  const int w = (int)strlen(text) * 12 + 8;  // 글자 폭 12px(크기 2) + 좌우 여백
+  d.fillRect(96, 44, w, 24, bg);
+  d.setTextColor(TFT_WHITE, bg);
+  d.setCursor(100, 48);
+  d.print(text);
+}
+
 // 센서 화면: 모드·배터리, 기울기, 가속도·자이로.
 void drawSensorScreen(const UiState& s) {
   auto& d = canvas;
@@ -172,6 +206,7 @@ void drawSensorScreen(const UiState& s) {
   d.setTextSize(2);
   d.setCursor(10, 48);
   d.print("TILT");
+  drawSafetyBadge(s);
   d.setTextSize(4);
   d.setCursor(10, 72);
   if (isnan(s.tiltDeg)) {
@@ -211,7 +246,7 @@ void drawSensorScreen(const UiState& s) {
   // 맨 아래 안내
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 210);
-  d.print("A:scr/hold B:wire C:net");
+  d.print(kButtonGuide);
 }
 
 // 충전 화면: charge-only 펌웨어와 같은 구성.
@@ -238,7 +273,7 @@ void drawChargingScreen(const UiState& s) {
 
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 215);
-  d.print("A:scr/hold B:wire C:net");
+  d.print(kButtonGuide);
 }
 
 }  // namespace
