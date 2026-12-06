@@ -13,6 +13,7 @@
 #include "comp_filter.h"
 #include "gyro_cal.h"
 #include "i2c_lock.h"
+#include "e2_trace.h"
 #include "imu_reader.h"
 #include "jitter.h"
 #include "mode.h"
@@ -227,6 +228,7 @@ void controlTask(void*) {
     const uint32_t nowUs = micros();
     if (hasPrevTick) {
       sharedRecordJitter(nowUs - prevTickUs);
+      e2OnControlTick(prevTickUs + kControlPeriodMs * 1000, nowUs);  // E2 실험
     }
     prevTickUs = nowUs;
     hasPrevTick = true;
@@ -234,7 +236,9 @@ void controlTask(void*) {
     // IMU는 내부 I2C를 쓰므로 잠금 안에서 읽는다. 못 잠그면 이번 틱은 실패 샘플로 둔다.
     ImuSample s = {};
     {
+      const uint32_t waitStartUs = micros();  // E2 실험
       I2cGuard guard;
+      e2RecordI2cWait(micros() - waitStartUs);
       if (guard.locked()) {
         s = imuRead();
       }
@@ -286,6 +290,7 @@ void controlTask(void*) {
       ts.jitterMaxUs = meta.lastJitterMaxUs;
       telemetryQueuePush(ts);  // 5~6단계 예약 슬롯(enc/motor)은 0으로 둔다
     }
+    e2RecordBusy(micros() - nowUs);  // E2 실험
   }
 }
 
@@ -336,15 +341,19 @@ void uiTask(void*) {
     int rawChargeState = 0;
     if (now - lastBattery >= kBatteryIntervalMs) {
       lastBattery = now;
-      I2cGuard guard;
-      if (guard.locked()) {
-        batteryLevel = M5.Power.getBatteryLevel();
-        const UsbPowerState nextUsbPower = readUsbPowerState(&rawChargeState);
-        if (nextUsbPower != usbPower) {
-          usbPower = nextUsbPower;
-          usbPowerChanged = true;
+      e2MarkBattStart();  // E2 실험: 뮤텍스 대기부터 해제까지
+      {
+        I2cGuard guard;
+        if (guard.locked()) {
+          batteryLevel = M5.Power.getBatteryLevel();
+          const UsbPowerState nextUsbPower = readUsbPowerState(&rawChargeState);
+          if (nextUsbPower != usbPower) {
+            usbPower = nextUsbPower;
+            usbPowerChanged = true;
+          }
         }
       }
+      e2MarkBattEnd();
     }
 
     const Mode mode = decideMode(wiredOn, usbPower);
@@ -403,6 +412,7 @@ void uiTask(void*) {
       Serial.printf("jitter: n=%lu min_us=%lu avg_us=%lu max_us=%lu over=%lu screen=%d\n",
                     (unsigned long)js.count, (unsigned long)js.minUs, (unsigned long)js.avgUs,
                     (unsigned long)js.maxUs, (unsigned long)js.overCount, screenOn ? 1 : 0);
+      e2PrintSecond();  // E2 실험
     }
 
     // 네트워크 통계(SCRUM-357). 기존 상태 줄·지터 줄과 별개로 1초마다 한 줄.

@@ -1,5 +1,7 @@
 #include "ui.h"
 
+#include "e2_trace.h"
+
 #include <M5Unified.h>
 #include <math.h>
 #include <stdio.h>
@@ -257,12 +259,15 @@ void uiSetScreenOn(bool on) {
 
 void uiDraw(const UiState& s) {
   if (!screenOn || !canvasReady) return;
+  e2MarkDrawStart();
   if (s.mode == Mode::Charging) {
     drawChargingScreen(s);
   } else {
     drawSensorScreen(s);
   }
+  e2MarkPushStart();
   canvas.pushSprite(0, 0);
+  e2MarkPushEnd();
 }
 
 void uiDrawCalibration(int secondsLeft) {
