@@ -5,6 +5,7 @@
 #include "imu_reader.h"
 #include "jitter.h"
 #include "mode.h"
+#include "motor_safety.h"
 
 // 제어 태스크(Core 1)가 계산을 마친 뒤 한 번에 게시하는 상태 스냅샷.
 struct ControlSnapshot {
@@ -19,6 +20,9 @@ struct ControlSnapshot {
   int16_t motorR;
   int32_t encL;    // 마지막으로 읽은 엔코더 누적값
   int32_t encR;
+  // 안전 게이트(SCRUM-362)의 마지막 판단. 화면/관리 태스크가 표시·시리얼·비상 정지 판단에 쓴다.
+  bool safetyAllow;
+  SafetyReason safetyReason;
 };
 
 // 화면/관리 태스크(Core 0)가 갱신해 두고, 제어 태스크(Core 1)가 텔레메트리 샘플을
@@ -41,6 +45,17 @@ UiMeta sharedReadUiMeta();
 // 기한이 지나 제어 태스크가 스스로 멈춘다. 0이면 시험 없음.
 void sharedSetMotorTestUntil(uint32_t untilMs);
 uint32_t sharedReadMotorTestUntil();
+
+// 비상 정지(SCRUM-362): 화면/관리 태스크가 버튼을 보고 요청 횟수를 하나씩 늘리고,
+// 제어 태스크가 읽어 안전 게이트에 넣는다. 불리언 대신 단조 증가 카운터라서
+// 두 태스크 주기 사이에 눌렀다 뗀 요청도 놓치지 않는다.
+struct EstopCounts {
+  uint32_t estop;  // 비상 정지 요청 누적
+  uint32_t clear;  // 해제 요청 누적
+};
+void sharedRequestEstop();
+void sharedRequestEstopClear();
+EstopCounts sharedReadEstopCounts();
 
 void sharedRecordJitter(uint32_t dtUs);
 JitterSummary sharedTakeJitterSummary();

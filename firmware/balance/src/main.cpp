@@ -2,7 +2,7 @@
 // 제어 태스크(Core 1, 200Hz)가 IMU·각도·상보 필터를 계산해 스냅샷으로 게시하고,
 // 화면/관리 태스크(Core 0)가 버튼·배터리·시리얼·화면을 맡는다.
 // 모터는 NORMAL 모드에서 A를 길게 누르는 동안만 낮은 속도로 돈다(SCRUM-361 방향 시험).
-// 그 밖에는 항상 0을 쓴다.
+// 모든 모터 명령은 안전 게이트(motor_safety, SCRUM-362)를 거친다. 막히면 항상 0을 쓴다.
 #include <M5Unified.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -17,6 +17,7 @@
 #include "imu_reader.h"
 #include "jitter.h"
 #include "mode.h"
+#include "motor_safety.h"
 #include "net_task.h"
 #include "shared_state.h"
 #include "telemetry_packet.h"
@@ -40,6 +41,13 @@ constexpr uint32_t kBatteryIntervalMs = 1000;
 constexpr uint32_t kJitterPrintIntervalMs = 1000;
 constexpr uint32_t kTelemetryDivisor = 4;  // 200Hz / 4 = 50Hz 샘플
 constexpr uint32_t kNetPrintIntervalMs = 1000;
+// C 버튼(SCRUM-362): 짧게 딸깍 = 비상 정지 해제, 이만큼 길게 누르면 네트워크 켜기/끄기.
+constexpr uint32_t kNetToggleHoldMs = 1000;
+// 제어 루프 감시(SCRUM-362): 제어 태스크의 seq가 이 시간 넘게 그대로면 멈춘 것으로 본다.
+// 제어 주기 5ms의 20배. 화면을 그리는 동안 화면 태스크가 늦어져도 seq 변화로 판단하므로 오탐이 없다.
+constexpr uint32_t kControlStallMs = 100;
+// 멈춘 동안 화면/관리 태스크가 모터 정지 명령을 이 간격으로 다시 쓴다.
+constexpr uint32_t kStallStopIntervalMs = 200;
 // 상보 필터 계수: 200Hz에서 시간 상수 τ ≈ 0.99 × 0.005 / 0.01 = 0.495초.
 // 100Hz에서 검증한 0.98(τ ≈ 0.49초, SCRUM-352)과 같은 시간 상수다.
 constexpr float kFilterAlpha = 0.99f;
@@ -205,11 +213,45 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPo
   // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361.
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d\n",
+      "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d safety=%s\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
       snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
       snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText, (long)snap.encL,
-      (long)snap.encR, (int)snap.motorL, (int)snap.motorR);
+      (long)snap.encR, (int)snap.motorL, (int)snap.motorR, safetyReasonName(snap.safetyReason));
+}
+
+// 안전 게이트 이유가 바뀔 때 시리얼에 한 줄씩 남긴다(SCRUM-362). 화면/관리 태스크에서만 부른다.
+void printSafetyTransition(SafetyReason from, SafetyReason to, float filterDeg) {
+  if (from == to) return;
+  if (from == SafetyReason::EStop) Serial.println("safety: estop clear");
+  switch (to) {
+    case SafetyReason::EStop:
+      Serial.println("safety: estop");
+      break;
+    case SafetyReason::Tilt:
+      Serial.printf("safety: trip tilt filt=%.1f\n", filterDeg);
+      break;
+    case SafetyReason::Sensor:
+      Serial.println("safety: trip sensor");
+      break;
+    case SafetyReason::Rearm:
+      Serial.println("safety: wait release");  // 래치는 풀렸고 A를 한 번 떼야 돈다
+      break;
+    case SafetyReason::None:
+    case SafetyReason::Mode:
+      if (from == SafetyReason::Tilt || from == SafetyReason::Sensor ||
+          from == SafetyReason::Rearm) {
+        Serial.println("safety: rearm");
+      }
+      break;
+  }
+}
+
+// 비상 정지로 칠 버튼(SCRUM-362): 모터가 도는 동안 데드맨 버튼을 뺀 아무 버튼이나 누르는 순간.
+// 지금은 A가 데드맨(방향 시험)이라 B·C만 해당한다. 사람이 A를 누르지 않는 밸런싱 단계에서는
+// aIsDeadman을 false로 넘기면 A도 비상 정지 버튼이 된다.
+bool estopButtonPressed(bool aIsDeadman) {
+  return (!aIsDeadman && M5.BtnA.wasPressed()) || M5.BtnB.wasPressed() || M5.BtnC.wasPressed();
 }
 
 // 제어 태스크: Core 1 고정, 200Hz. IMU 읽기·각도·상보 필터를 로컬에서 끝내고
@@ -229,6 +271,13 @@ void controlTask(void*) {
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
   bool motorOk = true;
+  // 안전 게이트(SCRUM-362). 시작 시점의 비상 정지 카운터를 "이미 본 값"으로 둔다.
+  SafetyState safety;
+  {
+    const EstopCounts counts = sharedReadEstopCounts();
+    safetyInit(safety, counts.estop, counts.clear);
+  }
+  SafetyOutput safetyOut = {false, SafetyReason::Rearm};
 
   TickType_t lastWake = xTaskGetTickCount();
 
@@ -270,10 +319,10 @@ void controlTask(void*) {
       lastGyroUs = nowUs;
     }
 
-    // 모터: 50Hz로 명령을 쓰고 엔코더를 읽는다. 돌려도 되는 조건은 매번 새로 판단한다.
-    //  - NORMAL 모드(USB 분리·유선 모드 꺼짐)일 때만
-    //  - 화면/관리 태스크가 갱신한 데드맨 기한이 아직 남아 있을 때만
-    // 둘 중 하나라도 아니면 0을 쓴다. 이번 틱에 못 잠그면 다음 50Hz 차례에 다시 쓴다.
+    // 모터: 50Hz로 명령을 쓰고 엔코더를 읽는다. 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
+    //  - NORMAL 모드(USB 분리·유선 모드 꺼짐), IMU·각도 유효, 기울기·비상 정지 래치 없음
+    //  - 화면/관리 태스크가 갱신한 데드맨 기한이 아직 남아 있음(= 요청)
+    // 게이트가 막으면 0을 쓴다. 이번 틱에 못 잠그면 다음 50Hz 차례에 다시 쓴다.
     ++motorTicks;
     if (motorTicks >= kMotorDivisor) {
       motorTicks = 0;
@@ -281,7 +330,10 @@ void controlTask(void*) {
       const uint32_t until = sharedReadMotorTestUntil();
       const bool testActive =
           until != 0 && (int32_t)(until - millis()) > 0;  // millis 넘침(49일)에도 맞게 차이로 비교
-      const int16_t cmd = (motorsAllowed(meta.mode) && testActive) ? kMotorTestSpeed : 0;
+      const EstopCounts counts = sharedReadEstopCounts();
+      const SafetyInput in = {meta.mode, s.ok, filterDeg, testActive, counts.estop, counts.clear};
+      safetyOut = safetyStep(safety, in);
+      const int16_t cmd = safetyOut.allow ? kMotorTestSpeed : 0;
       I2cGuard guard;
       if (guard.locked()) {
         motorOk = bala::setMotorSpeed(cmd, cmd, &motorL, &motorR);
@@ -300,8 +352,9 @@ void controlTask(void*) {
       }
     }
 
-    ControlSnapshot snap = {++seq, s,      tiltDeg, gyroDeg, filterDeg, motorOk,
-                            calSource, motorL, motorR,  encL,    encR};
+    ControlSnapshot snap = {++seq,     s,      tiltDeg, gyroDeg, filterDeg,      motorOk,
+                            calSource, motorL, motorR,  encL,    encR,
+                            safetyOut.allow, safetyOut.reason};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
@@ -332,6 +385,17 @@ void uiTask(void*) {
   bool screenOn = true;
   bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
   bool lastMotorTestHeld = false;
+  // 비상 정지(SCRUM-362). 화면 태스크가 낸 요청 기준의 래치 상태(게이트와 같은 순서로 바뀐다).
+  bool estopLatched = false;
+  bool cClearArmed = false;  // 지금 C 누름이 래치가 걸린 뒤에 시작됐는가(그 클릭만 해제로 센다)
+  bool cHoldNetArmed = false;  // 지금 C 누름을 길게 하면 네트워크를 토글하는가(비상 정지를 건 누름은 아님)
+  const ControlSnapshot initCtl = sharedReadControl();
+  SafetyReason lastSafetyReason = initCtl.safetyReason;
+  // 제어 루프 감시(SCRUM-362)
+  uint32_t lastSeq = initCtl.seq;
+  uint32_t lastSeqChange = millis();
+  bool controlStalled = false;
+  uint32_t lastStallStop = 0;
   int batteryLevel = initBatteryLevel;
   UsbPowerState usbPower = initUsbPower;
   uint32_t lastStatus = 0;
@@ -351,6 +415,68 @@ void uiTask(void*) {
 
     M5.update();
     const uint32_t now = millis();
+    const ControlSnapshot ctl = sharedReadControl();
+
+    // 비상 정지(SCRUM-362). 버튼 처리보다 먼저 판단한다.
+    // C 누름이 시작될 때 이미 래치가 걸려 있었는지 기억한다. 비상 정지를 건 바로 그 C 누름의
+    // 떼기 클릭으로는 풀리지 않게 하기 위해서다.
+    if (M5.BtnC.wasPressed()) {
+      cClearArmed = estopLatched;
+      cHoldNetArmed = true;
+    }
+    const bool motorRunning = ctl.safetyAllow || ctl.motorL != 0 || ctl.motorR != 0;
+    if (motorRunning && !estopLatched && estopButtonPressed(/*aIsDeadman=*/true)) {
+      estopLatched = true;
+      sharedRequestEstop();
+      if (M5.BtnC.wasPressed()) cHoldNetArmed = false;  // 비상 정지를 건 C를 오래 눌러도 네트워크는 그대로
+      Serial.printf("safety: estop request btn=%s\n", M5.BtnB.wasPressed() ? "B" : "C");
+    }
+    if (M5.BtnC.wasClicked() && estopLatched && cClearArmed) {
+      estopLatched = false;
+      cClearArmed = false;
+      sharedRequestEstopClear();
+      Serial.println("safety: estop clear request");
+    }
+    // C 길게: 네트워크 켜기/끄기. 1초를 넘는 순간 한 번 토글하고, 그 뒤 떼는 것은 클릭이 아니다.
+    if (M5.BtnC.wasHold() && cHoldNetArmed) {
+      cClearArmed = false;
+      cHoldNetArmed = false;
+      const bool nextOn = netToggleEnabled();
+      Serial.printf("net: toggle %s\n", nextOn ? "on" : "off");
+      if (nextOn && !netGetStatus().configured) {
+        Serial.println("net: not configured (wifi_secrets.h)");
+      }
+    }
+
+    // 게이트 이유가 바뀌면 시리얼에 한 줄 남긴다.
+    if (ctl.safetyReason != lastSafetyReason) {
+      printSafetyTransition(lastSafetyReason, ctl.safetyReason, ctl.filterDeg);
+      lastSafetyReason = ctl.safetyReason;
+    }
+
+    // 제어 루프 감시: seq가 100ms 넘게 그대로면 제어 태스크가 멈춘 것으로 보고
+    // I2C 잠금을 잡아 직접 모터를 멈춘다(멈춰 있는 동안 200ms마다). 살아 있으면 아무것도 하지 않는다.
+    if (ctl.seq != lastSeq) {
+      lastSeq = ctl.seq;
+      lastSeqChange = now;
+      if (controlStalled) {
+        controlStalled = false;
+        Serial.println("safety: control resumed");
+      }
+    } else if (now - lastSeqChange > kControlStallMs) {
+      if (!controlStalled) {
+        controlStalled = true;
+        lastStallStop = now - kStallStopIntervalMs;  // 바로 한 번 멈춘다
+        Serial.println("safety: control stall");
+      }
+      if (now - lastStallStop >= kStallStopIntervalMs) {
+        lastStallStop = now;
+        I2cGuard guard;
+        if (guard.locked()) {
+          bala::stopMotors();
+        }
+      }
+    }
 
     if (M5.BtnB.wasPressed()) {
       wiredOn = !wiredOn;
@@ -374,14 +500,6 @@ void uiTask(void*) {
     if (motorTestHeld != lastMotorTestHeld) {
       lastMotorTestHeld = motorTestHeld;
       Serial.printf("motor_test: %s\n", motorTestHeld ? "held" : "released");
-    }
-
-    if (M5.BtnC.wasPressed()) {
-      const bool nextOn = netToggleEnabled();
-      Serial.printf("net: toggle %s\n", nextOn ? "on" : "off");
-      if (nextOn && !netGetStatus().configured) {
-        Serial.println("net: not configured (wifi_secrets.h)");
-      }
     }
 
     // 배터리·충전은 전원 칩(0x75) I2C라 잠금 안에서 읽는다.
@@ -443,6 +561,8 @@ void uiTask(void*) {
       state.encL = snap.encL;
       state.encR = snap.encR;
       state.cal = snap.cal;
+      state.safetyReason = snap.safetyReason;
+      state.controlStalled = controlStalled;
       const NetStatus ns = netGetStatus();
       state.netEnabled = ns.enabled;
       state.netState = ns.state;
@@ -480,6 +600,7 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   bala::stopMotors();  // 가장 먼저 멈춘다
+  M5.BtnC.setHoldThresh(kNetToggleHoldMs);  // C 길게 = 네트워크 토글(SCRUM-362)
 
   Serial.begin(115200);
   M5.Display.setBrightness(40);
