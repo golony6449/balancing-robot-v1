@@ -11,6 +11,10 @@ struct UiState {
   int batteryLevel;  // 0~100
   UsbPowerState usbPower;
   bool motorOk;
+  int16_t motorL;  // 보낸 속도 명령(SCRUM-361)
+  int16_t motorR;
+  int32_t encL;    // 엔코더 누적값
+  int32_t encR;
   CalSource cal;  // 자이로 보정 출처
   // 네트워크 상태(SCRUM-357): 화면 한 줄 표시용
   bool netEnabled;

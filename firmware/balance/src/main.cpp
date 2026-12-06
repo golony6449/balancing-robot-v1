@@ -1,7 +1,8 @@
 // Bala2 Fire 밸런싱 로봇 펌웨어 3단계 1회차(SCRUM-342).
 // 제어 태스크(Core 1, 200Hz)가 IMU·각도·상보 필터를 계산해 스냅샷으로 게시하고,
 // 화면/관리 태스크(Core 0)가 버튼·배터리·시리얼·화면을 맡는다.
-// 모터는 모드와 상관없이 항상 정지 상태로 둔다.
+// 모터는 NORMAL 모드에서 A를 길게 누르는 동안만 낮은 속도로 돈다(SCRUM-361 방향 시험).
+// 그 밖에는 항상 0을 쓴다.
 #include <M5Unified.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -26,7 +27,12 @@
 namespace {
 
 constexpr uint32_t kControlPeriodMs = 5;     // 200Hz
-constexpr uint32_t kStopIntervalTicks = 40;  // 5ms × 40 = 200ms마다 모터 정지
+constexpr uint32_t kMotorDivisor = 4;  // 200Hz / 4 = 50Hz로 모터 명령 쓰기·엔코더 읽기
+// 방향 시험(SCRUM-361): A를 이만큼 누르고 있으면 시작, 누르는 동안 이 속도로 양쪽 바퀴를 돌린다.
+constexpr uint32_t kMotorTestHoldMs = 500;
+constexpr int16_t kMotorTestSpeed = 150;  // 1023 중 150(약 15%). bala::kMotorLimit보다 작다
+// 데드맨 기한: 화면/관리 태스크(20ms 주기)가 갱신을 멈추면 이 시간 안에 모터가 멈춘다.
+constexpr uint32_t kMotorTestLeaseMs = 100;
 constexpr uint32_t kUiTaskPeriodMs = 20;
 constexpr uint32_t kStatusIntervalMs = 100;
 constexpr uint32_t kUiIntervalMs = 200;
@@ -196,17 +202,18 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPo
     snprintf(filtText, sizeof(filtText), "%.2f", snap.filterDeg);
   }
 
-  // filt=는 맨 끝에만 덧붙인다(기존 키·순서는 그대로)
+  // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361.
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s gyro=%s cal=%s filt=%s\n",
+      "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
       snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
-      snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText);
+      snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText, (long)snap.encL,
+      (long)snap.encR, (int)snap.motorL, (int)snap.motorR);
 }
 
 // 제어 태스크: Core 1 고정, 200Hz. IMU 읽기·각도·상보 필터를 로컬에서 끝내고
-// 스냅샷 한 번으로 게시한다. 모터는 200ms마다 정지 명령만 보낸다.
+// 스냅샷 한 번으로 게시한다. 모터 명령 쓰기·엔코더 읽기는 4틱(50Hz)마다 한다.
 void controlTask(void*) {
   float gyroDeg = 0.0f;   // 자이로만 쌓은 각도(드리프트 비교용으로 남겨 둔다)
   float filterDeg = NAN;  // 상보 필터 각도. 첫 샘플에서 가속도 각도로 시작한다
@@ -214,7 +221,11 @@ void controlTask(void*) {
   uint32_t lastGyroUs = 0;
   uint32_t prevTickUs = 0;
   bool hasPrevTick = false;
-  uint32_t stopTicks = kStopIntervalTicks;  // 첫 틱에서 바로 한 번 정지시킨다
+  uint32_t motorTicks = kMotorDivisor;  // 첫 틱에서 바로 한 번 쓴다(정지)
+  int16_t motorL = 0;
+  int16_t motorR = 0;
+  int32_t encL = 0;
+  int32_t encR = 0;
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
   bool motorOk = true;
@@ -259,15 +270,38 @@ void controlTask(void*) {
       lastGyroUs = nowUs;
     }
 
-    // 모터는 모드와 상관없이 항상 정지. 200ms마다 0을 다시 쓴다.
-    ++stopTicks;
-    if (stopTicks >= kStopIntervalTicks) {
-      stopTicks = 0;
+    // 모터: 50Hz로 명령을 쓰고 엔코더를 읽는다. 돌려도 되는 조건은 매번 새로 판단한다.
+    //  - NORMAL 모드(USB 분리·유선 모드 꺼짐)일 때만
+    //  - 화면/관리 태스크가 갱신한 데드맨 기한이 아직 남아 있을 때만
+    // 둘 중 하나라도 아니면 0을 쓴다. 이번 틱에 못 잠그면 다음 50Hz 차례에 다시 쓴다.
+    ++motorTicks;
+    if (motorTicks >= kMotorDivisor) {
+      motorTicks = 0;
+      const UiMeta meta = sharedReadUiMeta();
+      const uint32_t until = sharedReadMotorTestUntil();
+      const bool testActive =
+          until != 0 && (int32_t)(until - millis()) > 0;  // millis 넘침(49일)에도 맞게 차이로 비교
+      const int16_t cmd = (motorsAllowed(meta.mode) && testActive) ? kMotorTestSpeed : 0;
       I2cGuard guard;
-      motorOk = guard.locked() ? bala::stopMotors() : false;
+      if (guard.locked()) {
+        motorOk = bala::setMotorSpeed(cmd, cmd, &motorL, &motorR);
+        if (!motorOk) {
+          motorL = 0;  // 쓰기에 실패하면 보드가 무엇을 받았는지 모른다. 표시는 0으로 둔다
+          motorR = 0;
+        }
+        int32_t l = 0;
+        int32_t r = 0;
+        if (bala::readEncoders(l, r)) {
+          encL = l;
+          encR = r;
+        }
+      } else {
+        motorOk = false;
+      }
     }
 
-    ControlSnapshot snap = {++seq, s, tiltDeg, gyroDeg, filterDeg, motorOk, calSource};
+    ControlSnapshot snap = {++seq, s,      tiltDeg, gyroDeg, filterDeg, motorOk,
+                            calSource, motorL, motorR,  encL,    encR};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
@@ -284,7 +318,11 @@ void controlTask(void*) {
       ts.gx = s.gx;
       ts.batteryLevel = meta.batteryLevel;
       ts.jitterMaxUs = meta.lastJitterMaxUs;
-      telemetryQueuePush(ts);  // 5~6단계 예약 슬롯(enc/motor)은 0으로 둔다
+      ts.encL = encL;
+      ts.encR = encR;
+      ts.motorL = motorL;
+      ts.motorR = motorR;
+      telemetryQueuePush(ts);
     }
   }
 }
@@ -293,6 +331,7 @@ void controlTask(void*) {
 void uiTask(void*) {
   bool screenOn = true;
   bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
+  bool lastMotorTestHeld = false;
   int batteryLevel = initBatteryLevel;
   UsbPowerState usbPower = initUsbPower;
   uint32_t lastStatus = 0;
@@ -318,9 +357,23 @@ void uiTask(void*) {
       Serial.printf("wired: %s\n", wiredOn ? "on" : "off");
     }
 
-    if (M5.BtnA.wasPressed()) {
+    // A: 짧게 누르면 화면 켜기/끄기(손을 뗄 때 판정), 길게 누르고 있으면 모터 방향 시험(SCRUM-361).
+    // 누르는 동안 20ms마다 기한을 늘려 준다. 손을 떼면 갱신이 멈추고 기한이 지나 모터가 선다.
+    if (M5.BtnA.wasClicked()) {
       screenOn = !screenOn;
       uiSetScreenOn(screenOn);
+    }
+    const bool motorTestHeld = M5.BtnA.pressedFor(kMotorTestHoldMs);
+    if (motorTestHeld) {
+      uint32_t until = now + kMotorTestLeaseMs;
+      if (until == 0) until = 1;  // 0은 "시험 없음"이라 피한다
+      sharedSetMotorTestUntil(until);
+    } else {
+      sharedSetMotorTestUntil(0);
+    }
+    if (motorTestHeld != lastMotorTestHeld) {
+      lastMotorTestHeld = motorTestHeld;
+      Serial.printf("motor_test: %s\n", motorTestHeld ? "held" : "released");
     }
 
     if (M5.BtnC.wasPressed()) {
@@ -385,6 +438,10 @@ void uiTask(void*) {
       state.batteryLevel = batteryLevel;
       state.usbPower = usbPower;
       state.motorOk = snap.motorOk;
+      state.motorL = snap.motorL;
+      state.motorR = snap.motorR;
+      state.encL = snap.encL;
+      state.encR = snap.encR;
       state.cal = snap.cal;
       const NetStatus ns = netGetStatus();
       state.netEnabled = ns.enabled;
