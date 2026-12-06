@@ -1,0 +1,1 @@
+{"running":true,"status":"running","updatedAt":"2026-12-06T10:58:57Z","bindPort":5051,"totalPackets":3154,"invalidPackets":0,"activeSession":{"id":1,"deviceId":"bala2-v1","bootId":"bbd20162","startedAt":"2026-12-06T10:53:42Z","lastSeenAt":"2026-12-06T10:58:57Z","packetsReceived":3154,"packetsLost":2,"samplesReceived":15770,"lastPktSeq":149421}}
