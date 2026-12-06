@@ -105,6 +105,26 @@ void drawBigBattery(int x, int y, int level, bool showBolt) {
   }
 }
 
+// 네트워크 상태 1줄(텍스트 크기 2, x=10). 센서 화면과 충전 화면이 함께 쓴다.
+void drawNetLine(const UiState& s, int y) {
+  auto& d = canvas;
+  d.setTextSize(2);
+  d.setCursor(10, y);
+  if (!s.netEnabled || s.netState == NetState::Disabled) {
+    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    d.print("NET OFF");
+  } else if (s.netState == NetState::Connected) {
+    d.setTextColor(TFT_GREEN, TFT_BLACK);
+    d.printf("NET ON %ddBm #%lu", s.netRssi, (unsigned long)s.netTxPackets);
+  } else if (s.netState == NetState::Connecting) {
+    d.setTextColor(TFT_YELLOW, TFT_BLACK);
+    d.print("NET CONN...");
+  } else {
+    d.setTextColor(TFT_ORANGE, TFT_BLACK);
+    d.print("NET RETRY");
+  }
+}
+
 // 센서 화면: 모드·배터리, 기울기, 가속도·자이로.
 void drawSensorScreen(const UiState& s) {
   auto& d = canvas;
@@ -182,21 +202,7 @@ void drawSensorScreen(const UiState& s) {
   }
 
   // 네트워크 상태 1줄(y=186: GYR y=160~176과 안내 y=210 사이)
-  d.setTextSize(2);
-  d.setCursor(10, 186);
-  if (!s.netEnabled || s.netState == NetState::Disabled) {
-    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
-    d.print("NET OFF");
-  } else if (s.netState == NetState::Connected) {
-    d.setTextColor(TFT_GREEN, TFT_BLACK);
-    d.printf("NET ON %ddBm #%lu", s.netRssi, (unsigned long)s.netTxPackets);
-  } else if (s.netState == NetState::Connecting) {
-    d.setTextColor(TFT_YELLOW, TFT_BLACK);
-    d.print("NET CONN...");
-  } else {
-    d.setTextColor(TFT_ORANGE, TFT_BLACK);
-    d.print("NET RETRY");
-  }
+  drawNetLine(s, 186);
 
   // 맨 아래 안내
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
@@ -223,9 +229,12 @@ void drawChargingScreen(const UiState& s) {
   d.setTextColor(s.motorOk ? TFT_GREEN : TFT_RED, TFT_BLACK);
   d.print(s.motorOk ? "motor: stopped" : "motor: I2C FAIL");
 
+  // 네트워크 상태 1줄(y=182: motor 줄 y=150~166과 안내 y=215 사이)
+  drawNetLine(s, 182);
+
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 215);
-  d.print("B: wired mode");
+  d.print("A:scr B:wire C:net");
 }
 
 }  // namespace
