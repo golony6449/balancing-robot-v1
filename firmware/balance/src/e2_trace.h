@@ -13,6 +13,13 @@ void e2MarkPushEnd();
 void e2MarkBattStart();
 void e2MarkBattEnd();
 
+// Core 0(netTask): E2b — UDP 송신, RSSI 읽기, 10ms 루프 깨어남
+void e2MarkNetWake();
+void e2MarkTxStart();
+void e2MarkTxEnd();
+void e2MarkRssiStart();
+void e2MarkRssiEnd();
+
 // Core 1(controlTask): 매 틱 호출. expectedUs는 원래 깨어났어야 할 시각.
 void e2OnControlTick(uint32_t expectedUs, uint32_t nowUs);
 // Core 1: IMU 읽기 전 I2C 뮤텍스를 잡는 데 걸린 시간, 한 틱의 처리 시간

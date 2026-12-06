@@ -13,18 +13,28 @@ volatile uint32_t pushStartUs = 0;
 volatile uint32_t pushEndUs = 0;
 volatile uint32_t battStartUs = 0;
 volatile uint32_t battEndUs = 0;
+// E2b: netTask 시각
+volatile uint32_t netWakeUs = 0;
+volatile uint32_t txStartUs = 0;
+volatile uint32_t txEndUs = 0;
+volatile uint32_t rssiStartUs = 0;
+volatile uint32_t rssiEndUs = 0;
+uint32_t txMaxUs = 0;  // netTask만 쓰고 uiTask가 1초마다 읽는다(참고용, 경합 무시)
 
 // Core 0만 읽고 쓰는 구간 길이 최댓값(1초마다 초기화)
 uint32_t drawMaxUs = 0;
 uint32_t pushMaxUs = 0;
 uint32_t battMaxUs = 0;
 
-enum Cls : uint8_t { kDraw = 0, kPush = 1, kBatt = 2, kNone = 3 };
-const char* const kClsName[4] = {"draw", "push", "batt", "none"};
+enum Cls : uint8_t { kDraw = 0, kPush = 1, kBatt = 2, kNone = 3, kTx = 4, kRssi = 5 };
+const char* const kClsName[6] = {"draw", "push", "batt", "none", "tx", "rssi"};
 
 struct LateEvt {
   int32_t lateUs;     // 원래 시각보다 늦은 정도
   int32_t offDrawUs;  // 원래 시각 - 마지막 그리기 시작 시각
+  int32_t offTxUs;    // 원래 시각 - 마지막 UDP 송신 시작 시각
+  int32_t offWakeUs;  // 원래 시각 - netTask가 마지막으로 깨어난 시각
+  int32_t offRssiUs;  // 원래 시각 - 마지막 RSSI 읽기 시작 시각
   uint8_t cls;
 };
 
@@ -35,7 +45,7 @@ portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 LateEvt evts[kMaxEvts];
 int evtCount = 0;
 uint32_t evtDropped = 0;
-uint32_t clsCount[4] = {0, 0, 0, 0};
+uint32_t clsCount[6] = {0, 0, 0, 0, 0, 0};
 uint32_t i2cWaitMaxUs = 0;
 uint32_t busyMaxUs = 0;
 
@@ -72,21 +82,42 @@ void e2MarkBattEnd() {
   if (d > battMaxUs) battMaxUs = d;
 }
 
+void e2MarkNetWake() { netWakeUs = micros(); }
+void e2MarkTxStart() { txStartUs = micros(); }
+void e2MarkTxEnd() {
+  const uint32_t t = micros();
+  txEndUs = t;
+  const uint32_t d = t - txStartUs;
+  if (d > txMaxUs) txMaxUs = d;
+}
+void e2MarkRssiStart() { rssiStartUs = micros(); }
+void e2MarkRssiEnd() { rssiEndUs = micros(); }
+
 void e2OnControlTick(uint32_t expectedUs, uint32_t nowUs) {
   const int32_t late = static_cast<int32_t>(nowUs - expectedUs);
   if (late < 500) return;  // 1틱 놓침(약 1000us)만 본다
 
   const uint32_t ds = drawStartUs, ps = pushStartUs, pe = pushEndUs;
   const uint32_t bs = battStartUs, be = battEndUs;
+  const uint32_t ts = txStartUs, te = txEndUs, rs = rssiStartUs, re = rssiEndUs, nw = netWakeUs;
   uint8_t cls = kNone;
-  if (inWindow(expectedUs, ds, ps, nowUs)) {
+  if (inWindow(expectedUs, ts, te, nowUs)) {
+    cls = kTx;
+  } else if (inWindow(expectedUs, rs, re, nowUs)) {
+    cls = kRssi;
+  } else if (inWindow(expectedUs, ds, ps, nowUs)) {
     cls = kDraw;
   } else if (inWindow(expectedUs, ps, pe, nowUs)) {
     cls = kPush;
   } else if (inWindow(expectedUs, bs, be, nowUs)) {
     cls = kBatt;
   }
-  const LateEvt evt = {late, static_cast<int32_t>(expectedUs - ds), cls};
+  const LateEvt evt = {late,
+                       static_cast<int32_t>(expectedUs - ds),
+                       static_cast<int32_t>(expectedUs - ts),
+                       static_cast<int32_t>(expectedUs - nw),
+                       static_cast<int32_t>(expectedUs - rs),
+                       cls};
 
   portENTER_CRITICAL(&mux);
   ++clsCount[cls];
@@ -112,7 +143,7 @@ void e2RecordBusy(uint32_t busyUs) {
 
 void e2PrintSecond() {
   LateEvt local[kMaxEvts];
-  uint32_t c[4];
+  uint32_t c[6];
   int n;
   uint32_t dropped, i2cWait, busy;
 
@@ -136,7 +167,7 @@ void e2PrintSecond() {
       (unsigned long)(c[0] + c[1] + c[2] + c[3]), (unsigned long)c[0], (unsigned long)c[1],
       (unsigned long)c[2], (unsigned long)c[3], (unsigned long)dropped,
       (unsigned long)drawMaxUs, (unsigned long)pushMaxUs, (unsigned long)battMaxUs,
-      (unsigned long)i2cWait, (unsigned long)busy);
+      (unsigned long)txMaxUs, (unsigned long)i2cWait, (unsigned long)busy);
   for (int i = 0; i < n; ++i) {
     Serial.printf("e2late: late_us=%ld cls=%s off_draw_us=%ld\n", (long)local[i].lateUs,
                   kClsName[local[i].cls], (long)local[i].offDrawUs);
@@ -144,4 +175,5 @@ void e2PrintSecond() {
   drawMaxUs = 0;
   pushMaxUs = 0;
   battMaxUs = 0;
+  txMaxUs = 0;
 }

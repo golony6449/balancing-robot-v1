@@ -12,6 +12,7 @@
 #include <freertos/task.h>
 #include <stdio.h>
 
+#include "e2_trace.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
 
@@ -111,7 +112,9 @@ bool sendPacket(WiFiUDP& udp, const char* data, size_t len) {
     return false;
   }
   const size_t written = udp.write(reinterpret_cast<const uint8_t*>(data), len);
+  e2MarkTxStart();  // E2b: 실제 송신(endPacket → lwIP → Wi-Fi 드라이버) 구간
   const bool ended = udp.endPacket() == 1;
+  e2MarkTxEnd();
   return written == len && ended;
 }
 
@@ -167,6 +170,7 @@ void netTask(void*) {
 
   for (;;) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(kTaskLoopMs));
+    e2MarkNetWake();  // E2b
     const uint32_t now = millis();
 
     // 스트리밍 OFF 또는 설정 없음: RF를 완전히 끄고 큐만 비운다(drop 통계는 올리지 않음).
@@ -255,7 +259,9 @@ void netTask(void*) {
 
           if (static_cast<uint32_t>(now - lastRssiMs) >= kRssiIntervalMs) {
             lastRssiMs = now;
+            e2MarkRssiStart();  // E2b
             rssi = WiFi.RSSI();
+            e2MarkRssiEnd();
           }
         }
         break;
