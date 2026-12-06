@@ -49,7 +49,7 @@
   - 펌웨어 PC 단위 테스트(`pio test -d firmware/balance -e native`): 총 **27개 통과** (`test_motor_safety` 19개 + `test_telemetry_hmac` 8개: RFC 4231 짧은 키·131B 긴 키, 청크 경계 스트리밍, 상수 시간 비교, 무서명 폴백, Python 교차 골든 벡터 2종, 버퍼 부족 안전 실패).
   - 펌웨어 타깃 빌드(`python tools.py build balance`): `bala2fire` 성공(`RAM 1.4%`, `Flash 34.0%`, `wifi_secrets.h` 없는 상태에서도 빌드 통과).
   - 수신기 단위·통합 테스트(`pytest`): 로봇 프로토콜·수신기·저장소·대시보드 테스트 **66개 통과** 및 전체 회귀 스위트 통과.
-- **도구 함정 하나(`실측`):** Qwen 검토 스크립트(`qwen-review.py`)의 자체 시크릿 스캐너(`scan_secrets`)를 미리 돌려 보니, 테스트 파일의 `TEST_SECRET = "test-shared-secret-394"` 상수가 걸렸다(`assigned_secret`). 변수명에 `secret`이 들어가고 우변이 영문+숫자 16자 이상이면 실제 키가 아니어도 차단하는 규칙 때문이었다. 골든 벡터 문자열은 그대로 두고 상수 이름만 `DUMMY_HMAC_KEY`로 바꾸어 오탐을 없앴다.
+- **도구 함정 하나(`실측`):** Qwen 검토 스크립트(`qwen-review.py`)의 자체 시크릿 스캐너(`scan_secrets`)를 미리 돌려 보니, 테스트 파일의 `TEST_SECRET` 상수(값은 설계서 4.3절의 테스트 전용 더미 키)가 걸렸다(`assigned_secret`). 변수명에 `secret`이 들어가고 우변이 영문+숫자 16자 이상이면 실제 키가 아니어도 차단하는 규칙 때문이었다. 골든 벡터 문자열은 그대로 두고 상수 이름만 `DUMMY_HMAC_KEY`로 바꾸어 오탐을 없앴다.
 
 ---
 
