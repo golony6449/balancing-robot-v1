@@ -1,0 +1,743 @@
+t=11319509 mode=WIRED ax=-0.020 ay=0.888 az=0.469 gx=-0.31 gy=1.04 gz=0.37 tilt=-62.18 bat=75 chg=1 motor=ok gyro=-722.13 cal=measured filt=-62.04
+t=11319609 mode=WIRED ax=-0.022 ay=0.899 az=0.476 gx=0.18 gy=-0.92 gz=0.06 tilt=-62.08 bat=75 chg=1 motor=ok gyro=-722.16 cal=measured filt=-62.03
+t=11319709 mode=WIRED ax=-0.034 ay=0.883 az=0.476 gx=0.55 gy=-0.49 gz=-0.06 tilt=-61.66 bat=75 chg=1 motor=ok gyro=-722.19 cal=measured filt=-62.05
+t=11319809 mode=WIRED ax=-0.026 ay=0.890 az=0.487 gx=0.06 gy=-0.18 gz=0.24 tilt=-61.35 bat=75 chg=1 motor=ok gyro=-722.21 cal=measured filt=-62.01
+t=11319909 mode=WIRED ax=-0.024 ay=0.896 az=0.481 gx=0.85 gy=-0.49 gz=0.49 tilt=-61.77 bat=75 chg=1 motor=ok gyro=-722.24 cal=measured filt=-62.01
+t=11320009 mode=WIRED ax=-0.027 ay=0.888 az=0.472 gx=-0.12 gy=1.46 gz=-0.18 tilt=-61.99 bat=75 chg=1 motor=ok gyro=-722.27 cal=measured filt=-61.98
+t=11320109 mode=WIRED ax=-0.038 ay=0.883 az=0.489 gx=0.06 gy=-0.37 gz=0.00 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-722.29 cal=measured filt=-61.94
+t=11320209 mode=WIRED ax=-0.019 ay=0.892 az=0.480 gx=0.24 gy=-0.18 gz=-0.24 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-722.32 cal=measured filt=-61.97
+t=11320311 mode=WIRED ax=-0.026 ay=0.884 az=0.468 gx=-0.37 gy=0.79 gz=0.31 tilt=-62.11 bat=75 chg=1 motor=ok gyro=-722.34 cal=measured filt=-61.97
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112127 drop=225 q=0
+t=11320409 mode=WIRED ax=-0.014 ay=0.890 az=0.477 gx=-0.06 gy=0.18 gz=0.55 tilt=-61.79 bat=75 chg=1 motor=ok gyro=-722.36 cal=measured filt=-61.97
+t=11320509 mode=WIRED ax=-0.020 ay=0.900 az=0.488 gx=-0.37 gy=0.24 gz=-0.06 tilt=-61.56 bat=75 chg=1 motor=ok gyro=-722.37 cal=measured filt=-61.98
+t=11320609 mode=WIRED ax=-0.026 ay=0.888 az=0.467 gx=-0.24 gy=0.31 gz=0.55 tilt=-62.24 bat=75 chg=1 motor=ok gyro=-722.39 cal=measured filt=-62.00
+t=11320710 mode=WIRED ax=-0.008 ay=0.896 az=0.473 gx=0.55 gy=0.06 gz=0.18 tilt=-62.15 bat=75 chg=1 motor=ok gyro=-722.42 cal=measured filt=-62.00
+t=11320809 mode=WIRED ax=-0.029 ay=0.888 az=0.491 gx=0.49 gy=0.24 gz=0.55 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-722.43 cal=measured filt=-61.96
+t=11320909 mode=WIRED ax=-0.018 ay=0.888 az=0.485 gx=-0.37 gy=1.10 gz=-0.31 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-722.46 cal=measured filt=-61.96
+t=11321009 mode=WIRED ax=-0.028 ay=0.889 az=0.463 gx=0.12 gy=-0.31 gz=0.31 tilt=-62.47 bat=75 chg=1 motor=ok gyro=-722.48 cal=measured filt=-61.99
+t=11321109 mode=WIRED ax=-0.005 ay=0.889 az=0.478 gx=-0.43 gy=0.37 gz=0.18 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-722.50 cal=measured filt=-61.92
+t=11321209 mode=WIRED ax=-0.018 ay=0.892 az=0.472 gx=-0.24 gy=-0.06 gz=-0.24 tilt=-62.12 bat=75 chg=1 motor=ok gyro=-722.51 cal=measured filt=-61.92
+t=11321311 mode=WIRED ax=-0.024 ay=0.895 az=0.472 gx=-0.06 gy=0.92 gz=0.49 tilt=-62.21 bat=75 chg=1 motor=ok gyro=-722.53 cal=measured filt=-61.91
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112137 drop=225 q=0
+t=11321409 mode=WIRED ax=-0.017 ay=0.894 az=0.476 gx=-0.24 gy=0.31 gz=0.43 tilt=-62.00 bat=75 chg=1 motor=ok gyro=-722.53 cal=measured filt=-61.91
+t=11321509 mode=WIRED ax=-0.025 ay=0.887 az=0.478 gx=-0.31 gy=0.67 gz=0.31 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-722.54 cal=measured filt=-61.87
+t=11321609 mode=WIRED ax=-0.009 ay=0.896 az=0.469 gx=0.06 gy=0.85 gz=-0.37 tilt=-62.39 bat=75 chg=1 motor=ok gyro=-722.56 cal=measured filt=-61.90
+t=11321709 mode=WIRED ax=-0.024 ay=0.876 az=0.478 gx=0.43 gy=0.06 gz=-0.06 tilt=-61.38 bat=75 chg=1 motor=ok gyro=-722.58 cal=measured filt=-61.90
+t=11321809 mode=WIRED ax=-0.014 ay=0.881 az=0.482 gx=0.00 gy=0.12 gz=0.55 tilt=-61.32 bat=75 chg=1 motor=ok gyro=-722.61 cal=measured filt=-61.89
+t=11321909 mode=WIRED ax=-0.027 ay=0.899 az=0.479 gx=0.55 gy=-0.24 gz=0.06 tilt=-61.94 bat=75 chg=1 motor=ok gyro=-722.63 cal=measured filt=-61.92
+t=11322009 mode=WIRED ax=-0.024 ay=0.887 az=0.477 gx=-0.55 gy=0.49 gz=-0.24 tilt=-61.76 bat=75 chg=1 motor=ok gyro=-722.65 cal=measured filt=-61.89
+t=11322109 mode=WIRED ax=-0.033 ay=0.879 az=0.485 gx=-0.12 gy=-0.06 gz=0.43 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-722.68 cal=measured filt=-61.92
+t=11322209 mode=WIRED ax=-0.026 ay=0.899 az=0.475 gx=0.49 gy=-1.40 gz=0.73 tilt=-62.15 bat=75 chg=1 motor=ok gyro=-722.68 cal=measured filt=-61.90
+t=11322311 mode=WIRED ax=-0.020 ay=0.883 az=0.470 gx=0.12 gy=-0.24 gz=-0.37 tilt=-61.98 bat=75 chg=1 motor=ok gyro=-722.71 cal=measured filt=-61.93
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112147 drop=225 q=0
+t=11322409 mode=WIRED ax=-0.034 ay=0.885 az=0.477 gx=-0.55 gy=0.06 gz=0.49 tilt=-61.69 bat=75 chg=1 motor=ok gyro=-722.75 cal=measured filt=-61.96
+t=11322511 mode=WIRED ax=-0.020 ay=0.885 az=0.480 gx=-0.37 gy=0.49 gz=0.31 tilt=-61.52 bat=75 chg=1 motor=ok gyro=-722.78 cal=measured filt=-61.97
+t=11322609 mode=WIRED ax=-0.032 ay=0.886 az=0.467 gx=0.24 gy=0.67 gz=0.37 tilt=-62.22 bat=75 chg=1 motor=ok gyro=-722.79 cal=measured filt=-62.01
+t=11322709 mode=WIRED ax=-0.013 ay=0.899 az=0.474 gx=-0.06 gy=0.24 gz=0.43 tilt=-62.20 bat=75 chg=1 motor=ok gyro=-722.83 cal=measured filt=-62.00
+t=11322809 mode=WIRED ax=-0.029 ay=0.894 az=0.487 gx=-0.24 gy=0.06 gz=0.55 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-722.85 cal=measured filt=-61.99
+t=11322909 mode=WIRED ax=-0.024 ay=0.886 az=0.469 gx=0.85 gy=-0.43 gz=0.55 tilt=-62.10 bat=75 chg=1 motor=ok gyro=-722.88 cal=measured filt=-62.00
+t=11323009 mode=WIRED ax=-0.031 ay=0.890 az=0.484 gx=-0.61 gy=-0.12 gz=-0.06 tilt=-61.47 bat=75 chg=1 motor=ok gyro=-722.89 cal=measured filt=-61.98
+t=11323109 mode=WIRED ax=-0.032 ay=0.904 az=0.471 gx=0.67 gy=0.31 gz=0.49 tilt=-62.47 bat=75 chg=1 motor=ok gyro=-722.91 cal=measured filt=-61.98
+t=11323209 mode=WIRED ax=-0.011 ay=0.885 az=0.452 gx=0.12 gy=0.61 gz=0.00 tilt=-62.96 bat=75 chg=1 motor=ok gyro=-722.94 cal=measured filt=-62.04
+t=11323311 mode=WIRED ax=-0.029 ay=0.892 az=0.470 gx=0.06 gy=-0.12 gz=-0.06 tilt=-62.23 bat=75 chg=1 motor=ok gyro=-722.96 cal=measured filt=-62.02
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112157 drop=225 q=0
+t=11323409 mode=WIRED ax=-0.020 ay=0.893 az=0.478 gx=0.18 gy=-0.61 gz=-0.24 tilt=-61.87 bat=75 chg=1 motor=ok gyro=-722.99 cal=measured filt=-62.01
+t=11323509 mode=WIRED ax=-0.025 ay=0.898 az=0.462 gx=0.00 gy=0.24 gz=0.31 tilt=-62.79 bat=75 chg=1 motor=ok gyro=-723.01 cal=measured filt=-62.03
+t=11323609 mode=WIRED ax=-0.019 ay=0.890 az=0.483 gx=0.06 gy=0.00 gz=0.12 tilt=-61.54 bat=75 chg=1 motor=ok gyro=-723.04 cal=measured filt=-62.01
+t=11323709 mode=WIRED ax=-0.018 ay=0.897 az=0.464 gx=-0.37 gy=-0.24 gz=0.12 tilt=-62.62 bat=75 chg=1 motor=ok gyro=-723.05 cal=measured filt=-61.99
+t=11323809 mode=WIRED ax=-0.036 ay=0.879 az=0.473 gx=0.06 gy=0.31 gz=0.67 tilt=-61.73 bat=75 chg=1 motor=ok gyro=-723.07 cal=measured filt=-62.00
+t=11323909 mode=WIRED ax=-0.029 ay=0.889 az=0.471 gx=-0.43 gy=0.61 gz=0.24 tilt=-62.07 bat=75 chg=1 motor=ok gyro=-723.09 cal=measured filt=-61.97
+t=11324009 mode=WIRED ax=-0.013 ay=0.890 az=0.458 gx=0.18 gy=0.49 gz=-0.06 tilt=-62.78 bat=75 chg=1 motor=ok gyro=-723.11 cal=measured filt=-61.96
+t=11324109 mode=WIRED ax=-0.020 ay=0.879 az=0.476 gx=-0.06 gy=0.61 gz=0.12 tilt=-61.56 bat=75 chg=1 motor=ok gyro=-723.12 cal=measured filt=-61.97
+t=11324209 mode=WIRED ax=-0.022 ay=0.881 az=0.473 gx=0.43 gy=0.06 gz=0.31 tilt=-61.77 bat=75 chg=1 motor=ok gyro=-723.14 cal=measured filt=-61.96
+t=11324311 mode=WIRED ax=-0.021 ay=0.883 az=0.475 gx=-0.18 gy=-0.18 gz=0.12 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-723.15 cal=measured filt=-61.95
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-23 tx_pkt=112167 drop=225 q=0
+t=11324409 mode=WIRED ax=-0.014 ay=0.873 az=0.477 gx=-0.37 gy=0.00 gz=-0.18 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-723.18 cal=measured filt=-61.97
+t=11324509 mode=WIRED ax=-0.014 ay=0.899 az=0.474 gx=-0.12 gy=0.37 gz=0.00 tilt=-62.19 bat=75 chg=1 motor=ok gyro=-723.19 cal=measured filt=-61.98
+t=11324609 mode=WIRED ax=-0.023 ay=0.904 az=0.480 gx=0.12 gy=0.92 gz=0.00 tilt=-62.01 bat=75 chg=1 motor=ok gyro=-723.21 cal=measured filt=-61.98
+t=11324709 mode=WIRED ax=-0.004 ay=0.888 az=0.463 gx=0.55 gy=0.92 gz=0.00 tilt=-62.44 bat=75 chg=1 motor=ok gyro=-723.22 cal=measured filt=-61.96
+t=11324809 mode=WIRED ax=-0.013 ay=0.892 az=0.474 gx=0.24 gy=1.16 gz=-0.31 tilt=-61.99 bat=75 chg=1 motor=ok gyro=-723.24 cal=measured filt=-62.00
+t=11324909 mode=WIRED ax=-0.015 ay=0.883 az=0.483 gx=0.18 gy=0.18 gz=0.49 tilt=-61.34 bat=75 chg=1 motor=ok gyro=-723.25 cal=measured filt=-62.00
+t=11325009 mode=WIRED ax=-0.027 ay=0.895 az=0.472 gx=0.37 gy=0.85 gz=0.18 tilt=-62.19 bat=75 chg=1 motor=ok gyro=-723.28 cal=measured filt=-62.02
+t=11325109 mode=WIRED ax=-0.046 ay=0.882 az=0.473 gx=-0.37 gy=-1.28 gz=-0.12 tilt=-61.82 bat=75 chg=1 motor=ok gyro=-723.30 cal=measured filt=-62.02
+t=11325209 mode=WIRED ax=-0.021 ay=0.886 az=0.472 gx=0.79 gy=1.28 gz=0.37 tilt=-61.95 bat=75 chg=1 motor=ok gyro=-723.33 cal=measured filt=-62.00
+t=11325311 mode=WIRED ax=-0.013 ay=0.880 az=0.472 gx=-0.06 gy=0.67 gz=0.00 tilt=-61.79 bat=75 chg=1 motor=ok gyro=-723.35 cal=measured filt=-62.01
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-27 tx_pkt=112177 drop=225 q=0
+t=11325409 mode=WIRED ax=-0.024 ay=0.889 az=0.479 gx=-0.37 gy=-0.12 gz=0.06 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-723.36 cal=measured filt=-61.97
+t=11325510 mode=WIRED ax=-0.024 ay=0.894 az=0.474 gx=-0.06 gy=-1.16 gz=0.18 tilt=-62.09 bat=75 chg=1 motor=ok gyro=-723.39 cal=measured filt=-62.00
+t=11325609 mode=WIRED ax=-0.016 ay=0.891 az=0.479 gx=-0.37 gy=0.06 gz=0.06 tilt=-61.74 bat=75 chg=1 motor=ok gyro=-723.41 cal=measured filt=-62.00
+t=11325709 mode=WIRED ax=-0.015 ay=0.891 az=0.458 gx=0.06 gy=0.24 gz=0.12 tilt=-62.81 bat=75 chg=1 motor=ok gyro=-723.44 cal=measured filt=-62.01
+t=11325809 mode=WIRED ax=-0.011 ay=0.894 az=0.482 gx=-0.31 gy=-0.31 gz=0.00 tilt=-61.67 bat=75 chg=1 motor=ok gyro=-723.46 cal=measured filt=-61.98
+t=11325909 mode=WIRED ax=-0.024 ay=0.869 az=0.473 gx=-0.43 gy=0.67 gz=-0.24 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-723.49 cal=measured filt=-61.95
+t=11326010 mode=WIRED ax=-0.022 ay=0.899 az=0.486 gx=0.00 gy=-0.24 gz=0.31 tilt=-61.64 bat=75 chg=1 motor=ok gyro=-723.51 cal=measured filt=-61.95
+t=11326109 mode=WIRED ax=-0.013 ay=0.894 az=0.488 gx=0.18 gy=0.49 gz=-0.37 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-723.54 cal=measured filt=-61.93
+t=11326209 mode=WIRED ax=-0.034 ay=0.886 az=0.475 gx=0.37 gy=0.31 gz=-0.12 tilt=-61.77 bat=75 chg=1 motor=ok gyro=-723.57 cal=measured filt=-61.92
+t=11326311 mode=WIRED ax=-0.018 ay=0.895 az=0.472 gx=0.06 gy=1.04 gz=0.55 tilt=-62.19 bat=75 chg=1 motor=ok gyro=-723.59 cal=measured filt=-61.94
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112187 drop=225 q=0
+t=11326409 mode=WIRED ax=-0.021 ay=0.889 az=0.472 gx=-0.31 gy=-0.24 gz=0.18 tilt=-62.01 bat=75 chg=1 motor=ok gyro=-723.60 cal=measured filt=-61.98
+t=11326509 mode=WIRED ax=-0.016 ay=0.890 az=0.466 gx=-0.61 gy=0.12 gz=-0.12 tilt=-62.39 bat=75 chg=1 motor=ok gyro=-723.62 cal=measured filt=-62.01
+t=11326609 mode=WIRED ax=-0.011 ay=0.893 az=0.480 gx=0.12 gy=0.00 gz=0.06 tilt=-61.78 bat=75 chg=1 motor=ok gyro=-723.64 cal=measured filt=-62.03
+t=11326709 mode=WIRED ax=-0.014 ay=0.898 az=0.480 gx=0.24 gy=-0.73 gz=0.37 tilt=-61.86 bat=75 chg=1 motor=ok gyro=-723.65 cal=measured filt=-62.00
+t=11326809 mode=WIRED ax=-0.013 ay=0.887 az=0.462 gx=-0.18 gy=0.18 gz=0.18 tilt=-62.48 bat=75 chg=1 motor=ok gyro=-723.69 cal=measured filt=-62.04
+t=11326909 mode=WIRED ax=-0.016 ay=0.888 az=0.494 gx=0.24 gy=0.31 gz=-0.12 tilt=-60.92 bat=75 chg=1 motor=ok gyro=-723.73 cal=measured filt=-62.04
+t=11327009 mode=WIRED ax=-0.027 ay=0.885 az=0.474 gx=-0.12 gy=-0.18 gz=0.37 tilt=-61.82 bat=75 chg=1 motor=ok gyro=-723.76 cal=measured filt=-62.06
+t=11327109 mode=WIRED ax=-0.007 ay=0.889 az=0.470 gx=-0.12 gy=0.31 gz=0.31 tilt=-62.12 bat=75 chg=1 motor=ok gyro=-723.79 cal=measured filt=-62.07
+t=11327209 mode=WIRED ax=-0.022 ay=0.888 az=0.480 gx=0.18 gy=0.73 gz=-0.18 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-723.80 cal=measured filt=-62.04
+t=11327311 mode=WIRED ax=-0.006 ay=0.900 az=0.485 gx=0.12 gy=-0.49 gz=0.12 tilt=-61.70 bat=75 chg=1 motor=ok gyro=-723.82 cal=measured filt=-62.03
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112197 drop=225 q=0
+t=11327409 mode=WIRED ax=-0.021 ay=0.895 az=0.481 gx=-0.06 gy=0.12 gz=0.18 tilt=-61.75 bat=75 chg=1 motor=ok gyro=-723.83 cal=measured filt=-62.04
+t=11327509 mode=WIRED ax=-0.013 ay=0.897 az=0.468 gx=-0.31 gy=0.67 gz=0.18 tilt=-62.46 bat=75 chg=1 motor=ok gyro=-723.86 cal=measured filt=-62.01
+t=11327609 mode=WIRED ax=-0.011 ay=0.888 az=0.467 gx=0.12 gy=-0.61 gz=0.49 tilt=-62.28 bat=75 chg=1 motor=ok gyro=-723.89 cal=measured filt=-62.04
+t=11327709 mode=WIRED ax=-0.020 ay=0.883 az=0.471 gx=0.18 gy=-0.24 gz=0.18 tilt=-61.94 bat=75 chg=1 motor=ok gyro=-723.91 cal=measured filt=-62.02
+t=11327809 mode=WIRED ax=-0.032 ay=0.889 az=0.485 gx=-0.31 gy=-0.06 gz=0.12 tilt=-61.35 bat=75 chg=1 motor=ok gyro=-723.94 cal=measured filt=-62.04
+t=11327909 mode=WIRED ax=-0.025 ay=0.881 az=0.477 gx=0.31 gy=0.24 gz=0.06 tilt=-61.56 bat=75 chg=1 motor=ok gyro=-723.96 cal=measured filt=-62.04
+t=11328009 mode=WIRED ax=-0.012 ay=0.889 az=0.472 gx=0.12 gy=-0.12 gz=-0.06 tilt=-62.01 bat=75 chg=1 motor=ok gyro=-723.98 cal=measured filt=-62.06
+t=11328109 mode=WIRED ax=-0.010 ay=0.894 az=0.477 gx=0.24 gy=-0.31 gz=0.37 tilt=-61.95 bat=75 chg=1 motor=ok gyro=-724.00 cal=measured filt=-62.05
+t=11328209 mode=WIRED ax=-0.015 ay=0.895 az=0.480 gx=-0.18 gy=0.43 gz=0.24 tilt=-61.80 bat=75 chg=1 motor=ok gyro=-724.02 cal=measured filt=-62.01
+t=11328311 mode=WIRED ax=-0.023 ay=0.884 az=0.478 gx=-0.49 gy=0.98 gz=0.43 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-724.05 cal=measured filt=-62.04
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-24 tx_pkt=112207 drop=225 q=0
+t=11328409 mode=WIRED ax=-0.023 ay=0.894 az=0.477 gx=0.43 gy=0.37 gz=-0.18 tilt=-61.95 bat=75 chg=1 motor=ok gyro=-724.08 cal=measured filt=-62.00
+t=11328509 mode=WIRED ax=-0.018 ay=0.900 az=0.472 gx=-0.18 gy=0.49 gz=0.37 tilt=-62.30 bat=75 chg=1 motor=ok gyro=-724.09 cal=measured filt=-62.01
+t=11328609 mode=WIRED ax=-0.022 ay=0.891 az=0.470 gx=0.06 gy=-0.18 gz=0.06 tilt=-62.17 bat=75 chg=1 motor=ok gyro=-724.12 cal=measured filt=-62.01
+t=11328709 mode=WIRED ax=-0.028 ay=0.900 az=0.473 gx=-0.49 gy=0.00 gz=0.24 tilt=-62.28 bat=75 chg=1 motor=ok gyro=-724.14 cal=measured filt=-62.00
+t=11328809 mode=WIRED ax=-0.034 ay=0.892 az=0.482 gx=-0.06 gy=0.06 gz=-0.18 tilt=-61.61 bat=75 chg=1 motor=ok gyro=-724.16 cal=measured filt=-61.98
+t=11328909 mode=WIRED ax=-0.007 ay=0.884 az=0.469 gx=-0.06 gy=0.00 gz=0.37 tilt=-62.06 bat=75 chg=1 motor=ok gyro=-724.18 cal=measured filt=-62.03
+t=11329009 mode=WIRED ax=-0.019 ay=0.883 az=0.470 gx=-0.06 gy=-0.12 gz=0.49 tilt=-61.96 bat=75 chg=1 motor=ok gyro=-724.19 cal=measured filt=-62.01
+t=11329109 mode=WIRED ax=-0.020 ay=0.892 az=0.482 gx=0.24 gy=-0.49 gz=0.31 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-724.22 cal=measured filt=-62.05
+t=11329209 mode=WIRED ax=-0.015 ay=0.888 az=0.479 gx=-0.37 gy=0.37 gz=0.00 tilt=-61.67 bat=75 chg=1 motor=ok gyro=-724.23 cal=measured filt=-62.02
+t=11329311 mode=WIRED ax=-0.012 ay=0.894 az=0.477 gx=0.06 gy=-0.31 gz=0.00 tilt=-61.93 bat=75 chg=1 motor=ok gyro=-724.25 cal=measured filt=-62.04
+jitter: n=200 min_us=4987 avg_us=5000 max_us=5013 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112217 drop=225 q=0
+t=11329409 mode=WIRED ax=-0.025 ay=0.891 az=0.462 gx=0.00 gy=0.61 gz=0.55 tilt=-62.62 bat=75 chg=1 motor=ok gyro=-724.27 cal=measured filt=-62.05
+t=11329509 mode=WIRED ax=-0.021 ay=0.904 az=0.483 gx=-0.18 gy=0.37 gz=-0.37 tilt=-61.85 bat=75 chg=1 motor=ok gyro=-724.29 cal=measured filt=-62.01
+t=11329609 mode=WIRED ax=-0.022 ay=0.887 az=0.483 gx=-0.43 gy=0.92 gz=0.31 tilt=-61.40 bat=75 chg=1 motor=ok gyro=-724.30 cal=measured filt=-61.97
+t=11329709 mode=WIRED ax=-0.026 ay=0.877 az=0.483 gx=0.12 gy=1.10 gz=0.31 tilt=-61.18 bat=75 chg=1 motor=ok gyro=-724.32 cal=measured filt=-61.95
+t=11329809 mode=WIRED ax=-0.024 ay=0.892 az=0.478 gx=-0.24 gy=0.98 gz=0.00 tilt=-61.79 bat=75 chg=1 motor=ok gyro=-724.34 cal=measured filt=-61.96
+t=11329909 mode=WIRED ax=-0.031 ay=0.872 az=0.494 gx=-0.18 gy=0.55 gz=0.43 tilt=-60.48 bat=75 chg=1 motor=ok gyro=-724.35 cal=measured filt=-61.92
+t=11330009 mode=WIRED ax=-0.025 ay=0.895 az=0.471 gx=0.18 gy=-0.37 gz=0.31 tilt=-62.24 bat=75 chg=1 motor=ok gyro=-724.38 cal=measured filt=-61.94
+t=11330109 mode=WIRED ax=-0.021 ay=0.886 az=0.491 gx=-0.43 gy=-0.12 gz=0.00 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-724.39 cal=measured filt=-61.94
+t=11330209 mode=WIRED ax=-0.021 ay=0.898 az=0.472 gx=0.73 gy=-0.31 gz=0.49 tilt=-62.28 bat=75 chg=1 motor=ok gyro=-724.43 cal=measured filt=-61.96
+t=11330311 mode=WIRED ax=-0.012 ay=0.887 az=0.467 gx=-0.18 gy=0.79 gz=0.18 tilt=-62.26 bat=75 chg=1 motor=ok gyro=-724.44 cal=measured filt=-61.96
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112227 drop=225 q=0
+t=11330409 mode=WIRED ax=-0.013 ay=0.911 az=0.458 gx=0.12 gy=-0.79 gz=0.24 tilt=-63.31 bat=75 chg=1 motor=ok gyro=-724.46 cal=measured filt=-61.97
+t=11330509 mode=WIRED ax=-0.005 ay=0.888 az=0.466 gx=0.18 gy=-0.37 gz=0.24 tilt=-62.29 bat=75 chg=1 motor=ok gyro=-724.48 cal=measured filt=-61.97
+t=11330609 mode=WIRED ax=-0.018 ay=0.894 az=0.468 gx=0.18 gy=0.18 gz=0.12 tilt=-62.35 bat=75 chg=1 motor=ok gyro=-724.50 cal=measured filt=-61.98
+t=11330710 mode=WIRED ax=-0.024 ay=0.892 az=0.466 gx=-0.06 gy=-0.31 gz=0.49 tilt=-62.40 bat=75 chg=1 motor=ok gyro=-724.53 cal=measured filt=-62.00
+t=11330809 mode=WIRED ax=-0.016 ay=0.898 az=0.494 gx=-0.67 gy=-0.37 gz=0.12 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-724.55 cal=measured filt=-62.00
+t=11330909 mode=WIRED ax=-0.020 ay=0.895 az=0.471 gx=-0.06 gy=0.06 gz=-0.12 tilt=-62.25 bat=75 chg=1 motor=ok gyro=-724.57 cal=measured filt=-61.98
+t=11331011 mode=WIRED ax=-0.027 ay=0.889 az=0.456 gx=-0.37 gy=0.61 gz=-0.06 tilt=-62.87 bat=75 chg=1 motor=ok gyro=-724.60 cal=measured filt=-61.99
+t=11331129 mode=WIRED ax=-0.033 ay=0.883 az=0.477 gx=0.00 gy=-0.31 gz=0.24 tilt=-61.63 bat=75 chg=1 motor=ok gyro=-724.63 cal=measured filt=-62.02
+t=11331229 mode=WIRED ax=-0.007 ay=0.890 az=0.477 gx=-0.12 gy=0.73 gz=-0.31 tilt=-61.81 bat=75 chg=1 motor=ok gyro=-724.65 cal=measured filt=-62.01
+jitter: n=198 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112237 drop=225 q=0
+t=11331329 mode=WIRED ax=-0.023 ay=0.890 az=0.481 gx=0.12 gy=-0.06 gz=0.31 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-724.68 cal=measured filt=-62.00
+t=11331429 mode=WIRED ax=-0.025 ay=0.888 az=0.458 gx=0.31 gy=0.06 gz=0.18 tilt=-62.71 bat=75 chg=1 motor=ok gyro=-724.70 cal=measured filt=-62.01
+t=11331529 mode=WIRED ax=-0.006 ay=0.895 az=0.470 gx=0.18 gy=-0.37 gz=0.37 tilt=-62.26 bat=75 chg=1 motor=ok gyro=-724.72 cal=measured filt=-62.01
+t=11331629 mode=WIRED ax=-0.009 ay=0.892 az=0.462 gx=0.37 gy=-0.61 gz=0.37 tilt=-62.63 bat=75 chg=1 motor=ok gyro=-724.75 cal=measured filt=-62.00
+t=11331729 mode=WIRED ax=-0.009 ay=0.903 az=0.481 gx=0.06 gy=-0.12 gz=-0.37 tilt=-61.96 bat=75 chg=1 motor=ok gyro=-724.79 cal=measured filt=-62.03
+t=11331829 mode=WIRED ax=-0.020 ay=0.887 az=0.451 gx=-0.37 gy=0.18 gz=0.18 tilt=-63.05 bat=75 chg=1 motor=ok gyro=-724.81 cal=measured filt=-62.03
+t=11331929 mode=WIRED ax=-0.019 ay=0.897 az=0.470 gx=0.31 gy=0.00 gz=0.37 tilt=-62.33 bat=75 chg=1 motor=ok gyro=-724.82 cal=measured filt=-62.02
+t=11332030 mode=WIRED ax=-0.025 ay=0.893 az=0.487 gx=0.12 gy=0.31 gz=0.67 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-724.84 cal=measured filt=-62.02
+t=11332129 mode=WIRED ax=-0.021 ay=0.883 az=0.468 gx=-0.24 gy=0.37 gz=0.06 tilt=-62.08 bat=75 chg=1 motor=ok gyro=-724.86 cal=measured filt=-61.99
+t=11332229 mode=WIRED ax=-0.029 ay=0.896 az=0.478 gx=0.12 gy=0.31 gz=0.24 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-724.89 cal=measured filt=-61.98
+jitter: n=200 min_us=4994 avg_us=4999 max_us=5006 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112247 drop=225 q=0
+t=11332329 mode=WIRED ax=-0.011 ay=0.898 az=0.474 gx=0.18 gy=0.37 gz=0.18 tilt=-62.14 bat=75 chg=1 motor=ok gyro=-724.91 cal=measured filt=-62.00
+t=11332429 mode=WIRED ax=-0.026 ay=0.893 az=0.471 gx=0.24 gy=0.61 gz=-0.18 tilt=-62.17 bat=75 chg=1 motor=ok gyro=-724.94 cal=measured filt=-62.01
+t=11332529 mode=WIRED ax=-0.014 ay=0.893 az=0.479 gx=-0.06 gy=0.24 gz=0.49 tilt=-61.77 bat=75 chg=1 motor=ok gyro=-724.97 cal=measured filt=-62.01
+t=11332629 mode=WIRED ax=-0.026 ay=0.891 az=0.471 gx=-0.18 gy=-0.67 gz=-0.18 tilt=-62.16 bat=75 chg=1 motor=ok gyro=-724.98 cal=measured filt=-61.96
+t=11332729 mode=WIRED ax=-0.014 ay=0.891 az=0.475 gx=-0.24 gy=0.73 gz=0.18 tilt=-61.93 bat=75 chg=1 motor=ok gyro=-725.00 cal=measured filt=-61.95
+t=11332829 mode=WIRED ax=-0.023 ay=0.873 az=0.473 gx=0.18 gy=0.43 gz=0.18 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-725.03 cal=measured filt=-62.01
+t=11332929 mode=WIRED ax=-0.017 ay=0.896 az=0.479 gx=-0.43 gy=0.79 gz=0.06 tilt=-61.88 bat=75 chg=1 motor=ok gyro=-725.05 cal=measured filt=-62.00
+t=11333029 mode=WIRED ax=-0.010 ay=0.894 az=0.467 gx=-0.12 gy=0.37 gz=-0.43 tilt=-62.43 bat=75 chg=1 motor=ok gyro=-725.07 cal=measured filt=-62.02
+t=11333129 mode=WIRED ax=-0.011 ay=0.891 az=0.473 gx=-0.12 gy=0.49 gz=0.55 tilt=-62.04 bat=75 chg=1 motor=ok gyro=-725.10 cal=measured filt=-62.03
+t=11333229 mode=WIRED ax=-0.026 ay=0.879 az=0.467 gx=-1.40 gy=0.92 gz=0.61 tilt=-62.05 bat=75 chg=1 motor=ok gyro=-725.08 cal=measured filt=-62.00
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-30 tx_pkt=112257 drop=225 q=0
+t=11333329 mode=WIRED ax=-0.018 ay=0.875 az=0.470 gx=-6.23 gy=0.98 gz=1.04 tilt=-61.78 bat=75 chg=1 motor=ok gyro=-724.48 cal=measured filt=-61.59
+t=11333429 mode=WIRED ax=0.021 ay=0.883 az=0.490 gx=3.17 gy=-0.92 gz=-0.67 tilt=-60.98 bat=75 chg=1 motor=ok gyro=-724.30 cal=measured filt=-61.05
+t=11333529 mode=WIRED ax=-0.023 ay=0.896 az=0.466 gx=-0.79 gy=-0.31 gz=0.85 tilt=-62.54 bat=75 chg=1 motor=ok gyro=-724.56 cal=measured filt=-61.45
+t=11333629 mode=WIRED ax=-0.017 ay=0.887 az=0.482 gx=-0.12 gy=1.40 gz=-0.31 tilt=-61.47 bat=75 chg=1 motor=ok gyro=-724.52 cal=measured filt=-61.34
+t=11333729 mode=WIRED ax=-0.015 ay=0.885 az=0.500 gx=0.12 gy=0.06 gz=0.49 tilt=-60.55 bat=75 chg=1 motor=ok gyro=-724.55 cal=measured filt=-61.36
+t=11333829 mode=WIRED ax=-0.022 ay=0.896 az=0.480 gx=0.24 gy=-0.67 gz=0.00 tilt=-61.85 bat=75 chg=1 motor=ok gyro=-724.58 cal=measured filt=-61.37
+t=11333929 mode=WIRED ax=-0.022 ay=0.883 az=0.491 gx=0.18 gy=0.31 gz=-0.31 tilt=-60.91 bat=75 chg=1 motor=ok gyro=-724.61 cal=measured filt=-61.40
+t=11334029 mode=WIRED ax=-0.027 ay=0.901 az=0.491 gx=0.85 gy=-0.06 gz=-0.24 tilt=-61.43 bat=75 chg=1 motor=ok gyro=-724.64 cal=measured filt=-61.39
+t=11334129 mode=WIRED ax=-0.008 ay=0.878 az=0.491 gx=-0.06 gy=0.00 gz=0.31 tilt=-60.78 bat=75 chg=1 motor=ok gyro=-724.64 cal=measured filt=-61.37
+t=11334229 mode=WIRED ax=-0.019 ay=0.895 az=0.488 gx=-0.06 gy=0.06 gz=0.61 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-724.67 cal=measured filt=-61.36
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112267 drop=225 q=0
+t=11334329 mode=WIRED ax=-0.014 ay=0.879 az=0.493 gx=0.37 gy=0.79 gz=0.00 tilt=-60.73 bat=75 chg=1 motor=ok gyro=-724.69 cal=measured filt=-61.33
+t=11334429 mode=WIRED ax=-0.016 ay=0.887 az=0.488 gx=0.43 gy=0.49 gz=0.37 tilt=-61.15 bat=75 chg=1 motor=ok gyro=-724.71 cal=measured filt=-61.33
+t=11334529 mode=WIRED ax=-0.013 ay=0.892 az=0.481 gx=0.31 gy=-0.37 gz=0.37 tilt=-61.66 bat=75 chg=1 motor=ok gyro=-724.72 cal=measured filt=-61.32
+t=11334629 mode=WIRED ax=-0.009 ay=0.889 az=0.477 gx=-0.31 gy=0.18 gz=0.18 tilt=-61.81 bat=75 chg=1 motor=ok gyro=-724.74 cal=measured filt=-61.35
+t=11334729 mode=WIRED ax=-0.019 ay=0.877 az=0.494 gx=0.31 gy=0.37 gz=-0.06 tilt=-60.61 bat=75 chg=1 motor=ok gyro=-724.76 cal=measured filt=-61.32
+t=11334829 mode=WIRED ax=-0.017 ay=0.878 az=0.506 gx=0.12 gy=-0.06 gz=0.24 tilt=-60.01 bat=75 chg=1 motor=ok gyro=-724.78 cal=measured filt=-61.28
+t=11334929 mode=WIRED ax=-0.014 ay=0.878 az=0.475 gx=0.24 gy=0.00 gz=-0.37 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-724.80 cal=measured filt=-61.32
+t=11335029 mode=WIRED ax=-0.009 ay=0.886 az=0.491 gx=0.43 gy=-0.18 gz=0.12 tilt=-60.99 bat=75 chg=1 motor=ok gyro=-724.81 cal=measured filt=-61.30
+t=11335129 mode=WIRED ax=-0.024 ay=0.882 az=0.492 gx=0.43 gy=-0.12 gz=0.24 tilt=-60.85 bat=75 chg=1 motor=ok gyro=-724.85 cal=measured filt=-61.32
+t=11335229 mode=WIRED ax=-0.027 ay=0.883 az=0.489 gx=0.06 gy=0.73 gz=0.06 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-724.87 cal=measured filt=-61.28
+jitter: n=200 min_us=4999 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-27 tx_pkt=112277 drop=225 q=0
+t=11335329 mode=WIRED ax=-0.025 ay=0.884 az=0.474 gx=-0.12 gy=0.98 gz=-0.06 tilt=-61.82 bat=75 chg=1 motor=ok gyro=-724.88 cal=measured filt=-61.31
+t=11335429 mode=WIRED ax=-0.014 ay=0.892 az=0.491 gx=-0.06 gy=0.79 gz=-0.18 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-724.91 cal=measured filt=-61.34
+t=11335529 mode=WIRED ax=-0.017 ay=0.884 az=0.481 gx=-0.06 gy=0.43 gz=0.24 tilt=-61.47 bat=75 chg=1 motor=ok gyro=-724.92 cal=measured filt=-61.33
+t=11335629 mode=WIRED ax=-0.017 ay=0.883 az=0.485 gx=-0.24 gy=-0.12 gz=0.12 tilt=-61.21 bat=75 chg=1 motor=ok gyro=-724.94 cal=measured filt=-61.33
+t=11335729 mode=WIRED ax=-0.022 ay=0.885 az=0.499 gx=0.06 gy=-0.12 gz=0.31 tilt=-60.57 bat=75 chg=1 motor=ok gyro=-724.95 cal=measured filt=-61.35
+t=11335829 mode=WIRED ax=-0.030 ay=0.885 az=0.479 gx=-0.12 gy=0.31 gz=-0.12 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-724.97 cal=measured filt=-61.31
+t=11335929 mode=WIRED ax=-0.006 ay=0.886 az=0.487 gx=0.61 gy=-0.79 gz=0.18 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-725.00 cal=measured filt=-61.32
+t=11336029 mode=WIRED ax=-0.016 ay=0.885 az=0.489 gx=-0.67 gy=0.98 gz=0.18 tilt=-61.08 bat=75 chg=1 motor=ok gyro=-725.01 cal=measured filt=-61.33
+t=11336131 mode=WIRED ax=-0.018 ay=0.893 az=0.478 gx=0.06 gy=0.12 gz=-0.18 tilt=-61.83 bat=75 chg=1 motor=ok gyro=-725.02 cal=measured filt=-61.31
+t=11336269 mode=WIRED ax=-0.009 ay=0.893 az=0.478 gx=0.55 gy=0.06 gz=0.12 tilt=-61.84 bat=75 chg=1 motor=ok gyro=-725.02 cal=measured filt=-61.32
+jitter: n=200 min_us=4998 avg_us=4999 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-28 tx_pkt=112287 drop=225 q=0
+t=11336369 mode=WIRED ax=-0.011 ay=0.887 az=0.482 gx=-0.24 gy=-0.12 gz=0.49 tilt=-61.45 bat=75 chg=1 motor=ok gyro=-725.05 cal=measured filt=-61.32
+t=11336469 mode=WIRED ax=-0.013 ay=0.886 az=0.496 gx=-0.49 gy=-0.31 gz=0.00 tilt=-60.74 bat=75 chg=1 motor=ok gyro=-725.06 cal=measured filt=-61.25
+t=11336569 mode=WIRED ax=0.001 ay=0.891 az=0.467 gx=-0.73 gy=0.12 gz=0.37 tilt=-62.34 bat=75 chg=1 motor=ok gyro=-725.08 cal=measured filt=-61.26
+t=11336669 mode=WIRED ax=-0.014 ay=0.877 az=0.474 gx=-0.24 gy=-0.24 gz=0.37 tilt=-61.63 bat=75 chg=1 motor=ok gyro=-725.11 cal=measured filt=-61.28
+t=11336769 mode=WIRED ax=-0.003 ay=0.880 az=0.483 gx=-0.12 gy=0.06 gz=0.31 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-725.12 cal=measured filt=-61.32
+t=11336869 mode=WIRED ax=-0.022 ay=0.875 az=0.485 gx=-0.37 gy=0.73 gz=0.43 tilt=-61.03 bat=75 chg=1 motor=ok gyro=-725.14 cal=measured filt=-61.30
+t=11336969 mode=WIRED ax=-0.015 ay=0.892 az=0.477 gx=-0.24 gy=-0.18 gz=0.18 tilt=-61.87 bat=75 chg=1 motor=ok gyro=-725.16 cal=measured filt=-61.31
+t=11337070 mode=WIRED ax=-0.013 ay=0.902 az=0.477 gx=0.12 gy=0.31 gz=0.24 tilt=-62.14 bat=75 chg=1 motor=ok gyro=-725.19 cal=measured filt=-61.34
+t=11337189 mode=WIRED ax=-0.024 ay=0.877 az=0.501 gx=-0.37 gy=-0.12 gz=0.73 tilt=-60.24 bat=75 chg=1 motor=ok gyro=-725.20 cal=measured filt=-61.31
+t=11337289 mode=WIRED ax=-0.030 ay=0.906 az=0.465 gx=0.24 gy=-0.18 gz=0.06 tilt=-62.82 bat=75 chg=1 motor=ok gyro=-725.24 cal=measured filt=-61.34
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112297 drop=225 q=0
+t=11337389 mode=WIRED ax=-0.003 ay=0.892 az=0.470 gx=-0.06 gy=0.37 gz=0.18 tilt=-62.23 bat=75 chg=1 motor=ok gyro=-725.26 cal=measured filt=-61.33
+t=11337489 mode=WIRED ax=-0.026 ay=0.875 az=0.485 gx=-0.24 gy=0.00 gz=0.37 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-725.26 cal=measured filt=-61.32
+t=11337589 mode=WIRED ax=-0.005 ay=0.916 az=0.528 gx=0.00 gy=0.06 gz=0.00 tilt=-60.03 bat=75 chg=1 motor=ok gyro=-725.29 cal=measured filt=-61.32
+t=11337689 mode=WIRED ax=-0.025 ay=0.871 az=0.507 gx=0.00 gy=0.43 gz=0.61 tilt=-59.80 bat=75 chg=1 motor=ok gyro=-725.31 cal=measured filt=-61.30
+t=11337789 mode=WIRED ax=-0.000 ay=0.884 az=0.487 gx=-0.12 gy=-0.31 gz=0.24 tilt=-61.12 bat=75 chg=1 motor=ok gyro=-725.33 cal=measured filt=-61.31
+t=11337889 mode=WIRED ax=-0.012 ay=0.887 az=0.484 gx=-0.12 gy=0.49 gz=0.31 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-725.36 cal=measured filt=-61.31
+t=11337989 mode=WIRED ax=-0.018 ay=0.872 az=0.494 gx=0.43 gy=0.61 gz=-0.55 tilt=-60.47 bat=75 chg=1 motor=ok gyro=-725.39 cal=measured filt=-61.33
+t=11338089 mode=WIRED ax=-0.010 ay=0.886 az=0.479 gx=0.43 gy=-0.37 gz=0.24 tilt=-61.60 bat=75 chg=1 motor=ok gyro=-725.41 cal=measured filt=-61.33
+t=11338189 mode=WIRED ax=-0.023 ay=0.897 az=0.475 gx=-0.18 gy=0.12 gz=0.24 tilt=-62.09 bat=75 chg=1 motor=ok gyro=-725.44 cal=measured filt=-61.35
+t=11338289 mode=WIRED ax=-0.017 ay=0.882 az=0.491 gx=0.06 gy=-0.43 gz=0.12 tilt=-60.92 bat=75 chg=1 motor=ok gyro=-725.46 cal=measured filt=-61.33
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112307 drop=225 q=0
+t=11338389 mode=WIRED ax=-0.021 ay=0.880 az=0.475 gx=-0.37 gy=-0.18 gz=-0.06 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-725.48 cal=measured filt=-61.37
+t=11338489 mode=WIRED ax=-0.015 ay=0.877 az=0.495 gx=0.31 gy=-0.06 gz=0.37 tilt=-60.54 bat=75 chg=1 motor=ok gyro=-725.52 cal=measured filt=-61.36
+t=11338589 mode=WIRED ax=-0.018 ay=0.885 az=0.483 gx=0.18 gy=0.37 gz=-0.43 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-725.55 cal=measured filt=-61.35
+t=11338690 mode=WIRED ax=-0.025 ay=0.888 az=0.497 gx=0.12 gy=0.79 gz=-0.49 tilt=-60.76 bat=75 chg=1 motor=ok gyro=-725.58 cal=measured filt=-61.36
+t=11338789 mode=WIRED ax=-0.002 ay=0.892 az=0.479 gx=0.24 gy=-0.31 gz=0.31 tilt=-61.76 bat=75 chg=1 motor=ok gyro=-725.60 cal=measured filt=-61.36
+t=11338889 mode=WIRED ax=-0.025 ay=0.886 az=0.483 gx=0.49 gy=-0.12 gz=0.55 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-725.63 cal=measured filt=-61.37
+t=11338990 mode=WIRED ax=-0.011 ay=0.875 az=0.495 gx=0.73 gy=-0.55 gz=0.06 tilt=-60.52 bat=75 chg=1 motor=ok gyro=-725.64 cal=measured filt=-61.35
+t=11339089 mode=WIRED ax=-0.018 ay=0.887 az=0.491 gx=-0.24 gy=-0.43 gz=0.18 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-725.66 cal=measured filt=-61.37
+t=11339189 mode=WIRED ax=-0.015 ay=0.891 az=0.491 gx=-0.31 gy=0.00 gz=0.12 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-725.67 cal=measured filt=-61.33
+t=11339289 mode=WIRED ax=-0.000 ay=0.890 az=0.481 gx=0.00 gy=-0.49 gz=0.37 tilt=-61.61 bat=75 chg=1 motor=ok gyro=-725.71 cal=measured filt=-61.34
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112317 drop=225 q=0
+t=11339389 mode=WIRED ax=-0.015 ay=0.888 az=0.492 gx=0.12 gy=-0.55 gz=0.31 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-725.73 cal=measured filt=-61.30
+t=11339489 mode=WIRED ax=-0.005 ay=0.891 az=0.475 gx=-0.37 gy=-0.67 gz=0.24 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-725.73 cal=measured filt=-61.29
+t=11339589 mode=WIRED ax=-0.017 ay=0.880 az=0.479 gx=0.18 gy=-0.55 gz=0.85 tilt=-61.43 bat=75 chg=1 motor=ok gyro=-725.76 cal=measured filt=-61.29
+t=11339689 mode=WIRED ax=-0.002 ay=0.891 az=0.475 gx=-0.12 gy=0.73 gz=0.67 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-725.77 cal=measured filt=-61.31
+t=11339789 mode=WIRED ax=-0.017 ay=0.868 az=0.478 gx=0.00 gy=0.12 gz=-0.06 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-725.78 cal=measured filt=-61.33
+t=11339889 mode=WIRED ax=-0.007 ay=0.881 az=0.485 gx=-0.43 gy=0.06 gz=0.43 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-725.80 cal=measured filt=-61.34
+t=11339989 mode=WIRED ax=-0.021 ay=0.871 az=0.483 gx=-0.43 gy=0.49 gz=0.31 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-725.83 cal=measured filt=-61.35
+t=11340089 mode=WIRED ax=-0.024 ay=0.861 az=0.508 gx=-0.06 gy=0.18 gz=0.00 tilt=-59.48 bat=75 chg=1 motor=ok gyro=-725.85 cal=measured filt=-61.31
+t=11340189 mode=WIRED ax=-0.004 ay=0.880 az=0.477 gx=0.06 gy=0.43 gz=-0.24 tilt=-61.54 bat=75 chg=1 motor=ok gyro=-725.89 cal=measured filt=-61.31
+t=11340289 mode=WIRED ax=-0.025 ay=0.877 az=0.496 gx=-0.43 gy=0.24 gz=0.12 tilt=-60.54 bat=75 chg=1 motor=ok gyro=-725.90 cal=measured filt=-61.30
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112327 drop=225 q=0
+t=11340389 mode=WIRED ax=-0.010 ay=0.892 az=0.491 gx=0.24 gy=-0.61 gz=0.00 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-725.93 cal=measured filt=-61.29
+t=11340489 mode=WIRED ax=-0.001 ay=0.895 az=0.485 gx=0.18 gy=0.55 gz=0.18 tilt=-61.55 bat=75 chg=1 motor=ok gyro=-725.94 cal=measured filt=-61.31
+t=11340589 mode=WIRED ax=-0.010 ay=0.879 az=0.460 gx=0.31 gy=-0.55 gz=0.85 tilt=-62.38 bat=75 chg=1 motor=ok gyro=-725.96 cal=measured filt=-61.37
+t=11340689 mode=WIRED ax=-0.016 ay=0.887 az=0.484 gx=0.06 gy=0.43 gz=-0.06 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-725.99 cal=measured filt=-61.37
+t=11340789 mode=WIRED ax=-0.007 ay=0.889 az=0.485 gx=-0.06 gy=0.55 gz=-0.24 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-726.01 cal=measured filt=-61.37
+t=11340889 mode=WIRED ax=-0.003 ay=0.899 az=0.480 gx=-0.06 gy=0.85 gz=-0.06 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-726.03 cal=measured filt=-61.38
+t=11340989 mode=WIRED ax=-0.014 ay=0.877 az=0.486 gx=0.31 gy=-0.12 gz=-0.06 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-726.04 cal=measured filt=-61.32
+t=11341089 mode=WIRED ax=-0.010 ay=0.888 az=0.461 gx=0.67 gy=-0.12 gz=0.37 tilt=-62.57 bat=75 chg=1 motor=ok gyro=-726.08 cal=measured filt=-61.35
+t=11341189 mode=WIRED ax=-0.013 ay=0.870 az=0.488 gx=-0.06 gy=-0.49 gz=-0.06 tilt=-60.69 bat=75 chg=1 motor=ok gyro=-726.10 cal=measured filt=-61.33
+t=11341289 mode=WIRED ax=-0.013 ay=0.903 az=0.484 gx=0.12 gy=0.00 gz=-0.06 tilt=-61.79 bat=75 chg=1 motor=ok gyro=-726.13 cal=measured filt=-61.36
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-30 tx_pkt=112337 drop=225 q=0
+t=11341389 mode=WIRED ax=-0.028 ay=0.891 az=0.482 gx=0.00 gy=-0.55 gz=0.18 tilt=-61.56 bat=75 chg=1 motor=ok gyro=-726.13 cal=measured filt=-61.34
+t=11341489 mode=WIRED ax=-0.018 ay=0.892 az=0.491 gx=0.06 gy=-0.06 gz=-0.06 tilt=-61.19 bat=75 chg=1 motor=ok gyro=-726.17 cal=measured filt=-61.40
+t=11341589 mode=WIRED ax=-0.015 ay=0.875 az=0.488 gx=0.49 gy=0.06 gz=0.06 tilt=-60.88 bat=75 chg=1 motor=ok gyro=-726.19 cal=measured filt=-61.35
+t=11341689 mode=WIRED ax=-0.015 ay=0.880 az=0.487 gx=0.18 gy=0.43 gz=0.06 tilt=-61.04 bat=75 chg=1 motor=ok gyro=-726.21 cal=measured filt=-61.34
+t=11341789 mode=WIRED ax=-0.008 ay=0.891 az=0.465 gx=0.24 gy=-0.24 gz=0.12 tilt=-62.44 bat=75 chg=1 motor=ok gyro=-726.23 cal=measured filt=-61.37
+t=11341889 mode=WIRED ax=0.001 ay=0.885 az=0.484 gx=0.31 gy=-0.24 gz=0.00 tilt=-61.33 bat=75 chg=1 motor=ok gyro=-726.25 cal=measured filt=-61.39
+t=11341989 mode=WIRED ax=-0.007 ay=0.879 az=0.471 gx=0.18 gy=-0.49 gz=-0.37 tilt=-61.81 bat=75 chg=1 motor=ok gyro=-726.29 cal=measured filt=-61.43
+t=11342089 mode=WIRED ax=-0.024 ay=0.888 az=0.485 gx=0.61 gy=-0.61 gz=-0.18 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-726.30 cal=measured filt=-61.44
+t=11342189 mode=WIRED ax=-0.019 ay=0.873 az=0.484 gx=-0.31 gy=-0.61 gz=0.43 tilt=-60.98 bat=75 chg=1 motor=ok gyro=-726.32 cal=measured filt=-61.43
+t=11342289 mode=WIRED ax=-0.004 ay=0.885 az=0.482 gx=0.49 gy=-0.49 gz=0.43 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-726.35 cal=measured filt=-61.41
+jitter: n=200 min_us=4996 avg_us=5000 max_us=5004 over=0 screen=1
+net: enabled=1 state=connected rssi=-24 tx_pkt=112347 drop=225 q=0
+t=11342389 mode=WIRED ax=-0.013 ay=0.890 az=0.492 gx=-0.24 gy=0.61 gz=-0.06 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-726.36 cal=measured filt=-61.41
+t=11342489 mode=WIRED ax=-0.025 ay=0.886 az=0.486 gx=0.61 gy=0.18 gz=0.24 tilt=-61.26 bat=75 chg=1 motor=ok gyro=-726.39 cal=measured filt=-61.35
+t=11342589 mode=WIRED ax=-0.025 ay=0.896 az=0.487 gx=-0.18 gy=-0.31 gz=-0.12 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-726.41 cal=measured filt=-61.34
+t=11342689 mode=WIRED ax=-0.021 ay=0.888 az=0.464 gx=-0.31 gy=0.49 gz=0.73 tilt=-62.39 bat=75 chg=1 motor=ok gyro=-726.43 cal=measured filt=-61.34
+t=11342789 mode=WIRED ax=-0.014 ay=0.899 az=0.483 gx=-0.12 gy=0.06 gz=0.55 tilt=-61.76 bat=75 chg=1 motor=ok gyro=-726.44 cal=measured filt=-61.34
+t=11342889 mode=WIRED ax=-0.014 ay=0.894 az=0.480 gx=0.55 gy=0.92 gz=0.12 tilt=-61.75 bat=75 chg=1 motor=ok gyro=-726.47 cal=measured filt=-61.37
+t=11342989 mode=WIRED ax=-0.010 ay=0.869 az=0.506 gx=0.61 gy=1.22 gz=-0.12 tilt=-59.78 bat=75 chg=1 motor=ok gyro=-726.48 cal=measured filt=-61.32
+t=11343089 mode=WIRED ax=-0.023 ay=0.889 az=0.496 gx=0.31 gy=0.73 gz=0.24 tilt=-60.84 bat=75 chg=1 motor=ok gyro=-726.52 cal=measured filt=-61.37
+t=11343189 mode=WIRED ax=-0.015 ay=0.887 az=0.481 gx=0.00 gy=1.22 gz=-0.24 tilt=-61.53 bat=75 chg=1 motor=ok gyro=-726.56 cal=measured filt=-61.34
+t=11343289 mode=WIRED ax=-0.007 ay=0.870 az=0.492 gx=-0.06 gy=0.49 gz=-0.49 tilt=-60.51 bat=75 chg=1 motor=ok gyro=-726.56 cal=measured filt=-61.33
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-65 tx_pkt=112357 drop=225 q=0
+t=11343389 mode=WIRED ax=-0.013 ay=0.869 az=0.489 gx=0.18 gy=0.31 gz=0.49 tilt=-60.62 bat=75 chg=1 motor=ok gyro=-726.60 cal=measured filt=-61.33
+t=11343489 mode=WIRED ax=-0.021 ay=0.889 az=0.501 gx=-0.31 gy=0.18 gz=0.06 tilt=-60.62 bat=75 chg=1 motor=ok gyro=-726.62 cal=measured filt=-61.31
+t=11343589 mode=WIRED ax=-0.013 ay=0.897 az=0.494 gx=-0.31 gy=0.31 gz=0.06 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-726.65 cal=measured filt=-61.31
+t=11343689 mode=WIRED ax=-0.004 ay=0.887 az=0.487 gx=0.06 gy=-0.18 gz=-0.12 tilt=-61.25 bat=75 chg=1 motor=ok gyro=-726.68 cal=measured filt=-61.32
+t=11343789 mode=WIRED ax=-0.005 ay=0.881 az=0.485 gx=-0.12 gy=-0.31 gz=-0.18 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-726.69 cal=measured filt=-61.33
+t=11343889 mode=WIRED ax=-0.020 ay=0.879 az=0.487 gx=0.00 gy=0.67 gz=0.12 tilt=-60.98 bat=75 chg=1 motor=ok gyro=-726.73 cal=measured filt=-61.32
+t=11343989 mode=WIRED ax=0.005 ay=0.881 az=0.490 gx=-0.43 gy=0.12 gz=0.31 tilt=-60.92 bat=75 chg=1 motor=ok gyro=-726.76 cal=measured filt=-61.38
+t=11344089 mode=WIRED ax=-0.024 ay=0.882 az=0.472 gx=-0.31 gy=-0.18 gz=0.12 tilt=-61.82 bat=75 chg=1 motor=ok gyro=-726.78 cal=measured filt=-61.37
+t=11344189 mode=WIRED ax=-0.010 ay=0.873 az=0.478 gx=0.43 gy=0.61 gz=0.55 tilt=-61.29 bat=75 chg=1 motor=ok gyro=-726.81 cal=measured filt=-61.39
+t=11344289 mode=WIRED ax=-0.018 ay=0.875 az=0.485 gx=-0.24 gy=-0.37 gz=-0.12 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-726.84 cal=measured filt=-61.37
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112367 drop=225 q=0
+t=11344389 mode=WIRED ax=-0.020 ay=0.882 az=0.483 gx=0.37 gy=0.49 gz=-0.31 tilt=-61.31 bat=75 chg=1 motor=ok gyro=-726.88 cal=measured filt=-61.40
+t=11344489 mode=WIRED ax=-0.006 ay=0.891 az=0.497 gx=0.31 gy=0.61 gz=-0.12 tilt=-60.82 bat=75 chg=1 motor=ok gyro=-726.90 cal=measured filt=-61.38
+t=11344589 mode=WIRED ax=-0.020 ay=0.893 az=0.495 gx=-0.12 gy=0.31 gz=-0.24 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-726.92 cal=measured filt=-61.35
+t=11344689 mode=WIRED ax=-0.016 ay=0.884 az=0.494 gx=-0.24 gy=-0.24 gz=0.37 tilt=-60.82 bat=75 chg=1 motor=ok gyro=-726.95 cal=measured filt=-61.38
+t=11344789 mode=WIRED ax=-0.028 ay=0.869 az=0.484 gx=0.18 gy=0.18 gz=0.18 tilt=-60.87 bat=75 chg=1 motor=ok gyro=-726.96 cal=measured filt=-61.36
+t=11344889 mode=WIRED ax=-0.016 ay=0.884 az=0.492 gx=-0.49 gy=0.55 gz=0.43 tilt=-60.88 bat=75 chg=1 motor=ok gyro=-726.99 cal=measured filt=-61.38
+t=11344989 mode=WIRED ax=-0.021 ay=0.875 az=0.483 gx=-0.31 gy=0.85 gz=0.37 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-727.02 cal=measured filt=-61.39
+t=11345089 mode=WIRED ax=-0.013 ay=0.902 az=0.479 gx=0.18 gy=0.18 gz=0.00 tilt=-62.05 bat=75 chg=1 motor=ok gyro=-727.05 cal=measured filt=-61.41
+t=11345189 mode=WIRED ax=-0.011 ay=0.884 az=0.482 gx=-0.06 gy=1.71 gz=-0.43 tilt=-61.38 bat=75 chg=1 motor=ok gyro=-727.07 cal=measured filt=-61.41
+t=11345289 mode=WIRED ax=-0.002 ay=0.892 az=0.474 gx=0.49 gy=-0.12 gz=-0.24 tilt=-62.03 bat=75 chg=1 motor=ok gyro=-727.10 cal=measured filt=-61.42
+jitter: n=200 min_us=4996 avg_us=5000 max_us=5004 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112377 drop=225 q=0
+t=11345389 mode=WIRED ax=-0.008 ay=0.891 az=0.492 gx=0.00 gy=0.43 gz=-0.31 tilt=-61.11 bat=75 chg=1 motor=ok gyro=-727.14 cal=measured filt=-61.42
+t=11345489 mode=WIRED ax=-0.018 ay=0.866 az=0.481 gx=-0.18 gy=-0.18 gz=0.37 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-727.15 cal=measured filt=-61.39
+t=11345589 mode=WIRED ax=-0.020 ay=0.897 az=0.474 gx=-0.55 gy=0.00 gz=0.18 tilt=-62.17 bat=75 chg=1 motor=ok gyro=-727.18 cal=measured filt=-61.38
+t=11345689 mode=WIRED ax=-0.011 ay=0.873 az=0.488 gx=0.43 gy=-0.43 gz=0.43 tilt=-60.80 bat=75 chg=1 motor=ok gyro=-727.20 cal=measured filt=-61.35
+t=11345789 mode=WIRED ax=-0.006 ay=0.893 az=0.482 gx=-0.24 gy=0.31 gz=-0.18 tilt=-61.65 bat=75 chg=1 motor=ok gyro=-727.21 cal=measured filt=-61.37
+t=11345889 mode=WIRED ax=-0.013 ay=0.878 az=0.485 gx=-0.37 gy=-1.16 gz=0.37 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-727.24 cal=measured filt=-61.37
+t=11345989 mode=WIRED ax=-0.011 ay=0.877 az=0.483 gx=-0.43 gy=1.28 gz=-0.31 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-727.25 cal=measured filt=-61.36
+t=11346089 mode=WIRED ax=-0.034 ay=0.881 az=0.477 gx=-0.37 gy=-0.06 gz=0.18 tilt=-61.54 bat=75 chg=1 motor=ok gyro=-727.26 cal=measured filt=-61.33
+t=11346189 mode=WIRED ax=-0.027 ay=0.878 az=0.481 gx=0.12 gy=0.43 gz=0.43 tilt=-61.28 bat=75 chg=1 motor=ok gyro=-727.28 cal=measured filt=-61.29
+t=11346289 mode=WIRED ax=-0.012 ay=0.878 az=0.488 gx=-0.31 gy=-0.24 gz=0.37 tilt=-60.92 bat=75 chg=1 motor=ok gyro=-727.29 cal=measured filt=-61.32
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-30 tx_pkt=112387 drop=225 q=0
+t=11346389 mode=WIRED ax=-0.029 ay=0.883 az=0.485 gx=-0.24 gy=-0.61 gz=0.12 tilt=-61.24 bat=75 chg=1 motor=ok gyro=-727.32 cal=measured filt=-61.31
+t=11346489 mode=WIRED ax=-0.023 ay=0.877 az=0.493 gx=-0.12 gy=0.49 gz=0.31 tilt=-60.65 bat=75 chg=1 motor=ok gyro=-727.33 cal=measured filt=-61.29
+t=11346589 mode=WIRED ax=-0.015 ay=0.880 az=0.479 gx=0.06 gy=0.79 gz=0.49 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-727.35 cal=measured filt=-61.34
+t=11346689 mode=WIRED ax=-0.024 ay=0.887 az=0.493 gx=0.12 gy=0.79 gz=0.43 tilt=-60.93 bat=75 chg=1 motor=ok gyro=-727.37 cal=measured filt=-61.34
+t=11346789 mode=WIRED ax=-0.016 ay=0.886 az=0.489 gx=-0.12 gy=0.31 gz=0.43 tilt=-61.11 bat=75 chg=1 motor=ok gyro=-727.39 cal=measured filt=-61.32
+t=11346889 mode=WIRED ax=-0.026 ay=0.885 az=0.483 gx=-0.12 gy=0.49 gz=0.06 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-727.41 cal=measured filt=-61.32
+t=11346989 mode=WIRED ax=-0.014 ay=0.879 az=0.481 gx=0.12 gy=0.67 gz=0.12 tilt=-61.31 bat=75 chg=1 motor=ok gyro=-727.44 cal=measured filt=-61.36
+t=11347089 mode=WIRED ax=-0.009 ay=0.887 az=0.490 gx=0.73 gy=-0.67 gz=-0.18 tilt=-61.08 bat=75 chg=1 motor=ok gyro=-727.46 cal=measured filt=-61.36
+t=11347189 mode=WIRED ax=-0.008 ay=0.891 az=0.493 gx=0.31 gy=-0.06 gz=0.12 tilt=-61.03 bat=75 chg=1 motor=ok gyro=-727.49 cal=measured filt=-61.36
+t=11347289 mode=WIRED ax=-0.018 ay=0.867 az=0.499 gx=0.00 gy=0.06 gz=-0.37 tilt=-60.11 bat=75 chg=1 motor=ok gyro=-727.51 cal=measured filt=-61.33
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112397 drop=225 q=0
+t=11347389 mode=WIRED ax=-0.006 ay=0.883 az=0.480 gx=-0.55 gy=0.31 gz=0.06 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-727.52 cal=measured filt=-61.32
+t=11347489 mode=WIRED ax=-0.023 ay=0.872 az=0.490 gx=0.06 gy=0.55 gz=-0.12 tilt=-60.68 bat=75 chg=1 motor=ok gyro=-727.54 cal=measured filt=-61.36
+t=11347589 mode=WIRED ax=0.000 ay=0.898 az=0.477 gx=0.06 gy=0.18 gz=0.73 tilt=-62.03 bat=75 chg=1 motor=ok gyro=-727.55 cal=measured filt=-61.35
+t=11347689 mode=WIRED ax=-0.013 ay=0.901 az=0.478 gx=0.06 gy=0.18 gz=0.06 tilt=-62.06 bat=75 chg=1 motor=ok gyro=-727.57 cal=measured filt=-61.34
+t=11347789 mode=WIRED ax=-0.000 ay=0.868 az=0.491 gx=-0.18 gy=-0.12 gz=0.31 tilt=-60.51 bat=75 chg=1 motor=ok gyro=-727.59 cal=measured filt=-61.31
+t=11347889 mode=WIRED ax=-0.004 ay=0.891 az=0.480 gx=-0.37 gy=0.31 gz=0.55 tilt=-61.67 bat=75 chg=1 motor=ok gyro=-727.60 cal=measured filt=-61.30
+t=11347989 mode=WIRED ax=-0.023 ay=0.875 az=0.490 gx=0.31 gy=-0.12 gz=0.24 tilt=-60.73 bat=75 chg=1 motor=ok gyro=-727.62 cal=measured filt=-61.30
+t=11348089 mode=WIRED ax=-0.019 ay=0.883 az=0.489 gx=0.06 gy=0.31 gz=0.18 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-727.64 cal=measured filt=-61.33
+t=11348189 mode=WIRED ax=-0.024 ay=0.895 az=0.478 gx=-0.61 gy=-0.24 gz=-0.18 tilt=-61.88 bat=75 chg=1 motor=ok gyro=-727.67 cal=measured filt=-61.36
+t=11348289 mode=WIRED ax=-0.024 ay=0.875 az=0.476 gx=-0.31 gy=0.61 gz=-0.18 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-727.69 cal=measured filt=-61.36
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112407 drop=225 q=0
+t=11348389 mode=WIRED ax=-0.017 ay=0.879 az=0.496 gx=-0.18 gy=0.49 gz=0.18 tilt=-60.58 bat=75 chg=1 motor=ok gyro=-727.73 cal=measured filt=-61.36
+t=11348489 mode=WIRED ax=-0.011 ay=0.895 az=0.480 gx=-0.18 gy=-0.37 gz=0.18 tilt=-61.83 bat=75 chg=1 motor=ok gyro=-727.74 cal=measured filt=-61.31
+t=11348589 mode=WIRED ax=0.000 ay=0.876 az=0.483 gx=-0.49 gy=0.61 gz=-0.12 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-727.77 cal=measured filt=-61.31
+t=11348689 mode=WIRED ax=-0.016 ay=0.873 az=0.489 gx=0.37 gy=-0.06 gz=0.67 tilt=-60.72 bat=75 chg=1 motor=ok gyro=-727.79 cal=measured filt=-61.32
+t=11348789 mode=WIRED ax=-0.022 ay=0.877 az=0.502 gx=-0.49 gy=0.24 gz=0.31 tilt=-60.21 bat=75 chg=1 motor=ok gyro=-727.81 cal=measured filt=-61.27
+t=11348889 mode=WIRED ax=-0.014 ay=0.887 az=0.485 gx=0.12 gy=-0.43 gz=0.43 tilt=-61.34 bat=75 chg=1 motor=ok gyro=-727.84 cal=measured filt=-61.31
+t=11348989 mode=WIRED ax=-0.021 ay=0.882 az=0.487 gx=-0.18 gy=-0.31 gz=0.06 tilt=-61.11 bat=75 chg=1 motor=ok gyro=-727.86 cal=measured filt=-61.29
+t=11349089 mode=WIRED ax=-0.020 ay=0.882 az=0.490 gx=0.24 gy=-0.12 gz=-0.24 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-727.88 cal=measured filt=-61.31
+t=11349189 mode=WIRED ax=-0.010 ay=0.878 az=0.473 gx=-0.85 gy=0.67 gz=0.43 tilt=-61.67 bat=75 chg=1 motor=ok gyro=-727.89 cal=measured filt=-61.33
+t=11349289 mode=WIRED ax=-0.020 ay=0.869 az=0.489 gx=0.24 gy=-0.37 gz=0.43 tilt=-60.64 bat=75 chg=1 motor=ok gyro=-727.91 cal=measured filt=-61.30
+jitter: n=200 min_us=4995 avg_us=5000 max_us=5005 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112417 drop=225 q=0
+t=11349389 mode=WIRED ax=-0.017 ay=0.887 az=0.500 gx=-0.18 gy=-0.12 gz=-0.06 tilt=-60.61 bat=75 chg=1 motor=ok gyro=-727.92 cal=measured filt=-61.27
+t=11349489 mode=WIRED ax=-0.012 ay=0.881 az=0.476 gx=-0.73 gy=-0.85 gz=0.43 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-727.93 cal=measured filt=-61.27
+t=11349589 mode=WIRED ax=-0.003 ay=0.878 az=0.501 gx=-0.31 gy=0.55 gz=-0.31 tilt=-60.29 bat=75 chg=1 motor=ok gyro=-727.95 cal=measured filt=-61.31
+t=11349689 mode=WIRED ax=-0.020 ay=0.880 az=0.484 gx=0.18 gy=0.06 gz=-0.06 tilt=-61.21 bat=75 chg=1 motor=ok gyro=-727.97 cal=measured filt=-61.33
+t=11349789 mode=WIRED ax=-0.014 ay=0.891 az=0.480 gx=0.18 gy=0.61 gz=0.06 tilt=-61.68 bat=75 chg=1 motor=ok gyro=-727.99 cal=measured filt=-61.33
+t=11349889 mode=WIRED ax=-0.008 ay=0.875 az=0.481 gx=0.18 gy=-0.24 gz=0.49 tilt=-61.21 bat=75 chg=1 motor=ok gyro=-728.02 cal=measured filt=-61.36
+t=11349989 mode=WIRED ax=-0.010 ay=0.888 az=0.465 gx=0.43 gy=0.37 gz=0.06 tilt=-62.38 bat=75 chg=1 motor=ok gyro=-728.04 cal=measured filt=-61.40
+t=11350089 mode=WIRED ax=-0.014 ay=0.871 az=0.485 gx=-0.06 gy=0.49 gz=-0.06 tilt=-60.88 bat=75 chg=1 motor=ok gyro=-728.07 cal=measured filt=-61.42
+t=11350189 mode=WIRED ax=-0.019 ay=0.874 az=0.480 gx=-0.12 gy=0.43 gz=0.18 tilt=-61.23 bat=75 chg=1 motor=ok gyro=-728.10 cal=measured filt=-61.40
+t=11350289 mode=WIRED ax=-0.013 ay=0.870 az=0.496 gx=0.12 gy=-0.61 gz=0.31 tilt=-60.32 bat=75 chg=1 motor=ok gyro=-728.13 cal=measured filt=-61.39
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112427 drop=225 q=0
+t=11350389 mode=WIRED ax=-0.014 ay=0.884 az=0.488 gx=0.18 gy=-0.18 gz=0.24 tilt=-61.08 bat=75 chg=1 motor=ok gyro=-728.15 cal=measured filt=-61.36
+t=11350489 mode=WIRED ax=-0.007 ay=0.889 az=0.479 gx=0.00 gy=-0.06 gz=-0.12 tilt=-61.69 bat=75 chg=1 motor=ok gyro=-728.17 cal=measured filt=-61.34
+t=11350589 mode=WIRED ax=-0.015 ay=0.885 az=0.488 gx=0.43 gy=1.28 gz=-0.24 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-728.19 cal=measured filt=-61.34
+t=11350689 mode=WIRED ax=-0.003 ay=0.894 az=0.487 gx=0.12 gy=0.06 gz=0.00 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-728.21 cal=measured filt=-61.32
+t=11350789 mode=WIRED ax=-0.019 ay=0.867 az=0.495 gx=-0.12 gy=0.92 gz=-0.37 tilt=-60.30 bat=75 chg=1 motor=ok gyro=-728.23 cal=measured filt=-61.29
+t=11350889 mode=WIRED ax=-0.030 ay=0.893 az=0.486 gx=-0.24 gy=0.55 gz=-0.12 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-728.27 cal=measured filt=-61.32
+t=11350989 mode=WIRED ax=-0.024 ay=0.881 az=0.503 gx=-0.06 gy=-0.85 gz=0.31 tilt=-60.28 bat=75 chg=1 motor=ok gyro=-728.30 cal=measured filt=-61.31
+t=11351089 mode=WIRED ax=-0.012 ay=0.874 az=0.484 gx=0.00 gy=0.18 gz=-0.06 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-728.31 cal=measured filt=-61.29
+t=11351189 mode=WIRED ax=-0.014 ay=0.860 az=0.482 gx=-0.37 gy=0.00 gz=0.67 tilt=-60.72 bat=75 chg=1 motor=ok gyro=-728.33 cal=measured filt=-61.33
+t=11351289 mode=WIRED ax=-0.020 ay=0.886 az=0.500 gx=0.24 gy=-0.31 gz=-0.24 tilt=-60.55 bat=75 chg=1 motor=ok gyro=-728.34 cal=measured filt=-61.29
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112437 drop=225 q=0
+t=11351389 mode=WIRED ax=-0.018 ay=0.904 az=0.496 gx=0.00 gy=0.55 gz=0.00 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-728.36 cal=measured filt=-61.32
+t=11351491 mode=WIRED ax=-0.012 ay=0.889 az=0.477 gx=0.00 gy=-0.49 gz=-0.06 tilt=-61.77 bat=75 chg=1 motor=ok gyro=-728.38 cal=measured filt=-61.31
+t=11351609 mode=WIRED ax=-0.019 ay=0.896 az=0.493 gx=-0.06 gy=-0.49 gz=0.49 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-728.41 cal=measured filt=-61.31
+t=11351709 mode=WIRED ax=-0.015 ay=0.891 az=0.476 gx=-0.31 gy=-0.37 gz=0.43 tilt=-61.87 bat=75 chg=1 motor=ok gyro=-728.43 cal=measured filt=-61.36
+t=11351809 mode=WIRED ax=-0.018 ay=0.882 az=0.481 gx=0.37 gy=0.98 gz=-0.12 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-728.46 cal=measured filt=-61.36
+t=11351909 mode=WIRED ax=-0.015 ay=0.881 az=0.473 gx=0.31 gy=0.00 gz=0.00 tilt=-61.76 bat=75 chg=1 motor=ok gyro=-728.48 cal=measured filt=-61.37
+t=11352009 mode=WIRED ax=-0.013 ay=0.886 az=0.469 gx=-0.31 gy=0.06 gz=0.06 tilt=-62.12 bat=75 chg=1 motor=ok gyro=-728.51 cal=measured filt=-61.39
+t=11352109 mode=WIRED ax=0.007 ay=0.882 az=0.474 gx=-0.12 gy=0.18 gz=0.00 tilt=-61.73 bat=75 chg=1 motor=ok gyro=-728.54 cal=measured filt=-61.37
+t=11352209 mode=WIRED ax=-0.025 ay=0.892 az=0.470 gx=0.06 gy=0.37 gz=0.06 tilt=-62.21 bat=75 chg=1 motor=ok gyro=-728.57 cal=measured filt=-61.37
+t=11352311 mode=WIRED ax=-0.012 ay=0.888 az=0.480 gx=0.79 gy=-0.31 gz=-0.18 tilt=-61.57 bat=75 chg=1 motor=ok gyro=-728.59 cal=measured filt=-61.33
+jitter: n=202 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112447 drop=225 q=0
+t=11352409 mode=WIRED ax=-0.027 ay=0.891 az=0.471 gx=-0.18 gy=0.06 gz=0.18 tilt=-62.16 bat=75 chg=1 motor=ok gyro=-728.61 cal=measured filt=-61.36
+t=11352509 mode=WIRED ax=-0.008 ay=0.880 az=0.483 gx=0.31 gy=0.98 gz=0.18 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-728.61 cal=measured filt=-61.34
+t=11352609 mode=WIRED ax=-0.019 ay=0.880 az=0.481 gx=0.12 gy=-0.49 gz=0.12 tilt=-61.33 bat=75 chg=1 motor=ok gyro=-728.64 cal=measured filt=-61.34
+t=11352709 mode=WIRED ax=-0.018 ay=0.873 az=0.476 gx=0.31 gy=-0.85 gz=0.18 tilt=-61.40 bat=75 chg=1 motor=ok gyro=-728.66 cal=measured filt=-61.32
+t=11352809 mode=WIRED ax=-0.020 ay=0.879 az=0.489 gx=-0.12 gy=0.61 gz=0.00 tilt=-60.90 bat=75 chg=1 motor=ok gyro=-728.69 cal=measured filt=-61.36
+t=11352909 mode=WIRED ax=-0.011 ay=0.876 az=0.490 gx=-0.24 gy=-0.31 gz=-0.18 tilt=-60.77 bat=75 chg=1 motor=ok gyro=-728.71 cal=measured filt=-61.36
+t=11353009 mode=WIRED ax=-0.020 ay=0.894 az=0.475 gx=-0.06 gy=0.49 gz=-0.12 tilt=-62.00 bat=75 chg=1 motor=ok gyro=-728.74 cal=measured filt=-61.35
+t=11353109 mode=WIRED ax=-0.013 ay=0.889 az=0.485 gx=-0.18 gy=0.18 gz=0.49 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-728.75 cal=measured filt=-61.34
+t=11353209 mode=WIRED ax=-0.012 ay=0.881 az=0.495 gx=0.06 gy=0.06 gz=0.55 tilt=-60.65 bat=75 chg=1 motor=ok gyro=-728.77 cal=measured filt=-61.35
+t=11353311 mode=WIRED ax=-0.026 ay=0.877 az=0.492 gx=-0.06 gy=-0.55 gz=0.18 tilt=-60.70 bat=75 chg=1 motor=ok gyro=-728.79 cal=measured filt=-61.37
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112457 drop=225 q=0
+t=11353409 mode=WIRED ax=-0.020 ay=0.887 az=0.490 gx=0.24 gy=0.67 gz=0.18 tilt=-61.07 bat=75 chg=1 motor=ok gyro=-728.82 cal=measured filt=-61.38
+t=11353509 mode=WIRED ax=-0.025 ay=0.881 az=0.502 gx=0.18 gy=0.00 gz=0.06 tilt=-60.30 bat=75 chg=1 motor=ok gyro=-728.83 cal=measured filt=-61.37
+t=11353609 mode=WIRED ax=-0.014 ay=0.884 az=0.470 gx=-0.55 gy=0.12 gz=0.12 tilt=-62.00 bat=75 chg=1 motor=ok gyro=-728.85 cal=measured filt=-61.37
+t=11353709 mode=WIRED ax=-0.006 ay=0.886 az=0.482 gx=0.61 gy=-0.18 gz=0.31 tilt=-61.45 bat=75 chg=1 motor=ok gyro=-728.87 cal=measured filt=-61.33
+t=11353809 mode=WIRED ax=-0.025 ay=0.889 az=0.494 gx=0.24 gy=0.00 gz=0.31 tilt=-60.91 bat=75 chg=1 motor=ok gyro=-728.90 cal=measured filt=-61.33
+t=11353909 mode=WIRED ax=-0.012 ay=0.887 az=0.496 gx=0.06 gy=0.55 gz=0.00 tilt=-60.81 bat=75 chg=1 motor=ok gyro=-728.92 cal=measured filt=-61.30
+t=11354009 mode=WIRED ax=-0.015 ay=0.885 az=0.476 gx=-0.12 gy=0.37 gz=-0.24 tilt=-61.75 bat=75 chg=1 motor=ok gyro=-728.95 cal=measured filt=-61.34
+t=11354109 mode=WIRED ax=-0.008 ay=0.884 az=0.490 gx=0.06 gy=0.55 gz=-0.06 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-728.96 cal=measured filt=-61.32
+t=11354209 mode=WIRED ax=-0.018 ay=0.895 az=0.480 gx=0.06 gy=0.24 gz=0.06 tilt=-61.80 bat=75 chg=1 motor=ok gyro=-728.98 cal=measured filt=-61.35
+t=11354311 mode=WIRED ax=-0.017 ay=0.891 az=0.489 gx=0.24 gy=0.00 gz=0.12 tilt=-61.26 bat=75 chg=1 motor=ok gyro=-729.01 cal=measured filt=-61.36
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-31 tx_pkt=112467 drop=225 q=0
+t=11354409 mode=WIRED ax=-0.019 ay=0.879 az=0.484 gx=-0.18 gy=0.55 gz=0.06 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-729.03 cal=measured filt=-61.35
+t=11354509 mode=WIRED ax=-0.027 ay=0.881 az=0.482 gx=-0.31 gy=0.79 gz=0.06 tilt=-61.33 bat=75 chg=1 motor=ok gyro=-729.04 cal=measured filt=-61.32
+t=11354609 mode=WIRED ax=-0.009 ay=0.891 az=0.484 gx=-0.43 gy=0.00 gz=0.24 tilt=-61.46 bat=75 chg=1 motor=ok gyro=-729.06 cal=measured filt=-61.33
+t=11354709 mode=WIRED ax=-0.006 ay=0.895 az=0.487 gx=0.31 gy=-0.31 gz=0.24 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-729.08 cal=measured filt=-61.29
+t=11354809 mode=WIRED ax=-0.007 ay=0.887 az=0.488 gx=0.12 gy=0.12 gz=0.37 tilt=-61.19 bat=75 chg=1 motor=ok gyro=-729.11 cal=measured filt=-61.30
+t=11354909 mode=WIRED ax=-0.020 ay=0.881 az=0.480 gx=-0.43 gy=0.55 gz=-0.12 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-729.13 cal=measured filt=-61.31
+t=11355009 mode=WIRED ax=-0.020 ay=0.883 az=0.488 gx=-0.43 gy=0.73 gz=0.24 tilt=-61.07 bat=75 chg=1 motor=ok gyro=-729.15 cal=measured filt=-61.31
+t=11355109 mode=WIRED ax=-0.007 ay=0.897 az=0.471 gx=0.00 gy=0.06 gz=-0.12 tilt=-62.29 bat=75 chg=1 motor=ok gyro=-729.17 cal=measured filt=-61.35
+t=11355209 mode=WIRED ax=-0.016 ay=0.894 az=0.474 gx=0.31 gy=0.49 gz=0.49 tilt=-62.09 bat=75 chg=1 motor=ok gyro=-729.19 cal=measured filt=-61.34
+t=11355311 mode=WIRED ax=-0.024 ay=0.887 az=0.474 gx=0.00 gy=0.31 gz=-0.31 tilt=-61.87 bat=75 chg=1 motor=ok gyro=-729.21 cal=measured filt=-61.34
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-27 tx_pkt=112477 drop=225 q=0
+t=11355409 mode=WIRED ax=-0.013 ay=0.873 az=0.494 gx=-0.37 gy=0.55 gz=0.12 tilt=-60.49 bat=75 chg=1 motor=ok gyro=-729.23 cal=measured filt=-61.34
+t=11355509 mode=WIRED ax=-0.025 ay=0.883 az=0.491 gx=0.06 gy=0.06 gz=-0.06 tilt=-60.95 bat=75 chg=1 motor=ok gyro=-729.25 cal=measured filt=-61.33
+t=11355609 mode=WIRED ax=-0.017 ay=0.894 az=0.499 gx=-0.24 gy=0.43 gz=-0.18 tilt=-60.81 bat=75 chg=1 motor=ok gyro=-729.26 cal=measured filt=-61.36
+t=11355709 mode=WIRED ax=-0.035 ay=0.892 az=0.502 gx=-0.06 gy=0.79 gz=-0.55 tilt=-60.64 bat=75 chg=1 motor=ok gyro=-729.28 cal=measured filt=-61.35
+t=11355809 mode=WIRED ax=-0.009 ay=0.902 az=0.471 gx=-0.06 gy=0.37 gz=0.12 tilt=-62.43 bat=75 chg=1 motor=ok gyro=-729.30 cal=measured filt=-61.35
+t=11355909 mode=WIRED ax=-0.022 ay=0.880 az=0.487 gx=0.24 gy=-0.49 gz=0.37 tilt=-61.05 bat=75 chg=1 motor=ok gyro=-729.32 cal=measured filt=-61.35
+t=11356009 mode=WIRED ax=-0.012 ay=0.880 az=0.471 gx=0.12 gy=0.31 gz=0.37 tilt=-61.84 bat=75 chg=1 motor=ok gyro=-729.33 cal=measured filt=-61.34
+t=11356109 mode=WIRED ax=-0.022 ay=0.880 az=0.475 gx=0.06 gy=0.12 gz=0.06 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-729.35 cal=measured filt=-61.33
+t=11356209 mode=WIRED ax=-0.010 ay=0.883 az=0.478 gx=0.00 gy=0.24 gz=-0.06 tilt=-61.57 bat=75 chg=1 motor=ok gyro=-729.39 cal=measured filt=-61.34
+t=11356311 mode=WIRED ax=-0.015 ay=0.887 az=0.501 gx=-0.61 gy=0.67 gz=0.06 tilt=-60.51 bat=75 chg=1 motor=ok gyro=-729.40 cal=measured filt=-61.35
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112487 drop=225 q=0
+t=11356409 mode=WIRED ax=-0.009 ay=0.875 az=0.486 gx=-0.61 gy=0.18 gz=0.18 tilt=-60.95 bat=75 chg=1 motor=ok gyro=-729.43 cal=measured filt=-61.33
+t=11356509 mode=WIRED ax=-0.014 ay=0.884 az=0.488 gx=0.49 gy=0.18 gz=-0.06 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-729.47 cal=measured filt=-61.35
+t=11356610 mode=WIRED ax=-0.025 ay=0.886 az=0.479 gx=0.00 gy=0.49 gz=0.18 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-729.50 cal=measured filt=-61.34
+t=11356709 mode=WIRED ax=-0.016 ay=0.892 az=0.486 gx=0.06 gy=0.18 gz=0.12 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-729.51 cal=measured filt=-61.38
+t=11356810 mode=WIRED ax=-0.007 ay=0.890 az=0.486 gx=0.06 gy=0.37 gz=0.43 tilt=-61.38 bat=75 chg=1 motor=ok gyro=-729.53 cal=measured filt=-61.41
+t=11356910 mode=WIRED ax=-0.013 ay=0.898 az=0.489 gx=-0.06 gy=0.06 gz=0.49 tilt=-61.45 bat=75 chg=1 motor=ok gyro=-729.55 cal=measured filt=-61.40
+t=11357009 mode=WIRED ax=-0.020 ay=0.881 az=0.501 gx=0.24 gy=0.43 gz=0.49 tilt=-60.38 bat=75 chg=1 motor=ok gyro=-729.58 cal=measured filt=-61.37
+t=11357109 mode=WIRED ax=-0.019 ay=0.881 az=0.487 gx=-0.06 gy=0.98 gz=0.24 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-729.60 cal=measured filt=-61.36
+t=11357209 mode=WIRED ax=-0.030 ay=0.890 az=0.496 gx=0.12 gy=0.73 gz=0.24 tilt=-60.86 bat=75 chg=1 motor=ok gyro=-729.62 cal=measured filt=-61.36
+t=11357311 mode=WIRED ax=-0.022 ay=0.882 az=0.480 gx=0.37 gy=0.00 gz=0.61 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-729.64 cal=measured filt=-61.37
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112497 drop=225 q=0
+t=11357409 mode=WIRED ax=-0.026 ay=0.893 az=0.485 gx=-0.18 gy=-0.43 gz=0.18 tilt=-61.49 bat=75 chg=1 motor=ok gyro=-729.67 cal=measured filt=-61.37
+t=11357509 mode=WIRED ax=-0.025 ay=0.891 az=0.484 gx=0.12 gy=0.55 gz=0.18 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-729.69 cal=measured filt=-61.40
+t=11357609 mode=WIRED ax=-0.017 ay=0.886 az=0.486 gx=-0.18 gy=0.37 gz=0.12 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-729.71 cal=measured filt=-61.35
+t=11357709 mode=WIRED ax=-0.020 ay=0.881 az=0.491 gx=0.06 gy=0.61 gz=-0.24 tilt=-60.85 bat=75 chg=1 motor=ok gyro=-729.73 cal=measured filt=-61.33
+t=11357809 mode=WIRED ax=-0.014 ay=0.890 az=0.481 gx=0.55 gy=-0.49 gz=0.37 tilt=-61.63 bat=75 chg=1 motor=ok gyro=-729.76 cal=measured filt=-61.35
+t=11357909 mode=WIRED ax=-0.009 ay=0.897 az=0.465 gx=0.43 gy=0.31 gz=0.43 tilt=-62.58 bat=75 chg=1 motor=ok gyro=-729.78 cal=measured filt=-61.36
+t=11358009 mode=WIRED ax=-0.025 ay=0.887 az=0.491 gx=0.12 gy=0.49 gz=0.00 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-729.81 cal=measured filt=-61.33
+t=11358109 mode=WIRED ax=-0.021 ay=0.886 az=0.490 gx=-0.43 gy=0.79 gz=0.12 tilt=-61.07 bat=75 chg=1 motor=ok gyro=-729.83 cal=measured filt=-61.34
+t=11358209 mode=WIRED ax=-0.023 ay=0.896 az=0.482 gx=-0.37 gy=-0.12 gz=0.12 tilt=-61.73 bat=75 chg=1 motor=ok gyro=-729.87 cal=measured filt=-61.34
+t=11358311 mode=WIRED ax=-0.015 ay=0.887 az=0.487 gx=0.61 gy=-0.18 gz=-0.12 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-729.89 cal=measured filt=-61.33
+jitter: n=200 min_us=4998 avg_us=4999 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112507 drop=225 q=0
+t=11358409 mode=WIRED ax=-0.014 ay=0.875 az=0.472 gx=-0.24 gy=0.85 gz=0.43 tilt=-61.68 bat=75 chg=1 motor=ok gyro=-729.91 cal=measured filt=-61.36
+t=11358509 mode=WIRED ax=-0.014 ay=0.886 az=0.485 gx=-0.18 gy=-0.24 gz=0.37 tilt=-61.30 bat=75 chg=1 motor=ok gyro=-729.93 cal=measured filt=-61.34
+t=11358609 mode=WIRED ax=-0.008 ay=0.886 az=0.488 gx=0.12 gy=-1.04 gz=0.06 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-729.94 cal=measured filt=-61.32
+t=11358709 mode=WIRED ax=-0.014 ay=0.886 az=0.495 gx=0.12 gy=-0.06 gz=0.37 tilt=-60.80 bat=75 chg=1 motor=ok gyro=-729.96 cal=measured filt=-61.30
+t=11358809 mode=WIRED ax=-0.018 ay=0.865 az=0.472 gx=-0.31 gy=0.55 gz=0.18 tilt=-61.35 bat=75 chg=1 motor=ok gyro=-729.98 cal=measured filt=-61.30
+t=11358909 mode=WIRED ax=-0.023 ay=0.878 az=0.483 gx=0.37 gy=-0.61 gz=0.55 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-730.00 cal=measured filt=-61.27
+t=11359009 mode=WIRED ax=-0.028 ay=0.883 az=0.490 gx=-0.18 gy=-0.24 gz=0.37 tilt=-60.99 bat=75 chg=1 motor=ok gyro=-730.03 cal=measured filt=-61.30
+t=11359109 mode=WIRED ax=-0.017 ay=0.877 az=0.498 gx=-0.43 gy=0.31 gz=0.85 tilt=-60.43 bat=75 chg=1 motor=ok gyro=-730.06 cal=measured filt=-61.27
+t=11359209 mode=WIRED ax=-0.007 ay=0.882 az=0.494 gx=-0.43 gy=0.85 gz=0.06 tilt=-60.76 bat=75 chg=1 motor=ok gyro=-730.08 cal=measured filt=-61.29
+t=11359311 mode=WIRED ax=-0.010 ay=0.880 az=0.491 gx=0.37 gy=0.49 gz=0.31 tilt=-60.82 bat=75 chg=1 motor=ok gyro=-730.11 cal=measured filt=-61.30
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112517 drop=225 q=0
+t=11359409 mode=WIRED ax=-0.015 ay=0.877 az=0.482 gx=0.24 gy=1.04 gz=-0.12 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-730.13 cal=measured filt=-61.35
+t=11359509 mode=WIRED ax=-0.023 ay=0.879 az=0.489 gx=-0.18 gy=0.00 gz=0.43 tilt=-60.94 bat=75 chg=1 motor=ok gyro=-730.14 cal=measured filt=-61.33
+t=11359609 mode=WIRED ax=0.000 ay=0.890 az=0.485 gx=-0.18 gy=0.61 gz=0.18 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-730.15 cal=measured filt=-61.32
+t=11359709 mode=WIRED ax=-0.018 ay=0.898 az=0.484 gx=0.00 gy=-0.24 gz=0.18 tilt=-61.69 bat=75 chg=1 motor=ok gyro=-730.18 cal=measured filt=-61.32
+t=11359809 mode=WIRED ax=-0.010 ay=0.887 az=0.484 gx=0.49 gy=0.79 gz=-0.06 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-730.20 cal=measured filt=-61.33
+t=11359909 mode=WIRED ax=-0.026 ay=0.894 az=0.491 gx=0.00 gy=0.37 gz=0.24 tilt=-61.21 bat=75 chg=1 motor=ok gyro=-730.21 cal=measured filt=-61.30
+t=11360009 mode=WIRED ax=-0.029 ay=0.884 az=0.489 gx=0.37 gy=-0.43 gz=0.67 tilt=-61.04 bat=75 chg=1 motor=ok gyro=-730.23 cal=measured filt=-61.31
+t=11360109 mode=WIRED ax=-0.018 ay=0.887 az=0.492 gx=0.12 gy=0.55 gz=0.31 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-730.24 cal=measured filt=-61.33
+t=11360209 mode=WIRED ax=-0.012 ay=0.875 az=0.490 gx=0.37 gy=-0.06 gz=0.37 tilt=-60.76 bat=75 chg=1 motor=ok gyro=-730.27 cal=measured filt=-61.32
+t=11360311 mode=WIRED ax=-0.017 ay=0.902 az=0.469 gx=-0.31 gy=0.61 gz=0.37 tilt=-62.54 bat=75 chg=1 motor=ok gyro=-730.29 cal=measured filt=-61.32
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112527 drop=225 q=0
+t=11360409 mode=WIRED ax=-0.019 ay=0.894 az=0.485 gx=-0.24 gy=0.73 gz=0.31 tilt=-61.54 bat=75 chg=1 motor=ok gyro=-730.32 cal=measured filt=-61.36
+t=11360509 mode=WIRED ax=-0.022 ay=0.889 az=0.484 gx=0.12 gy=-0.79 gz=0.73 tilt=-61.43 bat=75 chg=1 motor=ok gyro=-730.35 cal=measured filt=-61.34
+t=11360609 mode=WIRED ax=-0.019 ay=0.880 az=0.477 gx=0.06 gy=0.00 gz=0.24 tilt=-61.57 bat=75 chg=1 motor=ok gyro=-730.36 cal=measured filt=-61.33
+t=11360709 mode=WIRED ax=-0.024 ay=0.891 az=0.475 gx=0.00 gy=1.04 gz=0.12 tilt=-61.95 bat=75 chg=1 motor=ok gyro=-730.38 cal=measured filt=-61.29
+t=11360809 mode=WIRED ax=-0.024 ay=0.879 az=0.491 gx=-0.37 gy=0.31 gz=0.37 tilt=-60.78 bat=75 chg=1 motor=ok gyro=-730.40 cal=measured filt=-61.28
+t=11360911 mode=WIRED ax=-0.026 ay=0.885 az=0.483 gx=0.79 gy=0.37 gz=0.06 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-730.43 cal=measured filt=-61.29
+t=11361009 mode=WIRED ax=-0.015 ay=0.880 az=0.486 gx=-0.12 gy=0.12 gz=-0.12 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-730.47 cal=measured filt=-61.32
+t=11361109 mode=WIRED ax=-0.014 ay=0.891 az=0.510 gx=0.24 gy=0.24 gz=0.73 tilt=-60.25 bat=75 chg=1 motor=ok gyro=-730.49 cal=measured filt=-61.31
+t=11361209 mode=WIRED ax=-0.035 ay=0.877 az=0.501 gx=1.04 gy=-0.18 gz=0.61 tilt=-60.24 bat=75 chg=1 motor=ok gyro=-730.53 cal=measured filt=-61.29
+t=11361311 mode=WIRED ax=-0.022 ay=0.875 az=0.471 gx=0.37 gy=0.12 gz=0.37 tilt=-61.71 bat=75 chg=1 motor=ok gyro=-730.54 cal=measured filt=-61.27
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112537 drop=225 q=0
+t=11361409 mode=WIRED ax=-0.010 ay=0.874 az=0.479 gx=-0.55 gy=0.31 gz=-0.18 tilt=-61.26 bat=75 chg=1 motor=ok gyro=-730.56 cal=measured filt=-61.28
+t=11361509 mode=WIRED ax=-0.017 ay=0.896 az=0.493 gx=0.31 gy=0.12 gz=0.43 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-730.59 cal=measured filt=-61.33
+t=11361609 mode=WIRED ax=-0.030 ay=0.901 az=0.487 gx=-0.12 gy=-0.49 gz=0.12 tilt=-61.60 bat=75 chg=1 motor=ok gyro=-730.61 cal=measured filt=-61.35
+t=11361709 mode=WIRED ax=-0.017 ay=0.875 az=0.493 gx=0.00 gy=-0.18 gz=-0.12 tilt=-60.59 bat=75 chg=1 motor=ok gyro=-730.63 cal=measured filt=-61.35
+t=11361809 mode=WIRED ax=-0.011 ay=0.879 az=0.470 gx=-0.37 gy=0.85 gz=0.00 tilt=-61.85 bat=75 chg=1 motor=ok gyro=-730.65 cal=measured filt=-61.33
+t=11361909 mode=WIRED ax=-0.004 ay=0.879 az=0.473 gx=0.18 gy=0.31 gz=0.00 tilt=-61.68 bat=75 chg=1 motor=ok gyro=-730.67 cal=measured filt=-61.35
+t=11362009 mode=WIRED ax=-0.017 ay=0.882 az=0.484 gx=0.18 gy=0.37 gz=-0.24 tilt=-61.22 bat=75 chg=1 motor=ok gyro=-730.70 cal=measured filt=-61.33
+t=11362109 mode=WIRED ax=-0.011 ay=0.890 az=0.485 gx=-0.31 gy=1.28 gz=-0.31 tilt=-61.41 bat=75 chg=1 motor=ok gyro=-730.72 cal=measured filt=-61.34
+t=11362209 mode=WIRED ax=-0.023 ay=0.887 az=0.491 gx=0.18 gy=-0.79 gz=0.06 tilt=-61.01 bat=75 chg=1 motor=ok gyro=-730.76 cal=measured filt=-61.37
+t=11362311 mode=WIRED ax=-0.011 ay=0.885 az=0.488 gx=-0.49 gy=-0.24 gz=0.00 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-730.78 cal=measured filt=-61.34
+jitter: n=200 min_us=4998 avg_us=4999 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112547 drop=225 q=0
+t=11362409 mode=WIRED ax=-0.001 ay=0.870 az=0.470 gx=-0.12 gy=-0.24 gz=0.12 tilt=-61.64 bat=75 chg=1 motor=ok gyro=-730.80 cal=measured filt=-61.31
+t=11362509 mode=WIRED ax=0.002 ay=0.889 az=0.482 gx=0.24 gy=0.98 gz=0.55 tilt=-61.52 bat=75 chg=1 motor=ok gyro=-730.82 cal=measured filt=-61.36
+t=11362609 mode=WIRED ax=-0.019 ay=0.879 az=0.491 gx=0.12 gy=0.49 gz=0.12 tilt=-60.80 bat=75 chg=1 motor=ok gyro=-730.84 cal=measured filt=-61.34
+t=11362709 mode=WIRED ax=-0.017 ay=0.883 az=0.496 gx=-0.31 gy=0.24 gz=-0.12 tilt=-60.70 bat=75 chg=1 motor=ok gyro=-730.86 cal=measured filt=-61.34
+t=11362809 mode=WIRED ax=0.001 ay=0.879 az=0.485 gx=-0.31 gy=0.61 gz=-0.37 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-730.88 cal=measured filt=-61.30
+t=11362909 mode=WIRED ax=-0.022 ay=0.902 az=0.494 gx=0.18 gy=-0.18 gz=0.06 tilt=-61.29 bat=75 chg=1 motor=ok gyro=-730.90 cal=measured filt=-61.30
+t=11363009 mode=WIRED ax=-0.009 ay=0.883 az=0.489 gx=0.18 gy=0.67 gz=0.06 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-730.92 cal=measured filt=-61.32
+t=11363109 mode=WIRED ax=-0.026 ay=0.881 az=0.493 gx=0.12 gy=-0.85 gz=0.55 tilt=-60.75 bat=75 chg=1 motor=ok gyro=-730.94 cal=measured filt=-61.29
+t=11363209 mode=WIRED ax=-0.014 ay=0.878 az=0.486 gx=-0.12 gy=0.24 gz=-0.18 tilt=-61.05 bat=75 chg=1 motor=ok gyro=-730.95 cal=measured filt=-61.27
+t=11363311 mode=WIRED ax=-0.017 ay=0.888 az=0.496 gx=0.12 gy=0.31 gz=-0.24 tilt=-60.81 bat=75 chg=1 motor=ok gyro=-730.97 cal=measured filt=-61.29
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-27 tx_pkt=112557 drop=225 q=0
+t=11363409 mode=WIRED ax=-0.003 ay=0.890 az=0.483 gx=0.00 gy=0.43 gz=0.00 tilt=-61.50 bat=75 chg=1 motor=ok gyro=-730.99 cal=measured filt=-61.30
+t=11363509 mode=WIRED ax=-0.016 ay=0.898 az=0.491 gx=-0.24 gy=-0.31 gz=0.92 tilt=-61.33 bat=75 chg=1 motor=ok gyro=-731.02 cal=measured filt=-61.31
+t=11363609 mode=WIRED ax=-0.009 ay=0.884 az=0.481 gx=0.24 gy=-0.18 gz=0.06 tilt=-61.42 bat=75 chg=1 motor=ok gyro=-731.04 cal=measured filt=-61.33
+t=11363709 mode=WIRED ax=-0.014 ay=0.879 az=0.486 gx=-0.24 gy=-0.24 gz=-0.12 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-731.07 cal=measured filt=-61.31
+t=11363809 mode=WIRED ax=-0.016 ay=0.884 az=0.490 gx=0.24 gy=0.12 gz=0.24 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-731.09 cal=measured filt=-61.29
+t=11363909 mode=WIRED ax=-0.004 ay=0.890 az=0.472 gx=0.18 gy=0.18 gz=0.00 tilt=-62.09 bat=75 chg=1 motor=ok gyro=-731.12 cal=measured filt=-61.33
+t=11364009 mode=WIRED ax=-0.021 ay=0.892 az=0.495 gx=0.37 gy=0.55 gz=0.55 tilt=-60.98 bat=75 chg=1 motor=ok gyro=-731.13 cal=measured filt=-61.33
+t=11364109 mode=WIRED ax=-0.016 ay=0.875 az=0.501 gx=0.37 gy=-0.31 gz=-0.06 tilt=-60.20 bat=75 chg=1 motor=ok gyro=-731.16 cal=measured filt=-61.30
+t=11364209 mode=WIRED ax=-0.019 ay=0.881 az=0.490 gx=0.24 gy=0.00 gz=0.24 tilt=-60.93 bat=75 chg=1 motor=ok gyro=-731.18 cal=measured filt=-61.29
+t=11364311 mode=WIRED ax=-0.023 ay=0.885 az=0.480 gx=-0.24 gy=-0.67 gz=0.12 tilt=-61.55 bat=75 chg=1 motor=ok gyro=-731.21 cal=measured filt=-61.28
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112567 drop=225 q=0
+t=11364409 mode=WIRED ax=-0.021 ay=0.890 az=0.487 gx=0.24 gy=-0.73 gz=0.43 tilt=-61.30 bat=75 chg=1 motor=ok gyro=-731.22 cal=measured filt=-61.28
+t=11364509 mode=WIRED ax=-0.012 ay=0.871 az=0.504 gx=-0.06 gy=0.31 gz=0.49 tilt=-59.96 bat=75 chg=1 motor=ok gyro=-731.24 cal=measured filt=-61.29
+t=11364609 mode=WIRED ax=-0.020 ay=0.881 az=0.488 gx=0.24 gy=0.43 gz=0.06 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-731.27 cal=measured filt=-61.29
+t=11364709 mode=WIRED ax=-0.009 ay=0.879 az=0.502 gx=0.18 gy=0.43 gz=-0.31 tilt=-60.26 bat=75 chg=1 motor=ok gyro=-731.30 cal=measured filt=-61.29
+t=11364809 mode=WIRED ax=-0.015 ay=0.899 az=0.483 gx=0.55 gy=0.43 gz=0.31 tilt=-61.74 bat=75 chg=1 motor=ok gyro=-731.32 cal=measured filt=-61.28
+t=11364909 mode=WIRED ax=-0.033 ay=0.892 az=0.488 gx=0.43 gy=0.73 gz=0.00 tilt=-61.32 bat=75 chg=1 motor=ok gyro=-731.34 cal=measured filt=-61.29
+t=11365009 mode=WIRED ax=-0.021 ay=0.886 az=0.489 gx=0.06 gy=1.04 gz=0.24 tilt=-61.10 bat=75 chg=1 motor=ok gyro=-731.36 cal=measured filt=-61.30
+t=11365109 mode=WIRED ax=0.001 ay=0.881 az=0.491 gx=0.00 gy=0.12 gz=0.43 tilt=-60.87 bat=75 chg=1 motor=ok gyro=-731.39 cal=measured filt=-61.35
+t=11365209 mode=WIRED ax=-0.004 ay=0.896 az=0.480 gx=0.37 gy=0.00 gz=0.24 tilt=-61.81 bat=75 chg=1 motor=ok gyro=-731.43 cal=measured filt=-61.35
+t=11365311 mode=WIRED ax=0.003 ay=0.881 az=0.483 gx=-0.06 gy=0.37 gz=0.06 tilt=-61.28 bat=75 chg=1 motor=ok gyro=-731.46 cal=measured filt=-61.35
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-29 tx_pkt=112577 drop=225 q=0
+t=11365409 mode=WIRED ax=-0.003 ay=0.879 az=0.490 gx=-0.06 gy=0.85 gz=0.24 tilt=-60.85 bat=75 chg=1 motor=ok gyro=-731.47 cal=measured filt=-61.35
+t=11365509 mode=WIRED ax=-0.022 ay=0.894 az=0.490 gx=0.12 gy=0.00 gz=0.37 tilt=-61.29 bat=75 chg=1 motor=ok gyro=-731.49 cal=measured filt=-61.34
+t=11365609 mode=WIRED ax=-0.012 ay=0.879 az=0.479 gx=0.00 gy=0.67 gz=0.31 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-731.49 cal=measured filt=-61.34
+t=11365709 mode=WIRED ax=-0.009 ay=0.887 az=0.483 gx=0.37 gy=-0.12 gz=0.12 tilt=-61.43 bat=75 chg=1 motor=ok gyro=-731.51 cal=measured filt=-61.32
+t=11365809 mode=WIRED ax=-0.018 ay=0.881 az=0.497 gx=-0.06 gy=-0.18 gz=0.00 tilt=-60.58 bat=75 chg=1 motor=ok gyro=-731.53 cal=measured filt=-61.30
+t=11365909 mode=WIRED ax=-0.003 ay=0.880 az=0.477 gx=0.31 gy=-0.31 gz=0.37 tilt=-61.53 bat=75 chg=1 motor=ok gyro=-731.55 cal=measured filt=-61.33
+t=11366009 mode=WIRED ax=-0.022 ay=0.896 az=0.491 gx=-0.24 gy=0.06 gz=0.55 tilt=-61.28 bat=75 chg=1 motor=ok gyro=-731.56 cal=measured filt=-61.34
+t=11366109 mode=WIRED ax=-0.016 ay=0.883 az=0.494 gx=-0.12 gy=0.31 gz=0.37 tilt=-60.79 bat=75 chg=1 motor=ok gyro=-731.57 cal=measured filt=-61.28
+t=11366209 mode=WIRED ax=-0.016 ay=0.892 az=0.482 gx=0.06 gy=1.40 gz=-0.06 tilt=-61.63 bat=75 chg=1 motor=ok gyro=-731.58 cal=measured filt=-61.30
+t=11366311 mode=WIRED ax=-0.002 ay=0.893 az=0.472 gx=0.06 gy=0.37 gz=0.18 tilt=-62.12 bat=75 chg=1 motor=ok gyro=-731.60 cal=measured filt=-61.33
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112587 drop=225 q=0
+t=11366409 mode=WIRED ax=-0.014 ay=0.872 az=0.486 gx=-0.06 gy=-0.24 gz=0.31 tilt=-60.86 bat=75 chg=1 motor=ok gyro=-731.62 cal=measured filt=-61.35
+t=11366509 mode=WIRED ax=-0.013 ay=0.889 az=0.493 gx=0.06 gy=0.92 gz=0.55 tilt=-60.95 bat=75 chg=1 motor=ok gyro=-731.64 cal=measured filt=-61.33
+t=11366609 mode=WIRED ax=-0.015 ay=0.885 az=0.481 gx=-0.55 gy=0.49 gz=0.55 tilt=-61.47 bat=75 chg=1 motor=ok gyro=-731.66 cal=measured filt=-61.34
+t=11366709 mode=WIRED ax=-0.012 ay=0.878 az=0.486 gx=-0.12 gy=0.06 gz=0.12 tilt=-61.04 bat=75 chg=1 motor=ok gyro=-731.68 cal=measured filt=-61.36
+t=11366809 mode=WIRED ax=-0.019 ay=0.881 az=0.487 gx=0.49 gy=-0.49 gz=-0.31 tilt=-61.08 bat=75 chg=1 motor=ok gyro=-731.71 cal=measured filt=-61.35
+t=11366909 mode=WIRED ax=-0.008 ay=0.882 az=0.491 gx=0.00 gy=0.61 gz=0.18 tilt=-60.89 bat=75 chg=1 motor=ok gyro=-731.72 cal=measured filt=-61.33
+t=11367009 mode=WIRED ax=-0.029 ay=0.875 az=0.488 gx=-0.06 gy=-0.98 gz=0.12 tilt=-60.84 bat=75 chg=1 motor=ok gyro=-731.74 cal=measured filt=-61.34
+t=11367109 mode=WIRED ax=-0.017 ay=0.887 az=0.481 gx=0.06 gy=-0.55 gz=0.31 tilt=-61.52 bat=75 chg=1 motor=ok gyro=-731.76 cal=measured filt=-61.30
+t=11367209 mode=WIRED ax=-0.028 ay=0.879 az=0.495 gx=0.06 gy=0.55 gz=-0.31 tilt=-60.61 bat=75 chg=1 motor=ok gyro=-731.77 cal=measured filt=-61.26
+t=11367311 mode=WIRED ax=-0.013 ay=0.889 az=0.484 gx=0.06 gy=0.98 gz=0.37 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-731.80 cal=measured filt=-61.27
+jitter: n=200 min_us=4990 avg_us=5000 max_us=5010 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112597 drop=225 q=0
+t=11367409 mode=WIRED ax=-0.017 ay=0.884 az=0.489 gx=-0.37 gy=0.31 gz=0.00 tilt=-61.05 bat=75 chg=1 motor=ok gyro=-731.81 cal=measured filt=-61.27
+t=11367509 mode=WIRED ax=-0.014 ay=0.894 az=0.482 gx=-0.37 gy=0.79 gz=0.06 tilt=-61.68 bat=75 chg=1 motor=ok gyro=-731.83 cal=measured filt=-61.31
+t=11367609 mode=WIRED ax=0.004 ay=0.887 az=0.489 gx=-0.06 gy=-0.67 gz=0.31 tilt=-61.11 bat=75 chg=1 motor=ok gyro=-731.84 cal=measured filt=-61.30
+t=11367709 mode=WIRED ax=0.002 ay=0.885 az=0.468 gx=-0.24 gy=0.06 gz=-0.24 tilt=-62.12 bat=75 chg=1 motor=ok gyro=-731.85 cal=measured filt=-61.28
+t=11367809 mode=WIRED ax=-0.005 ay=0.892 az=0.478 gx=-0.12 gy=-0.06 gz=0.00 tilt=-61.81 bat=75 chg=1 motor=ok gyro=-731.86 cal=measured filt=-61.29
+t=11367909 mode=WIRED ax=-0.019 ay=0.891 az=0.485 gx=-0.12 gy=0.24 gz=0.61 tilt=-61.44 bat=75 chg=1 motor=ok gyro=-731.88 cal=measured filt=-61.32
+t=11368009 mode=WIRED ax=-0.005 ay=0.877 az=0.492 gx=0.98 gy=0.67 gz=0.37 tilt=-60.70 bat=75 chg=1 motor=ok gyro=-731.90 cal=measured filt=-61.33
+t=11368109 mode=WIRED ax=0.005 ay=0.880 az=0.481 gx=0.18 gy=0.06 gz=-0.12 tilt=-61.33 bat=75 chg=1 motor=ok gyro=-731.93 cal=measured filt=-61.34
+t=11368209 mode=WIRED ax=-0.006 ay=0.882 az=0.494 gx=-0.12 gy=-0.12 gz=0.24 tilt=-60.73 bat=75 chg=1 motor=ok gyro=-731.94 cal=measured filt=-61.35
+t=11368311 mode=WIRED ax=-0.013 ay=0.881 az=0.490 gx=-0.12 gy=0.61 gz=-0.12 tilt=-60.90 bat=75 chg=1 motor=ok gyro=-731.95 cal=measured filt=-61.34
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112607 drop=225 q=0
+t=11368409 mode=WIRED ax=-0.022 ay=0.873 az=0.491 gx=0.00 gy=-0.49 gz=0.18 tilt=-60.67 bat=75 chg=1 motor=ok gyro=-731.98 cal=measured filt=-61.34
+t=11368509 mode=WIRED ax=-0.018 ay=0.888 az=0.486 gx=0.43 gy=0.06 gz=0.37 tilt=-61.31 bat=75 chg=1 motor=ok gyro=-732.00 cal=measured filt=-61.37
+t=11368609 mode=WIRED ax=-0.020 ay=0.878 az=0.504 gx=-0.43 gy=1.04 gz=0.31 tilt=-60.17 bat=75 chg=1 motor=ok gyro=-732.03 cal=measured filt=-61.34
+t=11368709 mode=WIRED ax=-0.011 ay=0.885 az=0.492 gx=0.43 gy=-0.31 gz=0.00 tilt=-60.91 bat=75 chg=1 motor=ok gyro=-732.05 cal=measured filt=-61.29
+t=11368809 mode=WIRED ax=-0.006 ay=0.892 az=0.488 gx=-0.06 gy=0.06 gz=-0.18 tilt=-61.31 bat=75 chg=1 motor=ok gyro=-732.08 cal=measured filt=-61.31
+t=11368909 mode=WIRED ax=-0.012 ay=0.878 az=0.484 gx=0.06 gy=0.06 gz=0.37 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-732.10 cal=measured filt=-61.32
+t=11369009 mode=WIRED ax=-0.019 ay=0.890 az=0.502 gx=0.12 gy=0.24 gz=0.24 tilt=-60.58 bat=75 chg=1 motor=ok gyro=-732.12 cal=measured filt=-61.31
+t=11369109 mode=WIRED ax=-0.031 ay=0.876 az=0.494 gx=-0.49 gy=1.04 gz=-0.12 tilt=-60.60 bat=75 chg=1 motor=ok gyro=-732.14 cal=measured filt=-61.34
+t=11369209 mode=WIRED ax=-0.010 ay=0.893 az=0.475 gx=-0.06 gy=0.18 gz=0.24 tilt=-61.96 bat=75 chg=1 motor=ok gyro=-732.16 cal=measured filt=-61.33
+t=11369311 mode=WIRED ax=-0.021 ay=0.893 az=0.492 gx=0.37 gy=0.31 gz=0.31 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-732.18 cal=measured filt=-61.33
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112617 drop=225 q=0
+t=11369410 mode=WIRED ax=-0.013 ay=0.886 az=0.481 gx=-0.31 gy=0.79 gz=0.18 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-732.20 cal=measured filt=-61.31
+t=11369529 mode=WIRED ax=-0.018 ay=0.891 az=0.500 gx=-0.24 gy=-0.37 gz=0.06 tilt=-60.72 bat=75 chg=1 motor=ok gyro=-732.22 cal=measured filt=-61.30
+t=11369629 mode=WIRED ax=-0.009 ay=0.875 az=0.486 gx=0.37 gy=0.55 gz=0.31 tilt=-60.96 bat=75 chg=1 motor=ok gyro=-732.25 cal=measured filt=-61.29
+t=11369729 mode=WIRED ax=-0.016 ay=0.889 az=0.495 gx=0.24 gy=0.49 gz=0.18 tilt=-60.87 bat=75 chg=1 motor=ok gyro=-732.25 cal=measured filt=-61.29
+t=11369829 mode=WIRED ax=-0.016 ay=0.892 az=0.491 gx=0.43 gy=-0.55 gz=0.06 tilt=-61.19 bat=75 chg=1 motor=ok gyro=-732.29 cal=measured filt=-61.27
+t=11369929 mode=WIRED ax=-0.017 ay=0.881 az=0.488 gx=0.12 gy=-0.43 gz=0.12 tilt=-61.04 bat=75 chg=1 motor=ok gyro=-732.30 cal=measured filt=-61.26
+t=11370029 mode=WIRED ax=-0.011 ay=0.883 az=0.499 gx=0.24 gy=0.24 gz=-0.06 tilt=-60.52 bat=75 chg=1 motor=ok gyro=-732.32 cal=measured filt=-61.26
+t=11370129 mode=WIRED ax=-0.016 ay=0.885 az=0.495 gx=-0.12 gy=0.43 gz=-0.06 tilt=-60.76 bat=75 chg=1 motor=ok gyro=-732.34 cal=measured filt=-61.28
+t=11370229 mode=WIRED ax=-0.030 ay=0.879 az=0.491 gx=0.24 gy=0.92 gz=0.06 tilt=-60.78 bat=75 chg=1 motor=ok gyro=-732.37 cal=measured filt=-61.30
+jitter: n=198 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112627 drop=225 q=0
+t=11370329 mode=WIRED ax=-0.006 ay=0.890 az=0.502 gx=0.12 gy=0.18 gz=0.43 tilt=-60.56 bat=75 chg=1 motor=ok gyro=-732.40 cal=measured filt=-61.33
+t=11370429 mode=WIRED ax=-0.006 ay=0.883 az=0.484 gx=0.18 gy=0.73 gz=0.12 tilt=-61.30 bat=75 chg=1 motor=ok gyro=-732.43 cal=measured filt=-61.32
+t=11370529 mode=WIRED ax=-0.011 ay=0.879 az=0.487 gx=0.06 gy=-0.24 gz=-0.12 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-732.45 cal=measured filt=-61.31
+t=11370629 mode=WIRED ax=-0.014 ay=0.886 az=0.493 gx=-0.24 gy=0.31 gz=0.61 tilt=-60.89 bat=75 chg=1 motor=ok gyro=-732.47 cal=measured filt=-61.33
+t=11370729 mode=WIRED ax=-0.018 ay=0.880 az=0.477 gx=0.37 gy=0.24 gz=0.24 tilt=-61.52 bat=75 chg=1 motor=ok gyro=-732.48 cal=measured filt=-61.33
+t=11370829 mode=WIRED ax=-0.017 ay=0.894 az=0.476 gx=0.24 gy=0.43 gz=0.18 tilt=-61.98 bat=75 chg=1 motor=ok gyro=-732.50 cal=measured filt=-61.32
+t=11370929 mode=WIRED ax=-0.008 ay=0.886 az=0.478 gx=0.31 gy=0.00 gz=0.31 tilt=-61.64 bat=75 chg=1 motor=ok gyro=-732.52 cal=measured filt=-61.34
+t=11371029 mode=WIRED ax=-0.001 ay=0.889 az=0.485 gx=0.37 gy=0.55 gz=0.37 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-732.56 cal=measured filt=-61.34
+t=11371129 mode=WIRED ax=0.006 ay=0.881 az=0.482 gx=0.37 gy=-0.18 gz=0.24 tilt=-61.32 bat=75 chg=1 motor=ok gyro=-732.59 cal=measured filt=-61.31
+t=11371229 mode=WIRED ax=-0.021 ay=0.884 az=0.472 gx=-0.06 gy=1.22 gz=0.00 tilt=-61.89 bat=75 chg=1 motor=ok gyro=-732.61 cal=measured filt=-61.35
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112637 drop=225 q=0
+t=11371329 mode=WIRED ax=-0.022 ay=0.891 az=0.492 gx=-0.18 gy=0.00 gz=0.24 tilt=-61.07 bat=75 chg=1 motor=ok gyro=-732.63 cal=measured filt=-61.32
+t=11371429 mode=WIRED ax=-0.014 ay=0.886 az=0.488 gx=0.18 gy=0.37 gz=0.18 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-732.65 cal=measured filt=-61.35
+t=11371529 mode=WIRED ax=-0.018 ay=0.900 az=0.484 gx=-0.18 gy=-0.12 gz=0.00 tilt=-61.74 bat=75 chg=1 motor=ok gyro=-732.67 cal=measured filt=-61.32
+t=11371629 mode=WIRED ax=-0.015 ay=0.879 az=0.475 gx=0.12 gy=0.00 gz=-0.12 tilt=-61.62 bat=75 chg=1 motor=ok gyro=-732.69 cal=measured filt=-61.34
+t=11371729 mode=WIRED ax=-0.022 ay=0.897 az=0.477 gx=0.06 gy=0.12 gz=0.24 tilt=-62.01 bat=75 chg=1 motor=ok gyro=-732.71 cal=measured filt=-61.32
+t=11371829 mode=WIRED ax=-0.008 ay=0.908 az=0.473 gx=-0.37 gy=-0.18 gz=0.24 tilt=-62.50 bat=75 chg=1 motor=ok gyro=-732.74 cal=measured filt=-61.34
+t=11371929 mode=WIRED ax=-0.015 ay=0.876 az=0.499 gx=-0.61 gy=-0.37 gz=0.06 tilt=-60.35 bat=75 chg=1 motor=ok gyro=-732.76 cal=measured filt=-61.34
+t=11372029 mode=WIRED ax=-0.006 ay=0.886 az=0.495 gx=0.12 gy=0.43 gz=0.24 tilt=-60.78 bat=75 chg=1 motor=ok gyro=-732.78 cal=measured filt=-61.36
+t=11372129 mode=WIRED ax=-0.009 ay=0.891 az=0.476 gx=0.12 gy=0.43 gz=0.00 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-732.80 cal=measured filt=-61.37
+t=11372229 mode=WIRED ax=-0.009 ay=0.882 az=0.473 gx=0.37 gy=-0.85 gz=0.24 tilt=-61.82 bat=75 chg=1 motor=ok gyro=-732.82 cal=measured filt=-61.39
+jitter: n=200 min_us=4997 avg_us=5000 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-29 tx_pkt=112647 drop=225 q=0
+t=11372329 mode=WIRED ax=-0.018 ay=0.892 az=0.485 gx=0.43 gy=0.49 gz=0.49 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-732.86 cal=measured filt=-61.38
+t=11372429 mode=WIRED ax=-0.015 ay=0.884 az=0.487 gx=-0.18 gy=-0.31 gz=0.55 tilt=-61.14 bat=75 chg=1 motor=ok gyro=-732.89 cal=measured filt=-61.36
+t=11372529 mode=WIRED ax=-0.012 ay=0.891 az=0.490 gx=0.31 gy=-0.12 gz=0.31 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-732.89 cal=measured filt=-61.33
+t=11372629 mode=WIRED ax=-0.028 ay=0.882 az=0.490 gx=-0.73 gy=-0.31 gz=0.61 tilt=-60.94 bat=75 chg=1 motor=ok gyro=-732.92 cal=measured filt=-61.30
+t=11372729 mode=WIRED ax=-0.018 ay=0.880 az=0.488 gx=0.06 gy=-0.31 gz=0.37 tilt=-61.02 bat=75 chg=1 motor=ok gyro=-732.93 cal=measured filt=-61.32
+t=11372829 mode=WIRED ax=-0.009 ay=0.871 az=0.479 gx=0.61 gy=0.55 gz=0.31 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-732.95 cal=measured filt=-61.30
+t=11372929 mode=WIRED ax=-0.006 ay=0.892 az=0.496 gx=-0.24 gy=-0.37 gz=0.49 tilt=-60.93 bat=75 chg=1 motor=ok gyro=-732.97 cal=measured filt=-61.31
+t=11373029 mode=WIRED ax=-0.008 ay=0.881 az=0.477 gx=0.12 gy=0.24 gz=0.31 tilt=-61.55 bat=75 chg=1 motor=ok gyro=-732.99 cal=measured filt=-61.29
+t=11373129 mode=WIRED ax=-0.012 ay=0.895 az=0.481 gx=0.37 gy=0.43 gz=0.00 tilt=-61.74 bat=75 chg=1 motor=ok gyro=-733.01 cal=measured filt=-61.31
+t=11373229 mode=WIRED ax=-0.014 ay=0.892 az=0.498 gx=-0.31 gy=-0.73 gz=0.06 tilt=-60.82 bat=75 chg=1 motor=ok gyro=-733.01 cal=measured filt=-61.30
+jitter: n=200 min_us=4995 avg_us=5000 max_us=5005 over=0 screen=1
+net: enabled=1 state=connected rssi=-29 tx_pkt=112657 drop=225 q=0
+t=11373329 mode=WIRED ax=-0.005 ay=0.894 az=0.483 gx=-0.31 gy=0.49 gz=0.00 tilt=-61.61 bat=75 chg=1 motor=ok gyro=-733.04 cal=measured filt=-61.32
+t=11373429 mode=WIRED ax=-0.022 ay=0.889 az=0.485 gx=-0.06 gy=0.31 gz=-0.06 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-733.07 cal=measured filt=-61.31
+t=11373529 mode=WIRED ax=-0.016 ay=0.884 az=0.490 gx=0.43 gy=-0.43 gz=0.18 tilt=-60.99 bat=75 chg=1 motor=ok gyro=-733.10 cal=measured filt=-61.31
+t=11373629 mode=WIRED ax=-0.013 ay=0.894 az=0.468 gx=0.18 gy=0.43 gz=0.12 tilt=-62.36 bat=75 chg=1 motor=ok gyro=-733.12 cal=measured filt=-61.32
+t=11373729 mode=WIRED ax=-0.020 ay=0.882 az=0.487 gx=0.37 gy=0.49 gz=-0.18 tilt=-61.10 bat=75 chg=1 motor=ok gyro=-733.16 cal=measured filt=-61.31
+t=11373829 mode=WIRED ax=-0.028 ay=0.886 az=0.495 gx=0.12 gy=-0.24 gz=0.55 tilt=-60.78 bat=75 chg=1 motor=ok gyro=-733.17 cal=measured filt=-61.27
+t=11373929 mode=WIRED ax=-0.020 ay=0.868 az=0.499 gx=-0.06 gy=0.06 gz=0.24 tilt=-60.12 bat=75 chg=1 motor=ok gyro=-733.19 cal=measured filt=-61.26
+t=11374029 mode=WIRED ax=-0.006 ay=0.886 az=0.476 gx=0.18 gy=0.00 gz=0.43 tilt=-61.75 bat=75 chg=1 motor=ok gyro=-733.22 cal=measured filt=-61.29
+t=11374129 mode=WIRED ax=-0.021 ay=0.872 az=0.501 gx=0.06 gy=0.12 gz=0.37 tilt=-60.16 bat=75 chg=1 motor=ok gyro=-733.25 cal=measured filt=-61.29
+t=11374229 mode=WIRED ax=-0.026 ay=0.875 az=0.480 gx=0.67 gy=0.67 gz=0.06 tilt=-61.27 bat=75 chg=1 motor=ok gyro=-733.27 cal=measured filt=-61.29
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112667 drop=225 q=0
+t=11374330 mode=WIRED ax=-0.015 ay=0.887 az=0.491 gx=0.18 gy=-1.04 gz=0.31 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-733.29 cal=measured filt=-61.30
+t=11374429 mode=WIRED ax=-0.008 ay=0.893 az=0.492 gx=-0.18 gy=-0.73 gz=0.31 tilt=-61.13 bat=75 chg=1 motor=ok gyro=-733.30 cal=measured filt=-61.33
+t=11374530 mode=WIRED ax=0.000 ay=0.877 az=0.497 gx=0.18 gy=0.61 gz=-0.18 tilt=-60.44 bat=75 chg=1 motor=ok gyro=-733.32 cal=measured filt=-61.34
+t=11374669 mode=WIRED ax=-0.016 ay=0.881 az=0.483 gx=0.18 gy=0.18 gz=0.31 tilt=-61.25 bat=75 chg=1 motor=ok gyro=-733.35 cal=measured filt=-61.32
+t=11374769 mode=WIRED ax=-0.016 ay=0.883 az=0.480 gx=0.61 gy=0.24 gz=-0.18 tilt=-61.46 bat=75 chg=1 motor=ok gyro=-733.37 cal=measured filt=-61.27
+t=11374870 mode=WIRED ax=-0.022 ay=0.880 az=0.488 gx=0.31 gy=0.31 gz=0.18 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-733.39 cal=measured filt=-61.28
+t=11374989 mode=WIRED ax=-0.012 ay=0.885 az=0.494 gx=0.06 gy=0.18 gz=0.43 tilt=-60.82 bat=75 chg=1 motor=ok gyro=-733.40 cal=measured filt=-61.26
+t=11375089 mode=WIRED ax=-0.026 ay=0.880 az=0.506 gx=0.18 gy=-0.43 gz=0.18 tilt=-60.10 bat=75 chg=1 motor=ok gyro=-733.42 cal=measured filt=-61.24
+t=11375189 mode=WIRED ax=-0.016 ay=0.884 az=0.493 gx=0.37 gy=0.67 gz=0.18 tilt=-60.86 bat=75 chg=1 motor=ok gyro=-733.44 cal=measured filt=-61.23
+t=11375289 mode=WIRED ax=-0.020 ay=0.893 az=0.497 gx=0.00 gy=0.00 gz=0.31 tilt=-60.89 bat=75 chg=1 motor=ok gyro=-733.46 cal=measured filt=-61.23
+jitter: n=200 min_us=4990 avg_us=5000 max_us=5010 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112677 drop=225 q=0
+t=11375389 mode=WIRED ax=-0.007 ay=0.889 az=0.480 gx=-0.31 gy=0.24 gz=-0.06 tilt=-61.63 bat=75 chg=1 motor=ok gyro=-733.47 cal=measured filt=-61.27
+t=11375489 mode=WIRED ax=-0.026 ay=0.880 az=0.488 gx=0.06 gy=0.12 gz=0.12 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-733.50 cal=measured filt=-61.27
+t=11375589 mode=WIRED ax=-0.015 ay=0.884 az=0.491 gx=-0.55 gy=0.61 gz=0.12 tilt=-60.93 bat=75 chg=1 motor=ok gyro=-733.51 cal=measured filt=-61.30
+t=11375689 mode=WIRED ax=-0.010 ay=0.874 az=0.486 gx=-0.24 gy=0.55 gz=0.18 tilt=-60.92 bat=75 chg=1 motor=ok gyro=-733.52 cal=measured filt=-61.29
+t=11375789 mode=WIRED ax=-0.013 ay=0.886 az=0.489 gx=0.00 gy=0.37 gz=-0.24 tilt=-61.09 bat=75 chg=1 motor=ok gyro=-733.55 cal=measured filt=-61.33
+t=11375889 mode=WIRED ax=-0.022 ay=0.883 az=0.483 gx=-0.37 gy=0.31 gz=0.18 tilt=-61.30 bat=75 chg=1 motor=ok gyro=-733.58 cal=measured filt=-61.36
+t=11375989 mode=WIRED ax=-0.012 ay=0.877 az=0.500 gx=-0.18 gy=0.18 gz=0.31 tilt=-60.29 bat=75 chg=1 motor=ok gyro=-733.60 cal=measured filt=-61.34
+t=11376089 mode=WIRED ax=-0.006 ay=0.883 az=0.482 gx=0.00 gy=-0.61 gz=0.18 tilt=-61.34 bat=75 chg=1 motor=ok gyro=-733.61 cal=measured filt=-61.30
+t=11376189 mode=WIRED ax=-0.019 ay=0.887 az=0.476 gx=-0.31 gy=0.92 gz=0.00 tilt=-61.78 bat=75 chg=1 motor=ok gyro=-733.63 cal=measured filt=-61.31
+t=11376289 mode=WIRED ax=-0.017 ay=0.892 az=0.483 gx=0.18 gy=-0.67 gz=0.06 tilt=-61.56 bat=75 chg=1 motor=ok gyro=-733.67 cal=measured filt=-61.37
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112687 drop=225 q=0
+t=11376389 mode=WIRED ax=-0.008 ay=0.876 az=0.469 gx=-0.18 gy=-0.06 gz=0.24 tilt=-61.84 bat=75 chg=1 motor=ok gyro=-733.69 cal=measured filt=-61.39
+t=11376489 mode=WIRED ax=-0.015 ay=0.894 az=0.488 gx=0.43 gy=0.37 gz=0.06 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-733.73 cal=measured filt=-61.44
+t=11376589 mode=WIRED ax=-0.015 ay=0.891 az=0.471 gx=0.24 gy=-0.31 gz=0.55 tilt=-62.14 bat=75 chg=1 motor=ok gyro=-733.76 cal=measured filt=-61.47
+t=11376689 mode=WIRED ax=-0.011 ay=0.891 az=0.472 gx=-0.31 gy=0.24 gz=0.37 tilt=-62.06 bat=75 chg=1 motor=ok gyro=-733.78 cal=measured filt=-61.47
+t=11376789 mode=WIRED ax=-0.017 ay=0.877 az=0.502 gx=0.67 gy=-0.73 gz=0.37 tilt=-60.22 bat=75 chg=1 motor=ok gyro=-733.81 cal=measured filt=-61.40
+t=11376889 mode=WIRED ax=0.004 ay=0.879 az=0.487 gx=-0.06 gy=0.18 gz=0.18 tilt=-61.00 bat=75 chg=1 motor=ok gyro=-733.82 cal=measured filt=-61.41
+t=11376989 mode=WIRED ax=-0.026 ay=0.894 az=0.476 gx=-0.12 gy=0.06 gz=-0.12 tilt=-61.96 bat=75 chg=1 motor=ok gyro=-733.84 cal=measured filt=-61.40
+t=11377091 mode=WIRED ax=-0.012 ay=0.878 az=0.484 gx=0.24 gy=-1.16 gz=0.12 tilt=-61.12 bat=75 chg=1 motor=ok gyro=-733.86 cal=measured filt=-61.39
+t=11377209 mode=WIRED ax=-0.018 ay=0.884 az=0.478 gx=0.00 gy=0.00 gz=0.37 tilt=-61.61 bat=75 chg=1 motor=ok gyro=-733.88 cal=measured filt=-61.35
+t=11377311 mode=WIRED ax=-0.017 ay=0.880 az=0.502 gx=0.12 gy=0.49 gz=0.18 tilt=-60.27 bat=75 chg=1 motor=ok gyro=-733.90 cal=measured filt=-61.36
+jitter: n=202 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112697 drop=225 q=0
+t=11377409 mode=WIRED ax=-0.018 ay=0.892 az=0.478 gx=-0.49 gy=0.67 gz=0.24 tilt=-61.83 bat=75 chg=1 motor=ok gyro=-733.93 cal=measured filt=-61.35
+t=11377509 mode=WIRED ax=-0.007 ay=0.890 az=0.484 gx=0.06 gy=0.18 gz=0.24 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-733.95 cal=measured filt=-61.40
+t=11377609 mode=WIRED ax=-0.009 ay=0.895 az=0.499 gx=-0.24 gy=0.00 gz=0.49 tilt=-60.85 bat=75 chg=1 motor=ok gyro=-733.97 cal=measured filt=-61.36
+t=11377709 mode=WIRED ax=-0.014 ay=0.893 az=0.489 gx=-0.37 gy=0.31 gz=0.31 tilt=-61.30 bat=75 chg=1 motor=ok gyro=-733.98 cal=measured filt=-61.34
+t=11377809 mode=WIRED ax=-0.016 ay=0.883 az=0.490 gx=-0.12 gy=-0.55 gz=0.55 tilt=-60.99 bat=75 chg=1 motor=ok gyro=-734.00 cal=measured filt=-61.33
+t=11377910 mode=WIRED ax=-0.019 ay=0.887 az=0.482 gx=-0.18 gy=-0.06 gz=-0.18 tilt=-61.47 bat=75 chg=1 motor=ok gyro=-734.01 cal=measured filt=-61.32
+t=11378009 mode=WIRED ax=-0.012 ay=0.879 az=0.486 gx=-0.06 gy=0.37 gz=0.00 tilt=-61.04 bat=75 chg=1 motor=ok gyro=-734.02 cal=measured filt=-61.30
+t=11378109 mode=WIRED ax=-0.023 ay=0.884 az=0.487 gx=0.12 gy=0.79 gz=0.49 tilt=-61.17 bat=75 chg=1 motor=ok gyro=-734.04 cal=measured filt=-61.33
+t=11378209 mode=WIRED ax=-0.016 ay=0.881 az=0.489 gx=0.06 gy=0.61 gz=-0.31 tilt=-60.98 bat=75 chg=1 motor=ok gyro=-734.06 cal=measured filt=-61.33
+t=11378311 mode=WIRED ax=-0.004 ay=0.885 az=0.474 gx=0.00 gy=0.18 gz=-0.37 tilt=-61.84 bat=75 chg=1 motor=ok gyro=-734.07 cal=measured filt=-61.32
+jitter: n=200 min_us=4996 avg_us=5000 max_us=5004 over=0 screen=1
+net: enabled=1 state=connected rssi=-26 tx_pkt=112707 drop=225 q=0
+t=11378409 mode=WIRED ax=-0.016 ay=0.877 az=0.483 gx=0.06 gy=0.31 gz=0.73 tilt=-61.16 bat=75 chg=1 motor=ok gyro=-734.09 cal=measured filt=-61.33
+t=11378509 mode=WIRED ax=0.006 ay=0.893 az=0.473 gx=0.31 gy=0.00 gz=0.24 tilt=-62.09 bat=75 chg=1 motor=ok gyro=-734.11 cal=measured filt=-61.34
+t=11378609 mode=WIRED ax=-0.011 ay=0.879 az=0.483 gx=-0.24 gy=0.43 gz=0.00 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-734.13 cal=measured filt=-61.36
+t=11378709 mode=WIRED ax=-0.020 ay=0.892 az=0.491 gx=-0.37 gy=1.10 gz=-0.49 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-734.15 cal=measured filt=-61.38
+t=11378809 mode=WIRED ax=-0.014 ay=0.889 az=0.482 gx=0.06 gy=0.06 gz=0.31 tilt=-61.51 bat=75 chg=1 motor=ok gyro=-734.18 cal=measured filt=-61.36
+t=11378909 mode=WIRED ax=-0.021 ay=0.887 az=0.492 gx=-0.31 gy=0.24 gz=0.06 tilt=-60.97 bat=75 chg=1 motor=ok gyro=-734.20 cal=measured filt=-61.37
+t=11379009 mode=WIRED ax=-0.024 ay=0.888 az=0.499 gx=-0.18 gy=-0.61 gz=0.06 tilt=-60.68 bat=75 chg=1 motor=ok gyro=-734.23 cal=measured filt=-61.35
+t=11379109 mode=WIRED ax=-0.012 ay=0.888 az=0.482 gx=0.12 gy=-0.49 gz=0.37 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-734.25 cal=measured filt=-61.32
+t=11379209 mode=WIRED ax=-0.013 ay=0.906 az=0.495 gx=0.00 gy=-0.24 gz=0.55 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-734.27 cal=measured filt=-61.31
+t=11379311 mode=WIRED ax=-0.010 ay=0.884 az=0.497 gx=-0.12 gy=-0.31 gz=0.12 tilt=-60.65 bat=75 chg=1 motor=ok gyro=-734.28 cal=measured filt=-61.31
+jitter: n=200 min_us=4997 avg_us=4999 max_us=5003 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112717 drop=225 q=0
+t=11379409 mode=WIRED ax=-0.019 ay=0.879 az=0.497 gx=0.31 gy=0.00 gz=0.55 tilt=-60.51 bat=75 chg=1 motor=ok gyro=-734.30 cal=measured filt=-61.29
+t=11379509 mode=WIRED ax=-0.006 ay=0.883 az=0.481 gx=0.55 gy=0.18 gz=0.61 tilt=-61.39 bat=75 chg=1 motor=ok gyro=-734.33 cal=measured filt=-61.30
+t=11379609 mode=WIRED ax=-0.007 ay=0.889 az=0.489 gx=0.12 gy=0.98 gz=-0.37 tilt=-61.20 bat=75 chg=1 motor=ok gyro=-734.35 cal=measured filt=-61.28
+t=11379709 mode=WIRED ax=-0.023 ay=0.891 az=0.478 gx=-0.43 gy=-0.12 gz=0.31 tilt=-61.80 bat=75 chg=1 motor=ok gyro=-734.37 cal=measured filt=-61.26
+t=11379809 mode=WIRED ax=-0.033 ay=0.878 az=0.495 gx=-0.37 gy=0.85 gz=0.43 tilt=-60.58 bat=75 chg=1 motor=ok gyro=-734.39 cal=measured filt=-61.31
+t=11379909 mode=WIRED ax=-0.009 ay=0.883 az=0.498 gx=-0.37 gy=1.34 gz=0.24 tilt=-60.60 bat=75 chg=1 motor=ok gyro=-734.41 cal=measured filt=-61.35
+t=11380009 mode=WIRED ax=-0.014 ay=0.898 az=0.472 gx=0.55 gy=0.24 gz=-0.12 tilt=-62.25 bat=75 chg=1 motor=ok gyro=-734.43 cal=measured filt=-61.38
+t=11380109 mode=WIRED ax=-0.016 ay=0.896 az=0.489 gx=0.37 gy=0.18 gz=0.12 tilt=-61.36 bat=75 chg=1 motor=ok gyro=-734.45 cal=measured filt=-61.38
+t=11380209 mode=WIRED ax=-0.002 ay=0.891 az=0.476 gx=0.31 gy=-0.18 gz=0.43 tilt=-61.91 bat=75 chg=1 motor=ok gyro=-734.48 cal=measured filt=-61.42
+t=11380311 mode=WIRED ax=-0.004 ay=0.899 az=0.474 gx=0.18 gy=0.37 gz=-0.12 tilt=-62.18 bat=75 chg=1 motor=ok gyro=-734.49 cal=measured filt=-61.43
+jitter: n=200 min_us=4998 avg_us=5000 max_us=5002 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112727 drop=225 q=0
+t=11380409 mode=WIRED ax=-0.018 ay=0.881 az=0.486 gx=0.31 gy=0.79 gz=0.06 tilt=-61.12 bat=75 chg=1 motor=ok gyro=-734.52 cal=measured filt=-61.42
+t=11380509 mode=WIRED ax=-0.009 ay=0.883 az=0.484 gx=-0.12 gy=0.73 gz=0.06 tilt=-61.26 bat=75 chg=1 motor=ok gyro=-734.53 cal=measured filt=-61.41
+t=11380609 mode=WIRED ax=-0.017 ay=0.887 az=0.480 gx=0.00 gy=0.85 gz=0.06 tilt=-61.58 bat=75 chg=1 motor=ok gyro=-734.55 cal=measured filt=-61.44
+t=11380709 mode=WIRED ax=-0.021 ay=0.890 az=0.473 gx=0.31 gy=-0.12 gz=0.55 tilt=-62.00 bat=75 chg=1 motor=ok gyro=-734.58 cal=measured filt=-61.45
+t=11380809 mode=WIRED ax=-0.029 ay=0.892 az=0.485 gx=0.43 gy=-0.06 gz=0.00 tilt=-61.48 bat=75 chg=1 motor=ok gyro=-734.61 cal=measured filt=-61.41
+t=11380909 mode=WIRED ax=-0.015 ay=0.882 az=0.494 gx=-0.43 gy=0.06 gz=-0.31 tilt=-60.72 bat=75 chg=1 motor=ok gyro=-734.61 cal=measured filt=-61.37
+t=11381009 mode=WIRED ax=-0.009 ay=0.883 az=0.488 gx=0.37 gy=-0.67 gz=0.24 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-734.65 cal=measured filt=-61.35
+t=11381109 mode=WIRED ax=-0.001 ay=0.891 az=0.497 gx=-0.06 gy=1.22 gz=0.18 tilt=-60.83 bat=75 chg=1 motor=ok gyro=-734.66 cal=measured filt=-61.31
+t=11381209 mode=WIRED ax=-0.014 ay=0.883 az=0.488 gx=0.00 gy=0.06 gz=-0.06 tilt=-61.06 bat=75 chg=1 motor=ok gyro=-734.69 cal=measured filt=-61.30
+t=11381311 mode=WIRED ax=-0.010 ay=0.889 az=0.486 gx=0.00 gy=-0.49 gz=0.31 tilt=-61.37 bat=75 chg=1 motor=ok gyro=-734.71 cal=measured filt=-61.33
+jitter: n=200 min_us=4996 avg_us=5000 max_us=5004 over=0 screen=1
+net: enabled=1 state=connected rssi=-25 tx_pkt=112737 drop=225 q=0
+t=11381409 mode=WIRED ax=-0.016 ay=0.875 az=0.500 gx=-0.61 gy=0.55 gz=-0.12 tilt=-60.27 bat=75 chg=1 motor=ok gyro=-734.73 cal=measured filt=-61.30
+t=11381509 mode=WIRED ax=-0.029 ay=0.876 az=0.494 gx=-0.12 gy=-0.43 gz=0.85 tilt=-60.59 bat=75 chg=1 motor=ok gyro=-734.76 cal=measured filt=-61.29
