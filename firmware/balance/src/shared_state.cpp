@@ -12,6 +12,7 @@ portMUX_TYPE stateMux = portMUX_INITIALIZER_UNLOCKED;
 ControlSnapshot latestSnapshot = {};
 JitterStats jitterStats = {};
 UiMeta latestUiMeta = {Mode::Charging, 0, 0};
+uint32_t motorTestUntilMs = 0;
 
 }  // namespace
 
@@ -27,6 +28,7 @@ void sharedStateInit(CalSource cal) {
   jitterReset(jitterStats);
   // 초기 안전 기본값: 모드 불명이면 충전(모터 차단)으로 두고 지터는 아직 없다.
   latestUiMeta = {Mode::Charging, 0, 0};
+  motorTestUntilMs = 0;
   portEXIT_CRITICAL(&stateMux);
 }
 
@@ -53,6 +55,19 @@ void sharedPublishUiMeta(const UiMeta& meta) {
 UiMeta sharedReadUiMeta() {
   portENTER_CRITICAL(&stateMux);
   const UiMeta copy = latestUiMeta;
+  portEXIT_CRITICAL(&stateMux);
+  return copy;
+}
+
+void sharedSetMotorTestUntil(uint32_t untilMs) {
+  portENTER_CRITICAL(&stateMux);
+  motorTestUntilMs = untilMs;
+  portEXIT_CRITICAL(&stateMux);
+}
+
+uint32_t sharedReadMotorTestUntil() {
+  portENTER_CRITICAL(&stateMux);
+  const uint32_t copy = motorTestUntilMs;
   portEXIT_CRITICAL(&stateMux);
   return copy;
 }

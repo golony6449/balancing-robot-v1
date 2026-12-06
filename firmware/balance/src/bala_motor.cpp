@@ -4,10 +4,27 @@
 
 namespace bala {
 
-bool stopMotors() {
-  const uint8_t zero[4] = {0, 0, 0, 0};
-  return M5.In_I2C.writeRegister(kMotorAddr, kRegSpeed, zero, sizeof(zero), kI2cFreq);
+namespace {
+
+bool writeSpeedRaw(int16_t left, int16_t right) {
+  const uint8_t buf[4] = {
+      (uint8_t)((uint16_t)left >> 8), (uint8_t)((uint16_t)left & 0xFF),
+      (uint8_t)((uint16_t)right >> 8), (uint8_t)((uint16_t)right & 0xFF),
+  };
+  return M5.In_I2C.writeRegister(kMotorAddr, kRegSpeed, buf, sizeof(buf), kI2cFreq);
 }
+
+}  // namespace
+
+bool setMotorSpeed(int32_t left, int32_t right, int16_t* outLeft, int16_t* outRight) {
+  const int16_t l = clampMotor(left, kMotorLimit);
+  const int16_t r = clampMotor(right, kMotorLimit);
+  if (outLeft) *outLeft = l;
+  if (outRight) *outRight = r;
+  return writeSpeedRaw(l, r);
+}
+
+bool stopMotors() { return writeSpeedRaw(0, 0); }
 
 bool readEncoders(int32_t& left, int32_t& right) {
   uint8_t buf[8];

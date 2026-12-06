@@ -185,7 +185,11 @@ void drawSensorScreen(const UiState& s) {
   // 가속도·자이로
   d.setTextSize(2);
   d.setCursor(10, 128);
-  if (!s.imu.ok) {
+  if (s.motorL != 0 || s.motorR != 0) {
+    // 모터 방향 시험 중(SCRUM-361): ACC 자리에 보낸 명령과 엔코더를 보여 준다.
+    d.setTextColor(TFT_YELLOW, TFT_BLACK);
+    d.printf("MOT %d E %ld %ld", (int)s.motorL, (long)s.encL, (long)s.encR);
+  } else if (!s.imu.ok) {
     d.setTextColor(TFT_RED, TFT_BLACK);
     d.print("ACC imu fail");
   } else {
@@ -207,7 +211,7 @@ void drawSensorScreen(const UiState& s) {
   // 맨 아래 안내
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 210);
-  d.print("A:scr B:wire C:net");
+  d.print("A:scr/hold B:wire C:net");
 }
 
 // 충전 화면: charge-only 펌웨어와 같은 구성.
@@ -234,7 +238,7 @@ void drawChargingScreen(const UiState& s) {
 
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 215);
-  d.print("A:scr B:wire C:net");
+  d.print("A:scr/hold B:wire C:net");
 }
 
 }  // namespace
