@@ -35,6 +35,9 @@
 #ifndef TELEMETRY_DEVICE_ID
 #define TELEMETRY_DEVICE_ID "bala2-v1"
 #endif
+#ifndef TELEMETRY_HMAC_KEY
+#define TELEMETRY_HMAC_KEY ""
+#endif
 
 namespace {
 
@@ -242,7 +245,8 @@ void netTask(void*) {
           if (full || flushByTime) {
             char pktBuf[kTelemetryMaxPacketBytes];
             const size_t len = telemetryFormatBatch(pktBuf, sizeof(pktBuf), TELEMETRY_DEVICE_ID,
-                                                    bootId, pktSeq, batch, batchCount);
+                                                    bootId, pktSeq, batch, batchCount,
+                                                    TELEMETRY_HMAC_KEY);
             const bool sent = len > 0 && sendPacket(udp, pktBuf, len);
             if (sent) {
               ++pktSeq;
