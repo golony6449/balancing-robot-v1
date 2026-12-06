@@ -2,6 +2,7 @@
 #include "gyro_cal.h"
 #include "imu_reader.h"
 #include "mode.h"
+#include "net_task.h"
 
 struct UiState {
   Mode mode;
@@ -11,6 +12,11 @@ struct UiState {
   UsbPowerState usbPower;
   bool motorOk;
   CalSource cal;  // 자이로 보정 출처
+  // 네트워크 상태(SCRUM-357): 화면 한 줄 표시용
+  bool netEnabled;
+  NetState netState;
+  int netRssi;
+  uint32_t netTxPackets;
 };
 
 // 캔버스(8비트 색, 화면 크기)를 setup에서 한 번 만든다. 실패하면 시리얼에 "canvas alloc failed".

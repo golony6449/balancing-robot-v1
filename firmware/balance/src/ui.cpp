@@ -181,10 +181,27 @@ void drawSensorScreen(const UiState& s) {
     d.printf("GYR %.1f %.1f %.1f", s.imu.gx, s.imu.gy, s.imu.gz);
   }
 
+  // 네트워크 상태 1줄(y=186: GYR y=160~176과 안내 y=210 사이)
+  d.setTextSize(2);
+  d.setCursor(10, 186);
+  if (!s.netEnabled || s.netState == NetState::Disabled) {
+    d.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    d.print("NET OFF");
+  } else if (s.netState == NetState::Connected) {
+    d.setTextColor(TFT_GREEN, TFT_BLACK);
+    d.printf("NET ON %ddBm #%lu", s.netRssi, (unsigned long)s.netTxPackets);
+  } else if (s.netState == NetState::Connecting) {
+    d.setTextColor(TFT_YELLOW, TFT_BLACK);
+    d.print("NET CONN...");
+  } else {
+    d.setTextColor(TFT_ORANGE, TFT_BLACK);
+    d.print("NET RETRY");
+  }
+
   // 맨 아래 안내
   d.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
   d.setCursor(10, 210);
-  d.print("A:screen  B:wired");
+  d.print("A:scr B:wire C:net");
 }
 
 // 충전 화면: charge-only 펌웨어와 같은 구성.
