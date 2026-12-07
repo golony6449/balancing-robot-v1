@@ -16,4 +16,5 @@ char telemetryModeCode(Mode mode);
 // 성공하면 기록한 바이트 수(NUL 제외), 실패(인자 오류·버퍼 부족·1024B 초과)하면 0.
 // out은 항상 NUL로 끝나며 outSize를 넘겨 쓰지 않는다.
 size_t telemetryFormatBatch(char* out, size_t outSize, const char* deviceId, const char* bootId,
-                            uint32_t pktSeq, const TelemetrySample* samples, size_t sampleCount);
+                            uint32_t pktSeq, const TelemetrySample* samples, size_t sampleCount,
+                            const char* hmacKey = nullptr);
