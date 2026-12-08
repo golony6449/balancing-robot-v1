@@ -235,7 +235,7 @@ class MainTests(unittest.TestCase):
         code, out, _ = run_main(["list"], fake)
 
         self.assertEqual(code, 0)
-        for name in ("plot", "build", "flash"):
+        for name in ("plot", "build", "flash", "tune"):
             self.assertIn(name, out)
         self.assertEqual(fake.calls, [])
 
@@ -273,6 +273,41 @@ class RunCommandTests(unittest.TestCase):
         _, kwargs = subprocess_run.call_args
         self.assertNotIn("shell", kwargs)
         self.assertIn("pio run", out.getvalue())  # 실행 전에 명령을 한 줄 출력한다
+
+
+class TuneTests(unittest.TestCase):
+    def test_tune_delegates_to_tune_script_with_args(self):
+        fake = FakeRunner()
+
+        code, _, _ = run_main(
+            ["tune", "set", "--kp", "12.5", "--url", "http://127.0.0.1:8780"],
+            fake,
+        )
+
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            fake.calls,
+            [(
+                [
+                    sys.executable,
+                    str(tools.ROOT / "tools" / "tune.py"),
+                    "set",
+                    "--kp",
+                    "12.5",
+                    "--url",
+                    "http://127.0.0.1:8780",
+                ],
+                tools.ROOT,
+            )],
+        )
+
+    def test_tune_propagates_exit_code(self):
+        fake = FakeRunner(returncode=2)
+
+        code, _, _ = run_main(["tune", "set"], fake)
+
+        self.assertEqual(code, 2)
+        self.assertEqual(len(fake.calls), 1)
 
 
 if __name__ == "__main__":
