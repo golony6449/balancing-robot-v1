@@ -134,6 +134,12 @@ def _run_flash(args: list[str], runner: Runner) -> int:
     return runner(cmd, ROOT)
 
 
+def _run_tune(args: list[str], runner: Runner) -> int:
+    """실행 중 PID 계수 튜닝 CLI(tools/tune.py)를 실행한다. 인자는 그대로 넘긴다."""
+    cmd = [sys.executable, str(ROOT / "tools" / "tune.py"), *args]
+    return runner(cmd, ROOT)
+
+
 def _print_tool_list(stream: TextIO) -> None:
     """도구 이름과 한 줄 설명을 출력한다."""
     for tool in TOOLS.values():
@@ -162,6 +168,7 @@ TOOLS: dict[str, Tool] = {
     "plot": Tool("plot", "시리얼 플롯: plot [인자...] (인자가 없으면 기본 포트·패널)", _run_plot),
     "build": Tool("build", "펌웨어 빌드: build [펌웨어] (기본 balance)", _run_build),
     "flash": Tool("flash", "펌웨어 굽기: flash [펌웨어] [--port 포트] (기본 balance, COM4)", _run_flash),
+    "tune": Tool("tune", "실행 중 PID 계수 조회·변경·저장: tune <get|set|save|reset> [...]", _run_tune),
 }
 
 

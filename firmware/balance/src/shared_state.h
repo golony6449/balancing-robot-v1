@@ -6,6 +6,7 @@
 #include "jitter.h"
 #include "mode.h"
 #include "motor_safety.h"
+#include "pid_params.h"
 
 // 제어 태스크(Core 1)가 계산을 마친 뒤 한 번에 게시하는 상태 스냅샷.
 struct ControlSnapshot {
@@ -59,3 +60,8 @@ EstopCounts sharedReadEstopCounts();
 
 void sharedRecordJitter(uint32_t dtUs);
 JitterSummary sharedTakeJitterSummary();
+
+// 실행 중 PID 계수(SCRUM-363): Core 0(pid_service)이 갱신해 게시하고,
+// Core 1 제어 태스크가 스핀락으로 스냅샷만 읽어 지터 영향을 없앤다.
+void sharedPublishPidParams(const PidParams& params);
+PidParams sharedReadPidParams();

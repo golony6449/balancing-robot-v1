@@ -14,6 +14,7 @@ JitterStats jitterStats = {};
 UiMeta latestUiMeta = {Mode::Charging, 0, 0};
 uint32_t motorTestUntilMs = 0;
 EstopCounts estopCounts = {0, 0};
+PidParams latestPidParams = pidParamsDefault();
 
 }  // namespace
 
@@ -33,6 +34,7 @@ void sharedStateInit(CalSource cal) {
   latestUiMeta = {Mode::Charging, 0, 0};
   motorTestUntilMs = 0;
   estopCounts = {0, 0};
+  latestPidParams = pidParamsDefault();
   portEXIT_CRITICAL(&stateMux);
 }
 
@@ -106,4 +108,17 @@ JitterSummary sharedTakeJitterSummary() {
   const JitterSummary out = jitterFinish(jitterStats);
   portEXIT_CRITICAL(&stateMux);
   return out;
+}
+
+void sharedPublishPidParams(const PidParams& params) {
+  portENTER_CRITICAL(&stateMux);
+  latestPidParams = params;
+  portEXIT_CRITICAL(&stateMux);
+}
+
+PidParams sharedReadPidParams() {
+  portENTER_CRITICAL(&stateMux);
+  const PidParams copy = latestPidParams;
+  portEXIT_CRITICAL(&stateMux);
+  return copy;
 }
