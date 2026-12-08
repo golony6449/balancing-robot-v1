@@ -65,6 +65,51 @@
 
 ---
 
-## 4. 구현·검증 진행 기록 (진행하며 이어서 기록)
+## 4. 1안 실행 기록 — 시니어·주니어 역할 분리 병렬 구현과 Qwen 검토 (`실측`)
 
-*(1안 실행: 워크트리 준비 → 시니어 병렬 구현 → 주니어 병렬 구현 → Qwen 검토 → COM4 실기 검증 결과를 이어서 채운다.)*
+### 4.1 워크트리 준비와 보안·동시성 핵심(시니어 2명 병렬)
+- 두 레포에 `feature/SCRUM-363` 워크트리를 만들고(`ds-worktree.py prepare`), 설계서·구현 계획·집필 노트 초안을 커밋했다(`a0e6847`, `a9eee83`). Jira `SCRUM-363`도 시작 댓글과 함께 `진행 중`으로 전환했다.
+- 시니어 서브에이전트 2명(네온, `Model="inherit"`)을 병렬로 띄웠다. 이때 펌웨어 시니어 브리프 초안에 공용 시크릿 파일 이름을 "절대 읽지 말라"는 금지 문구로 적었다가 `secrets-guard` 훅에 한 번 걸려 문구를 일반 표현으로 고쳐 다시 호출했다(`실측`). 어제 `qwen-review` 스캐너와 마찬가지로, 금지 안내 문구도 도구 인자 검사에 그대로 잡힌다는 운영 교훈을 다시 확인했다.
+- **펌웨어 시니어 (`balancing-robot-v1` 작업 1·2):**
+  - 커밋 `ace29e7`: 순수 C++ `pid_params.{h,cpp}`, `pid_protocol.{h,cpp}`(`#cmd1`/`#ack1` HMAC-SHA256, 단조 `cmd_seq`·멱등 캐시, 시리얼 파서) 및 Unity PC 단위 테스트(`test_pid_tuning` 9개).
+  - 커밋 `741d4f4`: `pid_store.{h,cpp}`(NVS `"balpid"`), `shared_state` 스핀락, `pid_service`(FreeRTOS 뮤텍스 직렬화 + 모터 동작 중 `save` 시 `motors_running` 거부), `net_task` 논블로킹 `udp.parsePacket()` 양방향 처리, `main.cpp` `setup()` 로드·`controlTask` 읽기·`uiTask` 128B 고정 버퍼 시리얼 명령.
+  - 검증(`실측`): `pio test -e native` **36/36 통과**(기존 안전 게이트 19 + HMAC 8 + 신규 PID 튜닝 9), ESP32 `bala2fire` 빌드 성공(`RAM 1.4%`, `Flash 34.2%`, 시크릿 헤더 없는 상태에서도 통과).
+- **서버 시니어 (`agent-job-scheduler` 작업 1~3):**
+  - 커밋 `28567c2`: `robot_telemetry/protocol.py` 양방향 `#cmd1`/`#ack1` HMAC 서명·fail-closed 검증·파라미터 범위 검증.
+  - 커밋 `938b5d7`: `robot_telemetry/storage.py` `sessions.last_cmd_seq` 무중단 마이그레이션 및 `param_events`(`rev` 포함) 테이블·읽기/쓰기 API.
+  - 커밋 `09da250`: `robot_telemetry/control_http.py`(`127.0.0.1` 고정 바인딩), `receiver.py` 3회×200ms 재전송·자동 `init`/`sync`·`robot_receiver.py --control-port 5051`.
+  - 검증(`실측`): 대상 3개 스위트 **72 passed**, 전체 회귀 **2,423 passed**.
+  - 시니어가 완료 보고에 `param_events`의 실제 JSON 스키마(`tMs`와 `params` 중첩 객체)를 명시해 주어, 이어지는 작업 4 주니어 프롬프트에 그대로 넘겨 스키마 불일치를 원천 차단했다.
+
+### 4.2 비보안 CLI·대시보드 UI(주니어 `ds-loop` 병렬)와 Qwen 검토
+- 시니어가 끝난 워크트리부터 바로 주니어(`ds-loop.py --high-risk --brief`)를 이어 붙였다. 두 작업 모두 자동 선택 규칙에 따라 **Gemini Flash** 구독 백엔드가 선택되어 주니어 API 비용은 `$0.00`(DeepSeek 잔액 `$7.52 → $7.52` 무변동)이었다(`실측`).
+- **펌웨어 CLI (`balancing-robot-v1` 작업 3, [PR #20](https://github.com/golony6449/balancing-robot-v1/pull/20)):**
+  - `tools/tune.py`·`tools.py`·`tests/test_tune.py`·`tests/test_tools.py` 구현(`322ffb7`, 표준 라이브러리 `unittest` 통과).
+  - Qwen 검토(`20261208-224002-scrum-363`, `$0.0483`): `qwen3.8-flash` 0건, `qwen3.7-plus` 1건(`R1/major`, `scope`). 내용을 보니 주니어 프롬프트의 "작업 1·2는 이미 시니어가 커밋했으니 작업 3만 수정하라"는 문장과 PR 전체 diff(`main` 대비 시니어 커밋 포함)를 나란히 보고 "범위 위반"으로 오탐한 것이었다(`실측`). `git log --stat`으로 주니어 커밋(`322ffb7`)이 작업 3 파일 4개만 건드린 것을 확인하고 `qwen-review.py label --verdict invalid`로 닫았다. 실제 코드·보안 결함은 **0건**.
+- **서버 대시보드 (`agent-job-scheduler` 작업 4, [PR #114](https://github.com/golony6449/agent-job-scheduler/pull/114)):**
+  - `dashboard/robot_api.py`(읽기 전용 DB 유지, 프록시, SSE `event: params`, CSV carry-forward 병합)·`dashboard/server.py`(_check_json_post CSRF 적용)·`dashboard/static/robot.html`(PID 튜닝 패널·Canvas 세로 점선 마커·변경 이력) 구현(`af1b747`, 대상 5개 스위트 통과).
+  - Qwen 검토(`20261208-224545-scrum-363`, `$0.0802`, `--large`): `qwen3.8-flash` **0건**, `qwen3.7-plus` **0건**으로 **1회 통과(`pass`)**.
+- **역할 분리(1안) 회고:** 같은 PR 브랜치 위에서 시니어(보안·동시성) → 주니어(CLI·UI)로 핸드오프할 때, 시니어 완료 보고에서 실제 반환 스키마를 받아 주니어 TOML `notes`에 박아 주니 대시보드 1,400여 줄 변경이 Qwen 1회 통과로 깔끔히 끝났다. 반면 주니어 프롬프트에 "앞선 작업은 시니어가 했다"는 제약을 적으면 PR 전체 diff를 보는 리뷰어가 범위 위반으로 오탐할 수 있다는 점도 새로 발견했다.
+
+---
+
+## 5. COM4 실기 벤치 검증 (`실측`)
+
+- `wifi_secrets.h`(git 제외 파일)만 워크트리로 복사해 굽기 담당 최경량 서브에이전트(`flash_lite`)로 `COM4`에 펌웨어를 올렸다(`SUCCESS`).
+- DTR/RTS를 내린 채 열고 RTS 0.1초 리셋 펄스로 부팅한 뒤 시리얼 벤치 명령을 차례대로 검증했다(`실측`):
+  1. **첫 부팅(NVS 미저장 상태):** `pid: kp=0.0000 ki=0.0000 kd=0.0000 target_deg=0.0000 source=default`, `net: enabled=1 state=connected rssi=-37 tx_pkt=4 drop=78 q=0 rx_cmd=0 rx_inv=0`
+  2. **시리얼 `get` / `set` / 범위 초과 / `save`:**
+     - `pid get` → `pid: ok rev=0 kp=0.0000 ki=0.0000 kd=0.0000 target_deg=0.0000 persisted=0`
+     - `pid set kp=12.5 kd=0.45 target_deg=-0.3` → `pid: ok rev=1 kp=12.5000 ki=0.0000 kd=0.4500 target_deg=-0.3000 persisted=0` (직후 `jitter: min_us=4997 avg_us=5000 max_us=5003 over=0` — RAM 변경이 200Hz 제어 주기에 준 영향 0)
+     - `pid set kp=999` → `pid: err reason=out_of_range` (기존 값 불변)
+     - `pid save` → `pid: ok rev=1 kp=12.5000 ki=0.0000 kd=0.4500 target_deg=-0.3000 persisted=1`
+  3. **재부팅 후 NVS 복원:** 리셋 직후 `pid: kp=12.5000 ki=0.0000 kd=0.4500 target_deg=-0.3000 source=nvs` 출력 확인.
+  4. **안전 기본값 복원:** `pid reset` → `persisted=0`, 이어 `pid save` → `kp=0.0000 ... persisted=1`, 이후 정상 주행 기준 지터 `min_us=4997 avg_us=5000 max_us=5003 over=0` 유지.
+- **눈여겨볼 실측 1건:** 평상시와 RAM `pid set` 직후에는 1초 지터가 `4997~5003µs`로 안정적이었지만, `pid save`(NVS 플래시 쓰기) 직후 구간에서는 1차 `4985~5015µs`, 2차 직후 구간에서 `min_us=4000 max_us=6000 over=1`(1ms 지연 뒤 다음 틱에 만회)이 관측됐다(`실측`, NVS 플래시 쓰기 또는 Wi-Fi 인터럽트 겹침으로 `추정`). 설계 단계에서 **모터가 도는 중에는 `save`를 차단(`motors_running`)**하도록 안전 규칙을 걸어 둔 선택이 실기에서도 타당했음을 확인했다.
+
+---
+
+## 6. 남은 일 (승인 대기)
+
+- 두 PR(`balancing-robot-v1#20`, `agent-job-scheduler#114`)은 보안·인증(HMAC 양방향 명령) 변경이라 사용자 승인 후 머지한다.
+- 머지 및 홈서버 반영 후 무선(배터리, NORMAL) 환경에서 `/robot` 웹 UI·`python tools.py tune` 양쪽 왕복, 그래프 세로 마커·CSV 병합, 모터 방향 시험(A 길게) 중 `save` 차단(`409 motors_running`)까지 최종 확인하고 이 노트를 마감한다.
