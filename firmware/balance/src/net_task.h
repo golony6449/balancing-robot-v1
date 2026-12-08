@@ -12,6 +12,8 @@ struct NetStatus {
   uint32_t txPackets;
   uint32_t dropSamples;
   uint16_t queueDepth;
+  uint32_t rxCmds;
+  uint32_t rxCmdInvalid;
 };
 
 // 시리얼 net: 줄에 쓰는 상태 이름("disabled"/"connecting"/"connected"/"backoff").

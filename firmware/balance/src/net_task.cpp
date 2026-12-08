@@ -12,6 +12,9 @@
 #include <freertos/task.h>
 #include <stdio.h>
 
+#include "pid_protocol.h"
+#include "pid_service.h"
+#include "shared_state.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
 
@@ -47,6 +50,7 @@ constexpr uint32_t kBackoffInitialMs = 2000;
 constexpr uint32_t kBackoffMaxMs = 15000;
 constexpr uint32_t kBatchFlushMs = 120;
 constexpr uint32_t kRssiIntervalMs = 500;
+constexpr size_t kMaxRxPacketsPerTick = 4;
 
 // uiTask(의사 설정·상태 스냅샷)와 netTask가 함께 쓰는 값을 보호하는 짧은 임계구역용 스핀락.
 portMUX_TYPE netMux = portMUX_INITIALIZER_UNLOCKED;
@@ -65,14 +69,17 @@ uint32_t connectStartMs = 0;
 uint32_t pktSeq = 0;
 uint32_t txPackets = 0;
 uint32_t droppedByNet = 0;
+uint32_t rxCmds = 0;
+uint32_t rxCmdInvalid = 0;
 int rssi = 0;
 TelemetrySample batch[kTelemetryMaxBatchSamples];
 size_t batchCount = 0;
 uint32_t batchFirstMs = 0;
 uint32_t lastRssiMs = 0;
+PidCmdTracker cmdTracker = {};
 
 // uiTask가 읽는 스냅샷. 변경 시 netMux로 보호한다.
-NetStatus statusSnapshot = {false, false, NetState::Disabled, 0, 0, 0, 0};
+NetStatus statusSnapshot = {false, false, NetState::Disabled, 0, 0, 0, 0, 0, 0};
 
 bool readDesiredEnabled() {
   portENTER_CRITICAL(&netMux);
@@ -86,7 +93,7 @@ void publishStatus() {
   const TelemetryQueueStats q = telemetryQueueStats();
   const NetStatus snapshot = {
       readDesiredEnabled(), configured, taskState, rssi, txPackets, q.droppedCount + droppedByNet,
-      q.depth,
+      q.depth,              rxCmds,     rxCmdInvalid,
   };
   portENTER_CRITICAL(&netMux);
   statusSnapshot = snapshot;
@@ -118,6 +125,102 @@ bool sendPacket(WiFiUDP& udp, const char* data, size_t len) {
   return written == len && ended;
 }
 
+bool sendPacketTo(WiFiUDP& udp, const IPAddress& ip, uint16_t port, const char* data, size_t len) {
+  if (udp.beginPacket(ip, port) != 1) {
+    return false;
+  }
+  const size_t written = udp.write(reinterpret_cast<const uint8_t*>(data), len);
+  const bool ended = udp.endPacket() == 1;
+  return written == len && ended;
+}
+
+// UDP 소켓에서 들어온 #cmd1 명령을 틱당 최대 kMaxRxPacketsPerTick개 논블로킹으로 처리한다.
+void handleIncomingCommands(WiFiUDP& udp) {
+  for (size_t i = 0; i < kMaxRxPacketsPerTick; ++i) {
+    const int pktSize = udp.parsePacket();
+    if (pktSize <= 0) break;
+
+    const IPAddress remoteIp = udp.remoteIP();
+    const uint16_t remotePort = udp.remotePort();
+
+    if (pktSize > static_cast<int>(kPidMaxPacketBytes)) {
+      while (udp.read() >= 0) {
+      }
+      ++rxCmdInvalid;
+      continue;
+    }
+
+    char rxBuf[kPidMaxPacketBytes + 1];
+    const int readLen = udp.read(reinterpret_cast<uint8_t*>(rxBuf), static_cast<size_t>(pktSize));
+    if (readLen <= 0) {
+      ++rxCmdInvalid;
+      continue;
+    }
+    rxBuf[readLen] = '\0';
+
+    PidCommand cmd = {};
+    const PidCmdParseResult parseRes =
+        pidParseVerifiedCommand(rxBuf, static_cast<size_t>(readLen), TELEMETRY_DEVICE_ID, bootId,
+                                TELEMETRY_HMAC_KEY, cmd);
+
+    if (parseRes == PidCmdParseResult::Ignored || parseRes == PidCmdParseResult::BadAuth ||
+        parseRes == PidCmdParseResult::BadSession || parseRes == PidCmdParseResult::Replay ||
+        parseRes == PidCmdParseResult::InvalidFormat) {
+      ++rxCmdInvalid;
+      continue;
+    }
+
+    // 서명·세션·cmd_seq > 0 통과: 정상 명령과 인자/op 오류 모두 단조 순번·멱등 추적기에 통과시킨다.
+    // UnknownOp는 정상 페이로드(제어문자 불가)와 겹치지 않는 센티넬로 멱등 키를 분리한다.
+    const char* trackerPayload =
+        (parseRes == PidCmdParseResult::UnknownOp) ? "\x01unknown" : cmd.rawPayload;
+    const PidCmdDisposition disp =
+        pidCmdTrackerCheck(cmdTracker, cmd.cmdSeq, cmd.op, trackerPayload);
+    if (disp == PidCmdDisposition::Drop) {
+      ++rxCmdInvalid;
+      continue;
+    }
+
+    bool ackOk = false;
+    PidError ackErr = PidError::None;
+    PidParams ackParams = {};
+
+    if (disp == PidCmdDisposition::Execute) {
+      if (parseRes == PidCmdParseResult::Ok) {
+        const PidExecResult execRes = pidServiceExecute(cmd.op, cmd.patch);
+        ackOk = execRes.ok;
+        ackErr = execRes.err;
+        ackParams = execRes.params;
+      } else {
+        ackOk = false;
+        if (parseRes == PidCmdParseResult::UnknownOp) {
+          ackErr = PidError::UnknownOp;
+        } else if (parseRes == PidCmdParseResult::OutOfRange) {
+          ackErr = PidError::OutOfRange;
+        } else {
+          ackErr = PidError::InvalidParam;
+        }
+        ackParams = sharedReadPidParams();
+      }
+      pidCmdTrackerRecord(cmdTracker, cmd.cmdSeq, cmd.op, trackerPayload, ackOk, ackErr);
+      ++rxCmds;
+    } else {
+      // 멱등 재전송: 부작용 없이 직전 결과와 현재 파라미터로 #ack1만 새로 서명해 재송신한다.
+      ackOk = cmdTracker.lastOk;
+      ackErr = cmdTracker.lastErr;
+      ackParams = sharedReadPidParams();
+    }
+
+    char ackBuf[kPidMaxPacketBytes];
+    const size_t ackLen =
+        pidFormatAck(ackBuf, sizeof(ackBuf), TELEMETRY_DEVICE_ID, bootId, cmd.cmdSeq, ackOk,
+                     ackErr, millis(), ackParams, TELEMETRY_HMAC_KEY);
+    if (ackLen > 0) {
+      sendPacketTo(udp, remoteIp, remotePort, ackBuf, ackLen);
+    }
+  }
+}
+
 }  // namespace
 
 const char* netStateName(NetState state) {
@@ -132,6 +235,9 @@ const char* netStateName(NetState state) {
 
 void netInit() {
   snprintf(bootId, sizeof(bootId), "%08lx", (unsigned long)esp_random());
+  pidCmdTrackerInit(cmdTracker);
+  rxCmds = 0;
+  rxCmdInvalid = 0;
 
   configured = (WIFI_SSID[0] != '\0') && (TELEMETRY_HOST[0] != '\0') && (TELEMETRY_PORT > 0) &&
                (TELEMETRY_PORT <= 65535);
@@ -139,7 +245,7 @@ void netInit() {
 
   portENTER_CRITICAL(&netMux);
   desiredEnabled = configured;  // 설정이 채워졌을 때만 부팅 시 ON
-  statusSnapshot = {configured, configured, NetState::Disabled, 0, 0, 0, 0};
+  statusSnapshot = {configured, configured, NetState::Disabled, 0, 0, 0, 0, 0, 0};
   portEXIT_CRITICAL(&netMux);
 }
 
@@ -256,6 +362,8 @@ void netTask(void*) {
             }
             batchCount = 0;
           }
+
+          handleIncomingCommands(udp);
 
           if (static_cast<uint32_t>(now - lastRssiMs) >= kRssiIntervalMs) {
             lastRssiMs = now;

@@ -19,6 +19,8 @@
 #include "mode.h"
 #include "motor_safety.h"
 #include "net_task.h"
+#include "pid_protocol.h"
+#include "pid_service.h"
 #include "shared_state.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
@@ -41,6 +43,9 @@ constexpr uint32_t kBatteryIntervalMs = 1000;
 constexpr uint32_t kJitterPrintIntervalMs = 1000;
 constexpr uint32_t kTelemetryDivisor = 4;  // 200Hz / 4 = 50Hz 샘플
 constexpr uint32_t kNetPrintIntervalMs = 1000;
+// 벤치용 시리얼 PID 명령(SCRUM-363): 128B 고정 줄 버퍼, 틱당 최대 소비 바이트 상한.
+constexpr size_t kSerialPidLineBufSize = 128;
+constexpr size_t kSerialPidMaxBytesPerTick = 256;
 // C 버튼(SCRUM-362): 짧게 딸깍 = 비상 정지 해제, 이만큼 길게 누르면 네트워크 켜기/끄기.
 constexpr uint32_t kNetToggleHoldMs = 1000;
 // 제어 루프 감시(SCRUM-362): 제어 태스크의 seq가 이 시간 넘게 그대로면 멈춘 것으로 본다.
@@ -254,6 +259,75 @@ bool estopButtonPressed(bool aIsDeadman) {
   return (!aIsDeadman && M5.BtnA.wasPressed()) || M5.BtnB.wasPressed() || M5.BtnC.wasPressed();
 }
 
+// 벤치용 논블로킹 시리얼 PID 명령 처리(SCRUM-363). uiTask에서만 호출한다.
+// 128B를 초과한 줄은 overflow 상태로 표시해 개행까지 통째로 버려 잘린 명령 오해를 막는다.
+void pollSerialPidCommand(char* lineBuf, size_t& lineLen, bool& lineOverflow) {
+  size_t consumed = 0;
+  while (Serial.available() > 0 && consumed < kSerialPidMaxBytesPerTick) {
+    const int rawByte = Serial.read();
+    if (rawByte < 0) break;
+    ++consumed;
+    const char c = static_cast<char>(rawByte);
+
+    if (c == '\n' || c == '\r') {
+      if (lineOverflow) {
+        lineBuf[lineLen] = '\0';
+        const char* p = lineBuf;
+        while (*p == ' ' || *p == '\t') ++p;
+        const bool looksLikePid =
+            (p[0] == 'p' && p[1] == 'i' && p[2] == 'd' &&
+             (p[3] == '\0' || p[3] == ' ' || p[3] == '\t'));
+        lineLen = 0;
+        lineOverflow = false;
+        if (looksLikePid) {
+          Serial.println("pid: err reason=invalid_syntax");
+        }
+      } else if (lineLen > 0) {
+        lineBuf[lineLen] = '\0';
+        lineLen = 0;
+
+        PidOp op = PidOp::Get;
+        PidPatch patch = {};
+        const SerialPidParseResult parseRes = pidParseSerialLine(lineBuf, op, patch);
+        if (parseRes == SerialPidParseResult::NotPid) {
+          continue;
+        }
+        if (parseRes == SerialPidParseResult::InvalidSyntax) {
+          Serial.println("pid: err reason=invalid_syntax");
+          continue;
+        }
+        if (parseRes == SerialPidParseResult::InvalidParam) {
+          Serial.println("pid: err reason=invalid_param");
+          continue;
+        }
+        if (parseRes == SerialPidParseResult::OutOfRange) {
+          Serial.println("pid: err reason=out_of_range");
+          continue;
+        }
+
+        const PidExecResult execRes = pidServiceExecute(op, patch);
+        if (execRes.ok) {
+          Serial.printf("pid: ok rev=%lu kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f persisted=%d\n",
+                        (unsigned long)execRes.params.revision, execRes.params.kp,
+                        execRes.params.ki, execRes.params.kd, execRes.params.targetDeg,
+                        execRes.params.persisted ? 1 : 0);
+        } else {
+          Serial.printf("pid: err reason=%s\n", pidErrorName(execRes.err));
+        }
+      }
+      continue;
+    }
+
+    if (!lineOverflow) {
+      if (lineLen + 1 < kSerialPidLineBufSize) {
+        lineBuf[lineLen++] = c;
+      } else {
+        lineOverflow = true;
+      }
+    }
+  }
+}
+
 // 제어 태스크: Core 1 고정, 200Hz. IMU 읽기·각도·상보 필터를 로컬에서 끝내고
 // 스냅샷 한 번으로 게시한다. 모터 명령 쓰기·엔코더 읽기는 4틱(50Hz)마다 한다.
 void controlTask(void*) {
@@ -318,6 +392,11 @@ void controlTask(void*) {
       }
       lastGyroUs = nowUs;
     }
+
+    // SCRUM-363: SCRUM-364 각도 PID 제어식이 바로 꺼내 쓸 수 있도록 스핀락 스냅샷을 읽는다.
+    // 현 단계 모터 제어 출력(A 길게 데드맨 시험)은 변경하지 않는다.
+    const PidParams pid = sharedReadPidParams();
+    (void)pid;
 
     // 모터: 50Hz로 명령을 쓰고 엔코더를 읽는다. 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
     //  - NORMAL 모드(USB 분리·유선 모드 꺼짐), IMU·각도 유효, 기울기·비상 정지 래치 없음
@@ -404,6 +483,9 @@ void uiTask(void*) {
   uint32_t lastJitter = millis();
   uint32_t lastJitterMaxUs = 0;
   uint32_t lastNetPrint = millis();
+  char serialPidLine[kSerialPidLineBufSize] = {0};
+  size_t serialPidLen = 0;
+  bool serialPidOverflow = false;
   Mode publishedMode = decideMode(wiredOn, usbPower);
   int publishedBattery = batteryLevel;
   sharedPublishUiMeta({publishedMode, publishedBattery, 0});
@@ -416,6 +498,7 @@ void uiTask(void*) {
     M5.update();
     const uint32_t now = millis();
     const ControlSnapshot ctl = sharedReadControl();
+    pollSerialPidCommand(serialPidLine, serialPidLen, serialPidOverflow);
 
     // 비상 정지(SCRUM-362). 버튼 처리보다 먼저 판단한다.
     // C 누름이 시작될 때 이미 래치가 걸려 있었는지 기억한다. 비상 정지를 건 바로 그 C 누름의
@@ -586,10 +669,11 @@ void uiTask(void*) {
     if (now - lastNetPrint >= kNetPrintIntervalMs) {
       lastNetPrint = now;
       const NetStatus ns = netGetStatus();
-      Serial.printf("net: enabled=%d state=%s rssi=%d tx_pkt=%lu drop=%lu q=%u\n",
-                    ns.enabled ? 1 : 0, netStateName(ns.state), ns.rssi,
-                    (unsigned long)ns.txPackets, (unsigned long)ns.dropSamples,
-                    (unsigned)ns.queueDepth);
+      Serial.printf(
+          "net: enabled=%d state=%s rssi=%d tx_pkt=%lu drop=%lu q=%u rx_cmd=%lu rx_inv=%lu\n",
+          ns.enabled ? 1 : 0, netStateName(ns.state), ns.rssi, (unsigned long)ns.txPackets,
+          (unsigned long)ns.dropSamples, (unsigned)ns.queueDepth, (unsigned long)ns.rxCmds,
+          (unsigned long)ns.rxCmdInvalid);
     }
   }
 }
@@ -625,6 +709,11 @@ void setup() {
     Serial.println("i2c lock init failed");
   }
   sharedStateInit(calSource);
+  const PidLoadSource pidSrc = pidServiceInit();
+  const PidParams initPid = sharedReadPidParams();
+  Serial.printf("pid: kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f source=%s\n", initPid.kp, initPid.ki,
+                initPid.kd, initPid.targetDeg,
+                pidSrc == PidLoadSource::Stored ? "nvs" : "default");
 
   // 텔레메트리 준비: 초기 메타데이터 → 링 버퍼 → Wi-Fi 상태(netTask 생성 전에 한 번).
   sharedPublishUiMeta({initMode, initBatteryLevel, 0});
