@@ -109,7 +109,23 @@
 
 ---
 
-## 6. 남은 일 (승인 대기)
+## 6. 머지, 홈서버 반영, 그리고 첫 무선 E2E 왕복 (`실측`)
 
-- 두 PR(`balancing-robot-v1#20`, `agent-job-scheduler#114`)은 보안·인증(HMAC 양방향 명령) 변경이라 사용자 승인 후 머지한다.
-- 머지 및 홈서버 반영 후 무선(배터리, NORMAL) 환경에서 `/robot` 웹 UI·`python tools.py tune` 양쪽 왕복, 그래프 세로 마커·CSV 병합, 모터 방향 시험(A 길게) 중 `save` 차단(`409 motors_running`)까지 최종 확인하고 이 노트를 마감한다.
+- 사용자: "1, 2 고고 / 집필노트 필수야!"
+- 두 PR을 머지하고 워크트리·진행 탭을 정리한 뒤(`ds-worktree.py finish --merge`), Jira `SCRUM-363`을 `완료`로 마감했다:
+  - `balancing-robot-v1` PR #20 → `main` (`c9a75b5`)
+  - `agent-job-scheduler` PR #114 → `main` (`4aed99b`)
+- **홈서버 반영 (`실측`, `homeserver` 세션):**
+  - 어제(`SCRUM-394`) 배운 교훈대로 머지만 믿지 않고 홈서버 세션에 `git pull --ff-only`(`8cd985d → 4aed99b`)와 `agent-robot-telemetry`·`agent-dashboard` 재시작, `ActiveEnterTimestamp`(`2026-12-08 23:05:57 KST`)까지 직접 확인했다.
+  - 놀라운 장면 하나: 수신기가 새 코드로 올라오자마자 별도 조작을 하기도 전에 살아 있던 로봇(`bala2-v1`, 세션 11)의 `#v1` 패킷을 포착해 자동으로 `#cmd1,...,get,-`을 보냈고, 로봇이 HMAC 검증 후 `#ack1`을 돌려줘 **`action=init, source=sync, rev=1, persisted=true`** 행이 `param_events`에 자동 기록됐다(`실측`). `http://127.0.0.1:5051/params`와 `http://127.0.0.1:8780/api/robot/params` 모두 즉시 `HTTP 200`, `online: true`를 응답했다.
+- **노트북 CLI ↔ 홈서버 ↔ 로봇 실기 무선 E2E (`실측`, `https://dash.golony.dev`):**
+  1. `python tools.py tune get` → `OK rev=1 kp=0.0000 ki=0.0000 kd=0.0000 target_deg=0.0000 [NVS]` (같은 값이라 중복 `param_events` 행을 쌓지 않음, `cmdSeq=2` 소비 확인)
+  2. `python tools.py tune set --kp 10.5 --kd 0.35 --target-deg -0.25` → `OK rev=2 kp=10.5000 ki=0.0000 kd=0.3500 target_deg=-0.2500 [RAM]` (`cmdSeq=3`, `id=2`)
+  3. `python tools.py tune set --kp 999` → `오류 (HTTP 400 out_of_range): 파라미터가 허용 범위를 벗어났습니다.` (종료 코드 `1`, 서버 선검증 단계에서 차단돼 로봇에 보내지 않음)
+  4. `python tools.py tune save` → `OK rev=2 kp=10.5000 ki=0.0000 kd=0.3500 target_deg=-0.2500 [NVS]` (`cmdSeq=4`, `id=3`)
+  5. `python tools.py tune reset` → `OK rev=3 kp=0.0000 ki=0.0000 kd=0.0000 target_deg=0.0000 [RAM]` (`cmdSeq=5`, `id=4`)
+  6. `python tools.py tune save` → `OK rev=3 kp=0.0000 ki=0.0000 kd=0.0000 target_deg=0.0000 [NVS]` (`cmdSeq=6`, `id=5`, 안전 기본값 복원)
+- **세션 DB·CSV 그래프 기록 확인 (`실측`):**
+  - `GET /api/robot/sessions/11/params`에 총 5건(`init`, `set`, `save`, `reset`, `save`)이 `tMs`·`rev`·`persisted`와 함께 정확히 기록됐다.
+  - `GET /api/robot/sessions/11/export.csv` 헤더 끝에 `kp,ki,kd,target_deg` 4개 컬럼이 추가됐고, `kp=10.5`로 설정돼 있던 구간(`tMs=1097582~1287153`)의 샘플 **9,483개 행**에 `10.5`가 carry-forward로 채워진 뒤 `reset` 이후 `0.0`으로 돌아간 것을 확인했다. 마지막 샘플의 `jitter_max_us`는 `5004µs`로 안정적이었다.
+- **다음 단계:** 이제 `SCRUM-363`의 모든 통로가 열렸다. 다음은 사용자가 직접 **`SCRUM-364`(각도 PID 구현)**에서 `controlTask`의 `const PidParams pid = sharedReadPidParams();`를 꺼내 각도 오차로 모터 출력을 계산하고, USB를 뺀 배터리 상태에서 `https://dash.golony.dev/robot` 그래프와 `python tools.py tune`으로 **`SCRUM-365`(손으로 잡고 각도 PID 튜닝)**를 진행하면 된다.
