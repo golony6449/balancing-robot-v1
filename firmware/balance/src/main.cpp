@@ -1,14 +1,15 @@
 // Bala2 Fire 밸런싱 로봇 펌웨어 3단계 1회차(SCRUM-342).
 // 제어 태스크(Core 1, 200Hz)가 IMU·각도·상보 필터를 계산해 스냅샷으로 게시하고,
 // 화면/관리 태스크(Core 0)가 버튼·배터리·시리얼·화면을 맡는다.
-// 모터는 NORMAL 모드에서 A를 길게 누르는 동안만 낮은 속도로 돈다(SCRUM-361 방향 시험).
-// 모든 모터 명령은 안전 게이트(motor_safety, SCRUM-362)를 거친다. 막히면 항상 0을 쓴다.
+// 모터는 NORMAL 모드에서 A를 길게 누르는 동안만 각도 PID(SCRUM-364) 출력으로 돈다(방향 시험 데드맨, SCRUM-361).
+// 모든 모터 명령은 안전 게이트(motor_safety, SCRUM-362)를 거친다. 막히면 적분을 리셋하고 항상 0을 쓴다.
 #include <M5Unified.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <math.h>
 #include <stdio.h>
 
+#include "angle_pid.h"
 #include "bala_motor.h"
 #include "cal_store.h"
 #include "comp_filter.h"
@@ -30,10 +31,11 @@
 namespace {
 
 constexpr uint32_t kControlPeriodMs = 5;     // 200Hz
-constexpr uint32_t kMotorDivisor = 4;  // 200Hz / 4 = 50Hz로 모터 명령 쓰기·엔코더 읽기
-// 방향 시험(SCRUM-361): A를 이만큼 누르고 있으면 시작, 누르는 동안 이 속도로 양쪽 바퀴를 돌린다.
+// 200Hz / 1 = 200Hz 안전 게이트·각도 PID·모터 명령 쓰기(SCRUM-364). 실측 지터가 넘치면 2(100Hz)로 조정한다.
+constexpr uint32_t kMotorCmdDivisor = 1;
+constexpr uint32_t kEncoderDivisor = 4;  // 200Hz / 4 = 50Hz 엔코더 읽기
+// 방향 시험(SCRUM-361): A를 이만큼 누르고 있으면 시작, 누르는 동안 각도 PID 출력으로 모터를 돌린다(SCRUM-364).
 constexpr uint32_t kMotorTestHoldMs = 500;
-constexpr int16_t kMotorTestSpeed = 150;  // 1023 중 150(약 15%). bala::kMotorLimit보다 작다
 // 데드맨 기한: 화면/관리 태스크(20ms 주기)가 갱신을 멈추면 이 시간 안에 모터가 멈춘다.
 constexpr uint32_t kMotorTestLeaseMs = 100;
 constexpr uint32_t kUiTaskPeriodMs = 20;
@@ -329,7 +331,7 @@ void pollSerialPidCommand(char* lineBuf, size_t& lineLen, bool& lineOverflow) {
 }
 
 // 제어 태스크: Core 1 고정, 200Hz. IMU 읽기·각도·상보 필터를 로컬에서 끝내고
-// 스냅샷 한 번으로 게시한다. 모터 명령 쓰기·엔코더 읽기는 4틱(50Hz)마다 한다.
+// 스냅샷 한 번으로 게시한다. 모터 명령 쓰기는 매 틱(200Hz), 엔코더 읽기는 4틱(50Hz)마다 한다.
 void controlTask(void*) {
   float gyroDeg = 0.0f;   // 자이로만 쌓은 각도(드리프트 비교용으로 남겨 둔다)
   float filterDeg = NAN;  // 상보 필터 각도. 첫 샘플에서 가속도 각도로 시작한다
@@ -337,7 +339,8 @@ void controlTask(void*) {
   uint32_t lastGyroUs = 0;
   uint32_t prevTickUs = 0;
   bool hasPrevTick = false;
-  uint32_t motorTicks = kMotorDivisor;  // 첫 틱에서 바로 한 번 쓴다(정지)
+  uint32_t motorCmdTicks = kMotorCmdDivisor;  // 첫 틱에서 바로 한 번 쓴다(정지)
+  uint32_t encoderTicks = kEncoderDivisor;    // 첫 틱에서 바로 한 번 읽는다
   int16_t motorL = 0;
   int16_t motorR = 0;
   int32_t encL = 0;
@@ -345,6 +348,10 @@ void controlTask(void*) {
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
   bool motorOk = true;
+  // 각도 PID(SCRUM-364) 적분 상태. 안전 게이트가 막으면 매 틱 리셋한다.
+  AnglePidState pidState = {};
+  anglePidReset(pidState);
+  float pidDtAccumSec = 0.0f;  // 모터 명령 차례 사이에 쌓인 dt. 쓸 때마다 0으로 되돌린다
   // 안전 게이트(SCRUM-362). 시작 시점의 비상 정지 카운터를 "이미 본 값"으로 둔다.
   SafetyState safety;
   {
@@ -378,33 +385,38 @@ void controlTask(void*) {
     const float tiltDeg = tiltFromAccel(s.ax, s.ay, s.az);
 
     // 자이로 적분: 각도 += 회전 속도 × 지난 시간 (SCRUM-371, 보정 없이 드리프트 관찰)
+    bool hasRate = false;  // 이번 틱에 유효한 각속도(= 두 번째 유효 샘플부터)가 있는지
+    float rateDegPerSec = 0.0f;
     if (s.ok) {          // 읽기 실패면 gx를 믿을 수 없으니 건너뛴다
       if (!gyroStarted) {  // 첫 읽기: 시각만 기억한다(dt가 부팅 후 전체 시간이 되지 않게)
         gyroStarted = true;
         filterDeg = tiltDeg;  // 필터는 가속도 각도에서 시작한다(NAN이면 다음 걸음에서 다시 시도)
       } else {
         const float dtSec = (float)(nowUs - lastGyroUs) / 1000000.0f;
-        const float rateDegPerSec = -(s.gx - gyroOffset.x);  // 앞으로 기울 때 gx가 음수(실측)
+        rateDegPerSec = -(s.gx - gyroOffset.x);  // 앞으로 기울 때 gx가 음수(실측)
         gyroDeg = gyroDeg + rateDegPerSec * dtSec;
 
         // 상보 필터(SCRUM-351): 자이로로 예측하고 가속도 각도로 조금씩 바로잡는다
         filterDeg = compFilterStep(filterDeg, rateDegPerSec, dtSec, tiltDeg, kFilterAlpha);
+        hasRate = true;
+        pidDtAccumSec += dtSec;
       }
       lastGyroUs = nowUs;
     }
 
-    // SCRUM-363: SCRUM-364 각도 PID 제어식이 바로 꺼내 쓸 수 있도록 스핀락 스냅샷을 읽는다.
-    // 현 단계 모터 제어 출력(A 길게 데드맨 시험)은 변경하지 않는다.
+    // SCRUM-364: 제어 틱마다 PID 설정(NVS 값 스냅샷)을 읽는다.
     const PidParams pid = sharedReadPidParams();
-    (void)pid;
 
-    // 모터: 50Hz로 명령을 쓰고 엔코더를 읽는다. 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
+    // 모터: 200Hz로 안전 게이트를 거쳐 각도 PID 출력을 쓰고, 50Hz로 엔코더를 읽는다.
+    // 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
     //  - NORMAL 모드(USB 분리·유선 모드 꺼짐), IMU·각도 유효, 기울기·비상 정지 래치 없음
     //  - 화면/관리 태스크가 갱신한 데드맨 기한이 아직 남아 있음(= 요청)
-    // 게이트가 막으면 0을 쓴다. 이번 틱에 못 잠그면 다음 50Hz 차례에 다시 쓴다.
-    ++motorTicks;
-    if (motorTicks >= kMotorDivisor) {
-      motorTicks = 0;
+    // 게이트가 막으면 적분을 리셋하고 0을 쓴다. 이번 틱에 못 잠그면 다음 차례에 다시 쓴다.
+    ++motorCmdTicks;
+    if (motorCmdTicks >= kMotorCmdDivisor) {
+      motorCmdTicks = 0;
+      const float pidDtSec = pidDtAccumSec;  // 이번 명령에 쓸 dt. 정지 뒤에도 1주기 값만 들어간다
+      pidDtAccumSec = 0.0f;
       const UiMeta meta = sharedReadUiMeta();
       const uint32_t until = sharedReadMotorTestUntil();
       const bool testActive =
@@ -412,7 +424,20 @@ void controlTask(void*) {
       const EstopCounts counts = sharedReadEstopCounts();
       const SafetyInput in = {meta.mode, s.ok, filterDeg, testActive, counts.estop, counts.clear};
       safetyOut = safetyStep(safety, in);
-      const int16_t cmd = safetyOut.allow ? kMotorTestSpeed : 0;
+
+      int16_t cmd = 0;  // 보드에 쓸 값(+ = 뒤). 앞으로 굴리려면 음수
+      if (safetyOut.allow && hasRate) {
+        const AnglePidOutput pidOut =
+            anglePidStep(pidState, pid, filterDeg, rateDegPerSec, pidDtSec, bala::kMotorLimit);
+        cmd = anglePidToMotorBoardCmd(pidOut.forwardCmd);
+      } else {
+        anglePidReset(pidState);
+      }
+
+      ++encoderTicks;
+      const bool readEncNow = (encoderTicks >= kEncoderDivisor);
+      if (readEncNow) encoderTicks = 0;
+
       I2cGuard guard;
       if (guard.locked()) {
         motorOk = bala::setMotorSpeed(cmd, cmd, &motorL, &motorR);
@@ -420,11 +445,13 @@ void controlTask(void*) {
           motorL = 0;  // 쓰기에 실패하면 보드가 무엇을 받았는지 모른다. 표시는 0으로 둔다
           motorR = 0;
         }
-        int32_t l = 0;
-        int32_t r = 0;
-        if (bala::readEncoders(l, r)) {
-          encL = l;
-          encR = r;
+        if (readEncNow) {
+          int32_t l = 0;
+          int32_t r = 0;
+          if (bala::readEncoders(l, r)) {
+            encL = l;
+            encR = r;
+          }
         }
       } else {
         motorOk = false;
