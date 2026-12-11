@@ -39,14 +39,18 @@ void test_default_and_bounds_validation() {
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, def.ki);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, def.kd);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, def.targetDeg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, def.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, def.vki);
   TEST_ASSERT_EQUAL_UINT32(0, def.revision);
   TEST_ASSERT_FALSE(def.persisted);
   TEST_ASSERT_TRUE(pidParamsValuesValid(def));
 
   // 상하한 경계값 통과
-  PidParams upper = {kPidKpMax, kPidKiMax, kPidKdMax, kPidTargetDegMax, 0, false};
+  PidParams upper = {kPidKpMax, kPidKiMax, kPidKdMax, kPidTargetDegMax,
+                     0,         false,     kPidVkpMax, kPidVkiMax};
   TEST_ASSERT_TRUE(pidParamsValuesValid(upper));
-  PidParams lower = {kPidKpMin, kPidKiMin, kPidKdMin, kPidTargetDegMin, 0, false};
+  PidParams lower = {kPidKpMin, kPidKiMin, kPidKdMin, kPidTargetDegMin,
+                     0,         false,     kPidVkpMin, kPidVkiMin};
   TEST_ASSERT_TRUE(pidParamsValuesValid(lower));
 
   // 음수 kp/ki/kd 및 상한 초과 거부
@@ -75,6 +79,20 @@ void test_default_and_bounds_validation() {
   bad.targetDeg = 10.01f;
   TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
 
+  // 속도 루프 계수 vkp/vki 경계·음수·상한 초과 거부
+  bad = def;
+  bad.vkp = -0.01f;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+  bad = def;
+  bad.vkp = 50.01f;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+  bad = def;
+  bad.vki = -0.01f;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+  bad = def;
+  bad.vki = 50.01f;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+
   // NaN / Inf 거부
   bad = def;
   bad.kp = NAN;
@@ -88,6 +106,12 @@ void test_default_and_bounds_validation() {
   bad = def;
   bad.targetDeg = NAN;
   TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+  bad = def;
+  bad.vkp = INFINITY;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
+  bad = def;
+  bad.vki = NAN;
+  TEST_ASSERT_FALSE(pidParamsValuesValid(bad));
 
   // 오류 이름 문자열 매핑 확인
   TEST_ASSERT_EQUAL_STRING("-", pidErrorName(PidError::None));
@@ -99,7 +123,7 @@ void test_default_and_bounds_validation() {
 }
 
 void test_partial_patch_is_atomic_on_error() {
-  PidParams cur = {5.0f, 0.2f, 0.3f, -0.5f, 3, true};
+  PidParams cur = {5.0f, 0.2f, 0.3f, -0.5f, 3, true, 1.5f, 2.5f};
 
   // 앞 필드(kp)는 유효하지만 뒤 필드(kd)가 범위 초과: 전체 거부 및 기존 상태 완전 불변
   PidPatch badRange = {};
@@ -113,6 +137,21 @@ void test_partial_patch_is_atomic_on_error() {
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.2f, cur.ki);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.3f, cur.kd);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, -0.5f, cur.targetDeg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.5f, cur.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 2.5f, cur.vki);
+  TEST_ASSERT_EQUAL_UINT32(3, cur.revision);
+  TEST_ASSERT_TRUE(cur.persisted);
+
+  // vkp는 유효하지만 vki가 범위 초과: vkp까지 바뀌지 않는다(원자적 검증).
+  PidPatch badSpeed = {};
+  badSpeed.hasVkp = true;
+  badSpeed.vkp = 2.0f;
+  badSpeed.hasVki = true;
+  badSpeed.vki = 50.1f;
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidError::OutOfRange),
+                        static_cast<int>(pidParamsApplyPatch(cur, badSpeed)));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.5f, cur.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 2.5f, cur.vki);
   TEST_ASSERT_EQUAL_UINT32(3, cur.revision);
   TEST_ASSERT_TRUE(cur.persisted);
 
@@ -123,18 +162,19 @@ void test_partial_patch_is_atomic_on_error() {
   TEST_ASSERT_EQUAL_UINT32(3, cur.revision);
   TEST_ASSERT_TRUE(cur.persisted);
 
-  // NaN 포함 패치는 InvalidParam
+  // NaN 포함 패치는 InvalidParam (속도 계수 포함)
   PidPatch nanPatch = {};
   nanPatch.hasKp = true;
   nanPatch.kp = 10.0f;
-  nanPatch.hasKi = true;
-  nanPatch.ki = NAN;
+  nanPatch.hasVki = true;
+  nanPatch.vki = NAN;
   TEST_ASSERT_EQUAL_INT(static_cast<int>(PidError::InvalidParam),
                         static_cast<int>(pidParamsApplyPatch(cur, nanPatch)));
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, cur.kp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 2.5f, cur.vki);
   TEST_ASSERT_EQUAL_UINT32(3, cur.revision);
 
-  // 정상 부분 갱신: kp·targetDeg만 바뀌고 ki·kd 유지, revision 증가, persisted=false
+  // 정상 부분 갱신: kp·targetDeg만 바뀌고 ki·kd·vkp·vki 유지, revision 증가, persisted=false
   PidPatch okPatch = {};
   okPatch.hasKp = true;
   okPatch.kp = 12.5f;
@@ -146,17 +186,36 @@ void test_partial_patch_is_atomic_on_error() {
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.2f, cur.ki);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.3f, cur.kd);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.25f, cur.targetDeg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.5f, cur.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 2.5f, cur.vki);
   TEST_ASSERT_EQUAL_UINT32(4, cur.revision);
   TEST_ASSERT_FALSE(cur.persisted);
 
-  // reset은 0으로 되돌리고 revision 증가, persisted=false
+  // 속도 계수만 바꾸는 부분 갱신도 나머지를 유지한다.
+  PidPatch speedPatch = {};
+  speedPatch.hasVkp = true;
+  speedPatch.vkp = 3.0f;
+  speedPatch.hasVki = true;
+  speedPatch.vki = 4.0f;
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidError::None),
+                        static_cast<int>(pidParamsApplyPatch(cur, speedPatch)));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 12.5f, cur.kp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.25f, cur.targetDeg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 3.0f, cur.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 4.0f, cur.vki);
+  TEST_ASSERT_EQUAL_UINT32(5, cur.revision);
+  TEST_ASSERT_FALSE(cur.persisted);
+
+  // reset은 6개 모두 0으로 되돌리고 revision 증가, persisted=false
   cur.persisted = true;
   pidParamsReset(cur);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.kp);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.ki);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.kd);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.targetDeg);
-  TEST_ASSERT_EQUAL_UINT32(5, cur.revision);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, cur.vki);
+  TEST_ASSERT_EQUAL_UINT32(6, cur.revision);
   TEST_ASSERT_FALSE(cur.persisted);
 }
 
@@ -192,6 +251,23 @@ void test_parse_cmd_golden_vectors_set_and_save() {
   TEST_ASSERT_EQUAL_UINT32(2, cmd2.cmdSeq);
   TEST_ASSERT_EQUAL_INT(static_cast<int>(PidOp::Save), static_cast<int>(cmd2.op));
   TEST_ASSERT_EQUAL_STRING("-", cmd2.rawPayload);
+
+  // 표본 3 (SCRUM-367, #cmd1 set vkp/vki, 끝 \n 포함): 속도 루프 계수만 바꾼다.
+  const char* sample3 =
+      "#cmd1,bala2-v1,a3f91c20,7,set,vkp=2.5;vki=0.5,"
+      "hmac256:ce9076703564bb25cd7a48741138f5edee9a4f60061f90afb2919312b08e1b58\n";
+  PidCommand cmd3 = {};
+  const PidCmdParseResult r3 = pidParseVerifiedCommand(sample3, strlen(sample3), kTestDeviceId,
+                                                       kTestBootId, DUMMY_HMAC_KEY, cmd3);
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidCmdParseResult::Ok), static_cast<int>(r3));
+  TEST_ASSERT_EQUAL_UINT32(7, cmd3.cmdSeq);
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidOp::Set), static_cast<int>(cmd3.op));
+  TEST_ASSERT_TRUE(cmd3.patch.hasVkp);
+  TEST_ASSERT_TRUE(cmd3.patch.hasVki);
+  TEST_ASSERT_FALSE(cmd3.patch.hasKp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.5f, cmd3.patch.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.5f, cmd3.patch.vki);
+  TEST_ASSERT_EQUAL_STRING("vkp=2.5;vki=0.5", cmd3.rawPayload);
 }
 
 void test_parse_cmd_fail_closed_when_key_empty_or_wrong_hmac() {
@@ -289,6 +365,10 @@ void test_parse_cmd_rejects_duplicate_key_nan_inf_trailing_garbage_empty_set() {
       "kp=",              // 빈 값
       "=1.0",             // 빈 키
       "kp=.",             // 숫자 없는 점
+      "vkp=nan",          // 속도 비례 NaN
+      "vki=inf",          // 속도 적분 Inf
+      "vkp=1;vkp=2",      // 속도 비례 중복 키
+      "vki=1;vki=2",      // 속도 적분 중복 키
   };
 
   for (size_t i = 0; i < sizeof(invalidPayloads) / sizeof(invalidPayloads[0]); ++i) {
@@ -304,15 +384,24 @@ void test_parse_cmd_rejects_duplicate_key_nan_inf_trailing_garbage_empty_set() {
     TEST_ASSERT_EQUAL_UINT32(static_cast<uint32_t>(i + 1), cmd.cmdSeq);
   }
 
-  // 범위 초과는 OutOfRange이며 cmdSeq 보존
-  char pkt[384];
-  const size_t len = signCmdForTest(pkt, sizeof(pkt),
-                                    "#cmd1,bala2-v1,a3f91c20,42,set,kp=10;kd=999", DUMMY_HMAC_KEY);
-  PidCommand cmd = {};
-  const PidCmdParseResult res =
-      pidParseVerifiedCommand(pkt, len, kTestDeviceId, kTestBootId, DUMMY_HMAC_KEY, cmd);
-  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidCmdParseResult::OutOfRange), static_cast<int>(res));
-  TEST_ASSERT_EQUAL_UINT32(42, cmd.cmdSeq);
+  // 범위 초과(기존·속도 계수 모두)는 OutOfRange이며 cmdSeq 보존
+  const char* outOfRangePayloads[] = {
+      "kp=10;kd=999",
+      "vkp=-0.1",
+      "vki=50.1",
+  };
+  for (size_t i = 0; i < sizeof(outOfRangePayloads) / sizeof(outOfRangePayloads[0]); ++i) {
+    char canonical[256];
+    char pkt[384];
+    snprintf(canonical, sizeof(canonical), "#cmd1,bala2-v1,a3f91c20,%u,set,%s",
+             static_cast<unsigned>(42 + i), outOfRangePayloads[i]);
+    const size_t len = signCmdForTest(pkt, sizeof(pkt), canonical, DUMMY_HMAC_KEY);
+    PidCommand cmd = {};
+    const PidCmdParseResult res =
+        pidParseVerifiedCommand(pkt, len, kTestDeviceId, kTestBootId, DUMMY_HMAC_KEY, cmd);
+    TEST_ASSERT_EQUAL_INT(static_cast<int>(PidCmdParseResult::OutOfRange), static_cast<int>(res));
+    TEST_ASSERT_EQUAL_UINT32(static_cast<uint32_t>(42 + i), cmd.cmdSeq);
+  }
 }
 
 void test_tracker_monotonic_and_idempotent_retry() {
@@ -353,39 +442,58 @@ void test_tracker_monotonic_and_idempotent_retry() {
 }
 
 void test_format_ack_matches_golden_vector_and_buffer_guard() {
-  // 표본 3 (#ack1 ok)
-  const PidParams params = {12.5f, 0.1f, 0.45f, -0.3f, 1, false};
+  // 표본 2 (SCRUM-367, #ack1 16필드): auth 앞 정준 문자열 15필드에 vkp·vki가 포함되고,
+  // HMAC은 그 15필드 전체를 서명한다.
+  PidParams params = pidParamsDefault();
+  params.kp = 50.0f;
+  params.ki = 1.0f;
+  params.kd = 2.0f;
+  params.targetDeg = 2.0f;
+  params.vkp = 2.5f;
+  params.vki = 0.5f;
+  params.revision = 4;
+  params.persisted = false;
+
   const char* expected =
-      "#ack1,bala2-v1,a3f91c20,1,ok,-,15200,1,0,12.5000,0.1000,0.4500,-0.3000,"
-      "hmac256:a6f3e36c654f6d36cc234582a08c8f2a4aa1dd5a11f4a54afe7620dc169cc154\n";
+      "#ack1,bala2-v1,a3f91c20,7,ok,-,12345,4,0,50.0000,1.0000,2.0000,2.0000,2.5000,0.5000,"
+      "hmac256:a8413e27efa2a4a28bc8ffebdba09e7ac0bc50531581da2f740d68444c8fd5f0\n";
   const size_t exactLen = strlen(expected);
 
+  // auth 앞 정준 문자열은 15필드(쉼표 14개)이고, auth를 더하면 총 16필드다.
+  const char* authMarker = strstr(expected, ",hmac256:");
+  TEST_ASSERT_NOT_NULL(authMarker);
+  size_t canonCommas = 0;
+  for (const char* p = expected; p < authMarker; ++p) {
+    if (*p == ',') ++canonCommas;
+  }
+  TEST_ASSERT_EQUAL_UINT32(14, canonCommas);
+
   char out[kPidMaxPacketBytes];
-  const size_t len = pidFormatAck(out, sizeof(out), kTestDeviceId, kTestBootId, 1, true,
-                                  PidError::None, 15200, params, DUMMY_HMAC_KEY);
+  const size_t len = pidFormatAck(out, sizeof(out), kTestDeviceId, kTestBootId, 7, true,
+                                  PidError::None, 12345, params, DUMMY_HMAC_KEY);
   TEST_ASSERT_EQUAL_UINT32(exactLen, len);
   TEST_ASSERT_EQUAL_STRING(expected, out);
   TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, out, len + 1);
 
   // 키가 비어 있으면 fail-closed: 0 반환 + out[0]='\0'
   out[0] = 'X';
-  TEST_ASSERT_EQUAL_UINT32(0, pidFormatAck(out, sizeof(out), kTestDeviceId, kTestBootId, 1, true,
-                                           PidError::None, 15200, params, ""));
+  TEST_ASSERT_EQUAL_UINT32(0, pidFormatAck(out, sizeof(out), kTestDeviceId, kTestBootId, 7, true,
+                                           PidError::None, 12345, params, ""));
   TEST_ASSERT_EQUAL_CHAR('\0', out[0]);
 
   // 버퍼가 NUL 포함 1바이트 부족하면 0 반환 + out[0]='\0' + 경계 밖 불변
   char guarded[256];
   memset(guarded, 0x5A, sizeof(guarded));
-  const size_t resSmall = pidFormatAck(guarded, exactLen, kTestDeviceId, kTestBootId, 1, true,
-                                       PidError::None, 15200, params, DUMMY_HMAC_KEY);
+  const size_t resSmall = pidFormatAck(guarded, exactLen, kTestDeviceId, kTestBootId, 7, true,
+                                       PidError::None, 12345, params, DUMMY_HMAC_KEY);
   TEST_ASSERT_EQUAL_UINT32(0, resSmall);
   TEST_ASSERT_EQUAL_CHAR('\0', guarded[0]);
   TEST_ASSERT_EQUAL_UINT8(0x5A, static_cast<uint8_t>(guarded[exactLen]));
 
   // 정확히 exactLen + 1이면 성공
   memset(guarded, 0x5A, sizeof(guarded));
-  const size_t resExact = pidFormatAck(guarded, exactLen + 1, kTestDeviceId, kTestBootId, 1, true,
-                                       PidError::None, 15200, params, DUMMY_HMAC_KEY);
+  const size_t resExact = pidFormatAck(guarded, exactLen + 1, kTestDeviceId, kTestBootId, 7, true,
+                                       PidError::None, 12345, params, DUMMY_HMAC_KEY);
   TEST_ASSERT_EQUAL_UINT32(exactLen, resExact);
   TEST_ASSERT_EQUAL_STRING(expected, guarded);
   TEST_ASSERT_EQUAL_UINT8(0x5A, static_cast<uint8_t>(guarded[exactLen + 1]));
@@ -430,6 +538,32 @@ void test_parse_serial_line_get_set_save_reset_and_errors() {
   TEST_ASSERT_FLOAT_WITHIN(1e-5f, 12.5f, patch.kp);
   TEST_ASSERT_FLOAT_WITHIN(1e-5f, -0.3f, patch.targetDeg);
 
+  // 속도 루프 계수만 바꾸는 시리얼 명령(SCRUM-367).
+  TEST_ASSERT_EQUAL_INT(
+      static_cast<int>(SerialPidParseResult::Ok),
+      static_cast<int>(pidParseSerialLine("pid set vkp=2.5 vki=0.5", op, patch)));
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(PidOp::Set), static_cast<int>(op));
+  TEST_ASSERT_TRUE(patch.hasVkp);
+  TEST_ASSERT_TRUE(patch.hasVki);
+  TEST_ASSERT_FALSE(patch.hasKp);
+  TEST_ASSERT_FALSE(patch.hasKi);
+  TEST_ASSERT_FALSE(patch.hasKd);
+  TEST_ASSERT_FALSE(patch.hasTargetDeg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 2.5f, patch.vkp);
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.5f, patch.vki);
+
+  // 여섯 키를 한 줄로 모두 지정할 수 있다.
+  TEST_ASSERT_EQUAL_INT(
+      static_cast<int>(SerialPidParseResult::Ok),
+      static_cast<int>(pidParseSerialLine(
+          "pid set kp=50 ki=1 kd=2 target_deg=2 vkp=2.5 vki=0.5", op, patch)));
+  TEST_ASSERT_TRUE(patch.hasKp);
+  TEST_ASSERT_TRUE(patch.hasKi);
+  TEST_ASSERT_TRUE(patch.hasKd);
+  TEST_ASSERT_TRUE(patch.hasTargetDeg);
+  TEST_ASSERT_TRUE(patch.hasVkp);
+  TEST_ASSERT_TRUE(patch.hasVki);
+
   // 오류 케이스: 구문 오류, 중복 키, NaN, 범위 초과
   TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::InvalidSyntax),
                         static_cast<int>(pidParseSerialLine("pid", op, patch)));
@@ -445,6 +579,14 @@ void test_parse_serial_line_get_set_save_reset_and_errors() {
                         static_cast<int>(pidParseSerialLine("pid set kp=nan", op, patch)));
   TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::OutOfRange),
                         static_cast<int>(pidParseSerialLine("pid set kp=250", op, patch)));
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::InvalidParam),
+                        static_cast<int>(pidParseSerialLine("pid set vki=1 vki=2", op, patch)));
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::InvalidParam),
+                        static_cast<int>(pidParseSerialLine("pid set vkp=nan", op, patch)));
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::OutOfRange),
+                        static_cast<int>(pidParseSerialLine("pid set vkp=-0.1", op, patch)));
+  TEST_ASSERT_EQUAL_INT(static_cast<int>(SerialPidParseResult::OutOfRange),
+                        static_cast<int>(pidParseSerialLine("pid set vki=50.1", op, patch)));
 }
 
 int main(int, char**) {

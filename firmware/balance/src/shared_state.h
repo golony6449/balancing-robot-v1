@@ -27,6 +27,8 @@ struct ControlSnapshot {
   // 바퀴 속도(SCRUM-366, counts/s, 앞 = +). raw는 50Hz 차분 평균, 필터는 EMA(α=0.7).
   float wheelSpeedRawCps;
   float wheelSpeedCps;
+  // 속도 루프(SCRUM-367)가 각도 PID 목표에 더한 보정 각도(deg, 뒤 = -).
+  float tiltOffsetDeg;
 };
 
 // 화면/관리 태스크(Core 0)가 갱신해 두고, 제어 태스크(Core 1)가 텔레메트리 샘플을
