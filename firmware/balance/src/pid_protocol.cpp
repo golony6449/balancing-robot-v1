@@ -355,13 +355,15 @@ size_t pidFormatAck(char* out, size_t outSize, const char* deviceId, const char*
 
   char canonBuf[kPidMaxPacketBytes];
   const int canonLenInt = snprintf(
-      canonBuf, sizeof(canonBuf), "#ack1,%s,%s,%lu,%s,%s,%lu,%lu,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f",
-      deviceId, bootId, static_cast<unsigned long>(cmdSeq), statusStr, detailStr,
-      static_cast<unsigned long>(tMs), static_cast<unsigned long>(params.revision), persistedInt,
+      canonBuf, sizeof(canonBuf),
+      "#ack1,%s,%s,%lu,%s,%s,%lu,%lu,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", deviceId, bootId,
+      static_cast<unsigned long>(cmdSeq), statusStr, detailStr, static_cast<unsigned long>(tMs),
+      static_cast<unsigned long>(params.revision), persistedInt,
       static_cast<double>(normalizeZero(params.kp)), static_cast<double>(normalizeZero(params.ki)),
       static_cast<double>(normalizeZero(params.kd)),
       static_cast<double>(normalizeZero(params.targetDeg)),
-      static_cast<double>(normalizeZero(params.vkp)), static_cast<double>(normalizeZero(params.vki)));
+      static_cast<double>(normalizeZero(params.vkp)),
+      static_cast<double>(normalizeZero(params.vki)));
   if (canonLenInt <= 0 || static_cast<size_t>(canonLenInt) >= sizeof(canonBuf)) {
     return 0;
   }
