@@ -1,7 +1,8 @@
 // Bala2 Fire 밸런싱 로봇 펌웨어 3단계 1회차(SCRUM-342).
 // 제어 태스크(Core 1, 200Hz)가 IMU·각도·상보 필터를 계산해 스냅샷으로 게시하고,
 // 화면/관리 태스크(Core 0)가 버튼·배터리·시리얼·화면을 맡는다.
-// 모터는 NORMAL 모드에서 A를 길게 누르는 동안만 각도 PID(SCRUM-364) 출력으로 돈다(방향 시험 데드맨, SCRUM-361).
+// 모터는 NORMAL 모드에서 A를 길게(0.5초) 눌러 밸런싱을 켜면 각도 PID(SCRUM-364) 출력으로 돌고(토글 유지),
+// 도는 중 A·B·C 아무 버튼이나 누르면 비상 정지한다(SCRUM-365).
 // 모든 모터 명령은 안전 게이트(motor_safety, SCRUM-362)를 거친다. 막히면 적분을 리셋하고 항상 0을 쓴다.
 #include <M5Unified.h>
 #include <freertos/FreeRTOS.h>
@@ -11,6 +12,7 @@
 
 #include "angle_pid.h"
 #include "bala_motor.h"
+#include "balance_toggle.h"
 #include "cal_store.h"
 #include "comp_filter.h"
 #include "gyro_cal.h"
@@ -34,9 +36,9 @@ constexpr uint32_t kControlPeriodMs = 5;     // 200Hz
 // 200Hz / 1 = 200Hz 안전 게이트·각도 PID·모터 명령 쓰기(SCRUM-364). 실측 지터가 넘치면 2(100Hz)로 조정한다.
 constexpr uint32_t kMotorCmdDivisor = 1;
 constexpr uint32_t kEncoderDivisor = 4;  // 200Hz / 4 = 50Hz 엔코더 읽기
-// 방향 시험(SCRUM-361): A를 이만큼 누르고 있으면 시작, 누르는 동안 각도 PID 출력으로 모터를 돌린다(SCRUM-364).
+// 밸런싱 시작(SCRUM-365): A를 이만큼 길게 누르면 밸런싱 토글이 켜져 각도 PID 출력으로 모터를 돌린다.
 constexpr uint32_t kMotorTestHoldMs = 500;
-// 데드맨 기한: 화면/관리 태스크(20ms 주기)가 갱신을 멈추면 이 시간 안에 모터가 멈춘다.
+// 임대(lease) 기한: 화면/관리 태스크(20ms 주기)가 갱신을 멈추면 이 시간 안에 모터가 스스로 멈춘다.
 constexpr uint32_t kMotorTestLeaseMs = 100;
 constexpr uint32_t kUiTaskPeriodMs = 20;
 constexpr uint32_t kStatusIntervalMs = 100;
@@ -254,13 +256,6 @@ void printSafetyTransition(SafetyReason from, SafetyReason to, float filterDeg) 
   }
 }
 
-// 비상 정지로 칠 버튼(SCRUM-362): 모터가 도는 동안 데드맨 버튼을 뺀 아무 버튼이나 누르는 순간.
-// 지금은 A가 데드맨(방향 시험)이라 B·C만 해당한다. 사람이 A를 누르지 않는 밸런싱 단계에서는
-// aIsDeadman을 false로 넘기면 A도 비상 정지 버튼이 된다.
-bool estopButtonPressed(bool aIsDeadman) {
-  return (!aIsDeadman && M5.BtnA.wasPressed()) || M5.BtnB.wasPressed() || M5.BtnC.wasPressed();
-}
-
 // 벤치용 논블로킹 시리얼 PID 명령 처리(SCRUM-363). uiTask에서만 호출한다.
 // 128B를 초과한 줄은 overflow 상태로 표시해 개행까지 통째로 버려 잘린 명령 오해를 막는다.
 void pollSerialPidCommand(char* lineBuf, size_t& lineLen, bool& lineOverflow) {
@@ -410,7 +405,7 @@ void controlTask(void*) {
     // 모터: 200Hz로 안전 게이트를 거쳐 각도 PID 출력을 쓰고, 50Hz로 엔코더를 읽는다.
     // 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
     //  - NORMAL 모드(USB 분리·유선 모드 꺼짐), IMU·각도 유효, 기울기·비상 정지 래치 없음
-    //  - 화면/관리 태스크가 갱신한 데드맨 기한이 아직 남아 있음(= 요청)
+    //  - 화면/관리 태스크가 갱신한 밸런싱 임대(lease) 기한이 아직 남아 있음(= 요청)
     // 게이트가 막으면 적분을 리셋하고 0을 쓴다. 이번 틱에 못 잠그면 다음 차례에 다시 쓴다.
     ++motorCmdTicks;
     if (motorCmdTicks >= kMotorCmdDivisor) {
@@ -490,7 +485,8 @@ void controlTask(void*) {
 void uiTask(void*) {
   bool screenOn = true;
   bool wiredOn = false;  // B 버튼 유선 모드. RAM에만 두고 저장하지 않는다.
-  bool lastMotorTestHeld = false;
+  BalanceToggleState balanceToggle;
+  balanceToggleInit(balanceToggle);
   // 비상 정지(SCRUM-362). 화면 태스크가 낸 요청 기준의 래치 상태(게이트와 같은 순서로 바뀐다).
   bool estopLatched = false;
   bool cClearArmed = false;  // 지금 C 누름이 래치가 걸린 뒤에 시작됐는가(그 클릭만 해제로 센다)
@@ -527,7 +523,30 @@ void uiTask(void*) {
     const ControlSnapshot ctl = sharedReadControl();
     pollSerialPidCommand(serialPidLine, serialPidLen, serialPidOverflow);
 
-    // 비상 정지(SCRUM-362). 버튼 처리보다 먼저 판단한다.
+    // 배터리·충전은 전원 칩(0x75) I2C라 잠금 안에서 읽는다.
+    bool usbPowerChanged = false;
+    int rawChargeState = 0;
+    if (now - lastBattery >= kBatteryIntervalMs) {
+      lastBattery = now;
+      I2cGuard guard;
+      if (guard.locked()) {
+        batteryLevel = M5.Power.getBatteryLevel();
+        const UsbPowerState nextUsbPower = readUsbPowerState(&rawChargeState);
+        if (nextUsbPower != usbPower) {
+          usbPower = nextUsbPower;
+          usbPowerChanged = true;
+        }
+      }
+    }
+
+    if (M5.BtnB.wasPressed()) {
+      wiredOn = !wiredOn;
+      Serial.printf("wired: %s\n", wiredOn ? "on" : "off");
+    }
+
+    const Mode mode = decideMode(wiredOn, usbPower);
+
+    // 비상 정지·밸런싱 토글(SCRUM-362/SCRUM-365).
     // C 누름이 시작될 때 이미 래치가 걸려 있었는지 기억한다. 비상 정지를 건 바로 그 C 누름의
     // 떼기 클릭으로는 풀리지 않게 하기 위해서다.
     if (M5.BtnC.wasPressed()) {
@@ -535,11 +554,24 @@ void uiTask(void*) {
       cHoldNetArmed = true;
     }
     const bool motorRunning = ctl.safetyAllow || ctl.motorL != 0 || ctl.motorR != 0;
-    if (motorRunning && !estopLatched && estopButtonPressed(/*aIsDeadman=*/true)) {
+    const BalanceToggleInput toggleIn = {
+        mode,
+        ctl.safetyReason,
+        motorRunning,
+        estopLatched,
+        M5.BtnA.wasPressed(),
+        M5.BtnA.wasClicked(),
+        M5.BtnA.wasHold(),
+        M5.BtnB.wasPressed(),
+        M5.BtnC.wasPressed(),
+    };
+    const BalanceToggleOutput toggleOut = balanceToggleStep(balanceToggle, toggleIn);
+    if (toggleOut.triggerEstop) {
       estopLatched = true;
       sharedRequestEstop();
       if (M5.BtnC.wasPressed()) cHoldNetArmed = false;  // 비상 정지를 건 C를 오래 눌러도 네트워크는 그대로
-      Serial.printf("safety: estop request btn=%s\n", M5.BtnB.wasPressed() ? "B" : "C");
+      Serial.printf("safety: estop request btn=%s\n",
+                    M5.BtnA.wasPressed() ? "A" : (M5.BtnB.wasPressed() ? "B" : "C"));
     }
     if (M5.BtnC.wasClicked() && estopLatched && cClearArmed) {
       estopLatched = false;
@@ -588,47 +620,22 @@ void uiTask(void*) {
       }
     }
 
-    if (M5.BtnB.wasPressed()) {
-      wiredOn = !wiredOn;
-      Serial.printf("wired: %s\n", wiredOn ? "on" : "off");
-    }
-
-    // A: 짧게 누르면 화면 켜기/끄기(손을 뗄 때 판정), 길게 누르고 있으면 모터 방향 시험(SCRUM-361).
-    // 누르는 동안 20ms마다 기한을 늘려 준다. 손을 떼면 갱신이 멈추고 기한이 지나 모터가 선다.
-    if (M5.BtnA.wasClicked()) {
+    // A: 정지 중 짧게 클릭=화면 켜기/끄기, NORMAL 안전 대기에서 길게(0.5초)=밸런싱 ON(토글 유지).
+    // 토글이 켜진 동안에도 20ms마다 100ms 임대(lease) 기한을 갱신해 uiTask가 멈추면 자동 정지한다.
+    if (toggleOut.toggleScreen) {
       screenOn = !screenOn;
       uiSetScreenOn(screenOn);
     }
-    const bool motorTestHeld = M5.BtnA.pressedFor(kMotorTestHoldMs);
-    if (motorTestHeld) {
+    if (toggleOut.enabled) {
       uint32_t until = now + kMotorTestLeaseMs;
-      if (until == 0) until = 1;  // 0은 "시험 없음"이라 피한다
+      if (until == 0) until = 1;  // 0은 "요청 없음"이라 피한다
       sharedSetMotorTestUntil(until);
     } else {
       sharedSetMotorTestUntil(0);
     }
-    if (motorTestHeld != lastMotorTestHeld) {
-      lastMotorTestHeld = motorTestHeld;
-      Serial.printf("motor_test: %s\n", motorTestHeld ? "held" : "released");
+    if (toggleOut.stateChanged) {
+      Serial.printf("balance: %s\n", toggleOut.enabled ? "on" : "off");
     }
-
-    // 배터리·충전은 전원 칩(0x75) I2C라 잠금 안에서 읽는다.
-    bool usbPowerChanged = false;
-    int rawChargeState = 0;
-    if (now - lastBattery >= kBatteryIntervalMs) {
-      lastBattery = now;
-      I2cGuard guard;
-      if (guard.locked()) {
-        batteryLevel = M5.Power.getBatteryLevel();
-        const UsbPowerState nextUsbPower = readUsbPowerState(&rawChargeState);
-        if (nextUsbPower != usbPower) {
-          usbPower = nextUsbPower;
-          usbPowerChanged = true;
-        }
-      }
-    }
-
-    const Mode mode = decideMode(wiredOn, usbPower);
 
     // 제어 태스크가 텔레메트리 샘플에 쓸 메타데이터(mode·bat·jitter)를 갱신한다.
     bool metaChanged = false;
@@ -711,6 +718,7 @@ void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   bala::stopMotors();  // 가장 먼저 멈춘다
+  M5.BtnA.setHoldThresh(kMotorTestHoldMs);  // A 길게(0.5초) = 밸런싱 ON(SCRUM-365)
   M5.BtnC.setHoldThresh(kNetToggleHoldMs);  // C 길게 = 네트워크 토글(SCRUM-362)
 
   Serial.begin(115200);

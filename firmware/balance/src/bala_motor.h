@@ -18,8 +18,8 @@ constexpr uint32_t kI2cFreq = 400000;
 //  → 명령 부호와 엔코더 부호가 반대다. "앞 = +"로 맞추는 것은 각도 PID(SCRUM-364)에서 정한다.
 // 보드가 받는 속도 범위는 -1023~1023(UiFlow bala2 문서 기준, 문헌 기반).
 constexpr int16_t kMotorFullScale = 1023;
-// 펌웨어가 실제로 내보내는 상한(SCRUM-361: 처음엔 낮게). 약 20%. 튜닝이 진행되면 올린다.
-constexpr int16_t kMotorLimit = 200;
+// 펌웨어가 실제로 내보내는 상한(SCRUM-365: 바닥 밸런싱 튜닝용, 1023 중 약 59%).
+constexpr int16_t kMotorLimit = 600;
 
 // v를 [-limit, limit]로 자른다. limit은 0~kMotorFullScale로 먼저 묶는다(하드웨어 없는 순수 함수).
 inline int16_t clampMotor(int32_t v, int32_t limit) {
