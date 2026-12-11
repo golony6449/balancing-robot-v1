@@ -24,6 +24,9 @@ struct ControlSnapshot {
   // 안전 게이트(SCRUM-362)의 마지막 판단. 화면/관리 태스크가 표시·시리얼·비상 정지 판단에 쓴다.
   bool safetyAllow;
   SafetyReason safetyReason;
+  // 바퀴 속도(SCRUM-366, counts/s, 앞 = +). raw는 50Hz 차분 평균, 필터는 EMA(α=0.7).
+  float wheelSpeedRawCps;
+  float wheelSpeedCps;
 };
 
 // 화면/관리 태스크(Core 0)가 갱신해 두고, 제어 태스크(Core 1)가 텔레메트리 샘플을

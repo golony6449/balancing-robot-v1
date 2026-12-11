@@ -25,6 +25,7 @@
 #include "pid_protocol.h"
 #include "pid_service.h"
 #include "shared_state.h"
+#include "wheel_speed.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
 #include "tilt.h"
@@ -222,11 +223,13 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPo
   // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361.
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
-      "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d safety=%s\n",
+      "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d safety=%s "
+      "spd_raw=%.1f spd=%.1f\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
       snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
       snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText, (long)snap.encL,
-      (long)snap.encR, (int)snap.motorL, (int)snap.motorR, safetyReasonName(snap.safetyReason));
+      (long)snap.encR, (int)snap.motorL, (int)snap.motorR, safetyReasonName(snap.safetyReason),
+      snap.wheelSpeedRawCps, snap.wheelSpeedCps);
 }
 
 // 안전 게이트 이유가 바뀔 때 시리얼에 한 줄씩 남긴다(SCRUM-362). 화면/관리 태스크에서만 부른다.
@@ -340,6 +343,13 @@ void controlTask(void*) {
   int16_t motorR = 0;
   int32_t encL = 0;
   int32_t encR = 0;
+  // 바퀴 속도(SCRUM-366): 엔코더 읽기가 성공한 차례마다 실측 dt로 차분한다.
+  WheelSpeedState wheelSpeedState = {};
+  wheelSpeedReset(wheelSpeedState);
+  uint32_t lastEncUs = 0;
+  bool hasLastEnc = false;
+  float wheelSpeedRawCps = 0.0f;
+  float wheelSpeedCps = 0.0f;
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
   bool motorOk = true;
@@ -446,6 +456,14 @@ void controlTask(void*) {
           if (bala::readEncoders(l, r)) {
             encL = l;
             encR = r;
+            // 실패한 차례는 lastEncUs를 건드리지 않아, 다음 성공 때 실제 간격으로 계산된다.
+            const float encDtSec =
+                hasLastEnc ? static_cast<float>(nowUs - lastEncUs) / 1000000.0f : 0.0f;
+            lastEncUs = nowUs;
+            hasLastEnc = true;
+            const WheelSpeedOutput ws = wheelSpeedStep(wheelSpeedState, encL, encR, encDtSec);
+            wheelSpeedRawCps = ws.valid ? ws.rawAvgCps : 0.0f;
+            wheelSpeedCps = ws.filteredCps;
           }
         }
       } else {
@@ -455,7 +473,7 @@ void controlTask(void*) {
 
     ControlSnapshot snap = {++seq,     s,      tiltDeg, gyroDeg, filterDeg,      motorOk,
                             calSource, motorL, motorR,  encL,    encR,
-                            safetyOut.allow, safetyOut.reason};
+                            safetyOut.allow, safetyOut.reason, wheelSpeedRawCps, wheelSpeedCps};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
