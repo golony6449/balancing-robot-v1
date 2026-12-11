@@ -1,7 +1,7 @@
 """밸런싱 로봇 실행 중 PID 계수 튜닝 CLI.
 
 홈서버 대시보드 API(`POST /api/robot/params`)를 표준 라이브러리만으로 호출해
-로봇의 PID 계수(`kp`, `ki`, `kd`, `target_deg`)를 조회·변경·저장·초기화한다.
+로봇의 PID 계수(`kp`, `ki`, `kd`, `target_deg`, `vkp`, `vki`)를 조회·변경·저장·초기화한다.
 """
 
 from __future__ import annotations
@@ -106,6 +106,8 @@ def _build_parser() -> argparse.ArgumentParser:
     set_parser.add_argument("--ki", type=float, default=None, help="적분 계수 ki")
     set_parser.add_argument("--kd", type=float, default=None, help="미분 계수 kd")
     set_parser.add_argument("--target-deg", type=float, default=None, help="목표 균형 각도(deg)")
+    set_parser.add_argument("--vkp", type=float, default=None, help="속도 비례 계수 vkp")
+    set_parser.add_argument("--vki", type=float, default=None, help="속도 적분(위치) 계수 vki")
 
     subparsers.add_parser("save", parents=[common], help="현재 RAM 계수를 로봇 NVS에 저장")
     subparsers.add_parser("reset", parents=[common], help="RAM 계수를 0으로 초기화")
@@ -130,7 +132,10 @@ def _parse_http_error(status: int, body: str) -> str:
 
 
 def _format_success(data: dict[str, Any]) -> str:
-    """성공 응답 JSON을 1줄 요약 문자열로 바꾼다."""
+    """성공 응답 JSON을 1줄 요약 문자열로 바꾼다.
+
+    구 서버 응답에는 `vkp`/`vki`가 없을 수 있으므로 그때는 0.0으로 채운다.
+    """
     params = data.get("params")
     if not isinstance(params, dict):
         raise ValueError("응답에 params 객체가 없습니다.")
@@ -140,8 +145,13 @@ def _format_success(data: dict[str, Any]) -> str:
     ki = float(params["ki"])
     kd = float(params["kd"])
     target_deg = float(params["target_deg"])
+    vkp = float(params.get("vkp", 0.0))
+    vki = float(params.get("vki", 0.0))
     storage = "[NVS]" if persisted else "[RAM]"
-    return f"OK rev={rev} kp={kp:.4f} ki={ki:.4f} kd={kd:.4f} target_deg={target_deg:.4f} {storage}"
+    return (
+        f"OK rev={rev} kp={kp:.4f} ki={ki:.4f} kd={kd:.4f} target_deg={target_deg:.4f} "
+        f"vkp={vkp:.4f} vki={vki:.4f} {storage}"
+    )
 
 
 def _post_params(endpoint: str, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
@@ -207,6 +217,8 @@ def main(
             ("--ki", "ki", args.ki),
             ("--kd", "kd", args.kd),
             ("--target-deg", "target_deg", args.target_deg),
+            ("--vkp", "vkp", args.vkp),
+            ("--vki", "vki", args.vki),
         ):
             if value is None:
                 continue
@@ -216,7 +228,8 @@ def main(
             params[key] = value
         if not params:
             print(
-                "오류: set 명령에는 --kp, --ki, --kd, --target-deg 중 하나 이상을 지정해야 합니다.",
+                "오류: set 명령에는 --kp, --ki, --kd, --target-deg, --vkp, --vki 중 "
+                "하나 이상을 지정해야 합니다.",
                 file=err_stream,
             )
             return 2

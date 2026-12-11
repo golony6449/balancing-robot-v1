@@ -38,6 +38,8 @@ class _MockServer:
                 "ki": 0.0,
                 "kd": 0.0,
                 "target_deg": 0.0,
+                "vkp": 0.0,
+                "vki": 0.0,
             },
         }
         owner = self
@@ -135,6 +137,8 @@ class TuneCliTests(unittest.TestCase):
                         "ki": 0.1,
                         "kd": 0.45,
                         "target_deg": -0.3,
+                        "vkp": 2.5,
+                        "vki": 0.5,
                     },
                 }
 
@@ -144,7 +148,8 @@ class TuneCliTests(unittest.TestCase):
                 self.assertEqual(err, "")
                 self.assertEqual(
                     out.strip(),
-                    f"OK rev=3 kp=12.5000 ki=0.1000 kd=0.4500 target_deg=-0.3000 {expected_tag}",
+                    f"OK rev=3 kp=12.5000 ki=0.1000 kd=0.4500 target_deg=-0.3000 "
+                    f"vkp=2.5000 vki=0.5000 {expected_tag}",
                 )
                 self.assertEqual(len(self.mock_server.requests), 1)
                 req = self.mock_server.requests[0]
@@ -157,7 +162,14 @@ class TuneCliTests(unittest.TestCase):
             "ok": True,
             "rev": 4,
             "persisted": False,
-            "params": {"kp": 12.5, "ki": 0.0, "kd": 0.0, "target_deg": -0.3},
+            "params": {
+                "kp": 12.5,
+                "ki": 0.0,
+                "kd": 0.0,
+                "target_deg": -0.3,
+                "vkp": 2.5,
+                "vki": 0.5,
+            },
         }
 
         code, out, err = _run_tune(
@@ -166,6 +178,7 @@ class TuneCliTests(unittest.TestCase):
 
         self.assertEqual(code, 0, msg=err)
         self.assertIn("rev=4", out)
+        self.assertIn("vkp=2.5000 vki=0.5000", out)
         self.assertEqual(
             self.mock_server.requests[0]["json"],
             {
@@ -176,20 +189,75 @@ class TuneCliTests(unittest.TestCase):
         )
 
         self.mock_server.requests.clear()
-        code, _, err = _run_tune(
+        code, out, err = _run_tune(
             [
                 "set",
                 "--kp", "10",
                 "--ki", "0.2",
                 "--kd", "0.5",
                 "--target-deg", "0.1",
+                "--vkp", "2.5",
+                "--vki", "0.5",
                 "--url", self.mock_server.base_url,
             ]
         )
         self.assertEqual(code, 0, msg=err)
+        self.assertIn("vkp=2.5000 vki=0.5000", out)
         self.assertEqual(
             self.mock_server.requests[0]["json"]["params"],
-            {"kp": 10.0, "ki": 0.2, "kd": 0.5, "target_deg": 0.1},
+            {"kp": 10.0, "ki": 0.2, "kd": 0.5, "target_deg": 0.1, "vkp": 2.5, "vki": 0.5},
+        )
+
+    def test_tune_set_vkp_vki_alone(self) -> None:
+        self.mock_server.response_body = {
+            "ok": True,
+            "rev": 7,
+            "persisted": False,
+            "params": {
+                "kp": 50.0,
+                "ki": 1.0,
+                "kd": 2.0,
+                "target_deg": 2.0,
+                "vkp": 2.5,
+                "vki": 0.5,
+            },
+        }
+
+        # --vkp 단독
+        code, out, err = _run_tune(["set", "--vkp", "2.5", "--url", self.mock_server.base_url])
+        self.assertEqual(code, 0, msg=err)
+        self.assertIn("vkp=2.5000 vki=0.5000", out)
+        self.assertEqual(
+            self.mock_server.requests[0]["json"],
+            {"action": "set", "source": "cli", "params": {"vkp": 2.5}},
+        )
+
+        # --vki 단독
+        self.mock_server.requests.clear()
+        code, out, err = _run_tune(["set", "--vki", "0.5", "--url", self.mock_server.base_url])
+        self.assertEqual(code, 0, msg=err)
+        self.assertIn("vkp=2.5000 vki=0.5000", out)
+        self.assertEqual(
+            self.mock_server.requests[0]["json"],
+            {"action": "set", "source": "cli", "params": {"vki": 0.5}},
+        )
+
+    def test_tune_old_server_response_without_vkp_vki_falls_back_to_zero(self) -> None:
+        # 구 서버(SCRUM-363)는 params에 vkp/vki를 넣지 않는다. 요약 줄은 0.0으로 채운다.
+        self.mock_server.response_body = {
+            "ok": True,
+            "rev": 8,
+            "persisted": False,
+            "params": {"kp": 12.5, "ki": 0.1, "kd": 0.45, "target_deg": -0.3},
+        }
+
+        code, out, err = _run_tune(["get", "--url", self.mock_server.base_url])
+
+        self.assertEqual(code, 0, msg=err)
+        self.assertEqual(
+            out.strip(),
+            "OK rev=8 kp=12.5000 ki=0.1000 kd=0.4500 target_deg=-0.3000 "
+            "vkp=0.0000 vki=0.0000 [RAM]",
         )
 
     def test_tune_set_without_any_param_returns_2_without_http(self) -> None:
@@ -198,17 +266,27 @@ class TuneCliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(self.mock_server.requests, [])
         self.assertIn("지정", err)
+        self.assertIn("--vkp", err)
+        self.assertIn("--vki", err)
 
     def test_tune_save_and_reset(self) -> None:
         self.mock_server.response_body = {
             "ok": True,
             "rev": 5,
             "persisted": True,
-            "params": {"kp": 12.5, "ki": 0.1, "kd": 0.45, "target_deg": -0.3},
+            "params": {
+                "kp": 12.5,
+                "ki": 0.1,
+                "kd": 0.45,
+                "target_deg": -0.3,
+                "vkp": 2.5,
+                "vki": 0.5,
+            },
         }
         code, out, err = _run_tune(["save", "--url", self.mock_server.base_url])
         self.assertEqual(code, 0, msg=err)
         self.assertIn("[NVS]", out)
+        self.assertIn("vkp=2.5000 vki=0.5000", out)
         self.assertEqual(self.mock_server.requests[0]["json"], {"action": "save", "source": "cli"})
 
         self.mock_server.requests.clear()
@@ -216,11 +294,19 @@ class TuneCliTests(unittest.TestCase):
             "ok": True,
             "rev": 6,
             "persisted": False,
-            "params": {"kp": 0.0, "ki": 0.0, "kd": 0.0, "target_deg": 0.0},
+            "params": {
+                "kp": 0.0,
+                "ki": 0.0,
+                "kd": 0.0,
+                "target_deg": 0.0,
+                "vkp": 0.0,
+                "vki": 0.0,
+            },
         }
         code, out, err = _run_tune(["reset", "--url", self.mock_server.base_url])
         self.assertEqual(code, 0, msg=err)
         self.assertIn("[RAM]", out)
+        self.assertIn("vkp=0.0000 vki=0.0000", out)
         self.assertEqual(self.mock_server.requests[0]["json"], {"action": "reset", "source": "cli"})
 
     def test_tune_uses_env_url_and_top_level_url(self) -> None:
@@ -242,6 +328,9 @@ class TuneCliTests(unittest.TestCase):
             ["set", "--ki", "inf", "--url", self.mock_server.base_url],
             ["set", "--kd=-inf", "--url", self.mock_server.base_url],
             ["set", "--target-deg", "NaN", "--url", self.mock_server.base_url],
+            ["set", "--vkp", "nan", "--url", self.mock_server.base_url],
+            ["set", "--vki", "inf", "--url", self.mock_server.base_url],
+            ["set", "--vki=-inf", "--url", self.mock_server.base_url],
         ):
             with self.subTest(argv=argv):
                 code, _, err = _run_tune(argv)

@@ -25,6 +25,7 @@
 #include "pid_protocol.h"
 #include "pid_service.h"
 #include "shared_state.h"
+#include "speed_loop.h"
 #include "wheel_speed.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
@@ -220,16 +221,17 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPo
     snprintf(filtText, sizeof(filtText), "%.2f", snap.filterDeg);
   }
 
-  // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361.
+  // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361,
+  // tilt_off는 SCRUM-367 속도 루프가 목표 각도에 더한 보정값이다.
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
       "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d safety=%s "
-      "spd_raw=%.1f spd=%.1f\n",
+      "spd_raw=%.1f spd=%.1f tilt_off=%.2f\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
       snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
       snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText, (long)snap.encL,
       (long)snap.encR, (int)snap.motorL, (int)snap.motorR, safetyReasonName(snap.safetyReason),
-      snap.wheelSpeedRawCps, snap.wheelSpeedCps);
+      snap.wheelSpeedRawCps, snap.wheelSpeedCps, snap.tiltOffsetDeg);
 }
 
 // 안전 게이트 이유가 바뀔 때 시리얼에 한 줄씩 남긴다(SCRUM-362). 화면/관리 태스크에서만 부른다.
@@ -307,10 +309,12 @@ void pollSerialPidCommand(char* lineBuf, size_t& lineLen, bool& lineOverflow) {
 
         const PidExecResult execRes = pidServiceExecute(op, patch);
         if (execRes.ok) {
-          Serial.printf("pid: ok rev=%lu kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f persisted=%d\n",
-                        (unsigned long)execRes.params.revision, execRes.params.kp,
-                        execRes.params.ki, execRes.params.kd, execRes.params.targetDeg,
-                        execRes.params.persisted ? 1 : 0);
+          Serial.printf(
+              "pid: ok rev=%lu kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f vkp=%.4f vki=%.4f "
+              "persisted=%d\n",
+              (unsigned long)execRes.params.revision, execRes.params.kp, execRes.params.ki,
+              execRes.params.kd, execRes.params.targetDeg, execRes.params.vkp, execRes.params.vki,
+              execRes.params.persisted ? 1 : 0);
         } else {
           Serial.printf("pid: err reason=%s\n", pidErrorName(execRes.err));
         }
@@ -350,6 +354,10 @@ void controlTask(void*) {
   bool hasLastEnc = false;
   float wheelSpeedRawCps = 0.0f;
   float wheelSpeedCps = 0.0f;
+  // 속도·위치 PI(SCRUM-367). 안전 게이트가 허용할 때만 적분하고, 막히면 매 틱 리셋한다.
+  SpeedLoopState speedLoopState = {};
+  speedLoopReset(speedLoopState);
+  float tiltOffsetDeg = 0.0f;
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
   bool motorOk = true;
@@ -432,11 +440,17 @@ void controlTask(void*) {
 
       int16_t cmd = 0;  // 보드에 쓸 값(+ = 뒤). 앞으로 굴리려면 음수
       if (safetyOut.allow && hasRate) {
-        const AnglePidOutput pidOut =
-            anglePidStep(pidState, pid, filterDeg, rateDegPerSec, pidDtSec, bala::kMotorLimit);
+        // 속도 루프(SCRUM-367)가 만든 보정 각도를 목표에 더해 안쪽 각도 PID에 넘긴다.
+        // vkp=vki=0(기본값)이면 tiltOffsetDeg도 0이라 기존 SCRUM-365 동작과 같다.
+        PidParams effectivePid = pid;
+        effectivePid.targetDeg = pid.targetDeg + tiltOffsetDeg;
+        const AnglePidOutput pidOut = anglePidStep(pidState, effectivePid, filterDeg,
+                                                   rateDegPerSec, pidDtSec, bala::kMotorLimit);
         cmd = anglePidToMotorBoardCmd(pidOut.forwardCmd);
       } else {
         anglePidReset(pidState);
+        speedLoopReset(speedLoopState);
+        tiltOffsetDeg = 0.0f;
       }
 
       ++encoderTicks;
@@ -464,6 +478,16 @@ void controlTask(void*) {
             const WheelSpeedOutput ws = wheelSpeedStep(wheelSpeedState, encL, encR, encDtSec);
             wheelSpeedRawCps = ws.valid ? ws.rawAvgCps : 0.0f;
             wheelSpeedCps = ws.filteredCps;
+            // 속도 루프는 엔코더 읽기가 성공한 50Hz 차례에만 한 스텝 적분한다(SCRUM-367).
+            if (safetyOut.allow && ws.valid) {
+              const SpeedLoopOutput sl =
+                  speedLoopStep(speedLoopState, pid.vkp, pid.vki, wheelSpeedCps, encDtSec);
+              tiltOffsetDeg = sl.tiltOffsetDeg;
+            } else if (!safetyOut.allow) {
+              // 정지 중 바퀴가 굴러도 재개 시 적분이 튀지 않게 매번 지운다.
+              speedLoopReset(speedLoopState);
+              tiltOffsetDeg = 0.0f;
+            }
           }
         }
       } else {
@@ -473,7 +497,8 @@ void controlTask(void*) {
 
     ControlSnapshot snap = {++seq,     s,      tiltDeg, gyroDeg, filterDeg,      motorOk,
                             calSource, motorL, motorR,  encL,    encR,
-                            safetyOut.allow, safetyOut.reason, wheelSpeedRawCps, wheelSpeedCps};
+                            safetyOut.allow, safetyOut.reason, wheelSpeedRawCps, wheelSpeedCps,
+                            tiltOffsetDeg};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
@@ -764,9 +789,10 @@ void setup() {
   sharedStateInit(calSource);
   const PidLoadSource pidSrc = pidServiceInit();
   const PidParams initPid = sharedReadPidParams();
-  Serial.printf("pid: kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f source=%s\n", initPid.kp, initPid.ki,
-                initPid.kd, initPid.targetDeg,
-                pidSrc == PidLoadSource::Stored ? "nvs" : "default");
+  Serial.printf(
+      "pid: kp=%.4f ki=%.4f kd=%.4f target_deg=%.4f vkp=%.4f vki=%.4f source=%s\n", initPid.kp,
+      initPid.ki, initPid.kd, initPid.targetDeg, initPid.vkp, initPid.vki,
+      pidSrc == PidLoadSource::Stored ? "nvs" : "default");
 
   // 텔레메트리 준비: 초기 메타데이터 → 링 버퍼 → Wi-Fi 상태(netTask 생성 전에 한 번).
   sharedPublishUiMeta({initMode, initBatteryLevel, 0});

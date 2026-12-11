@@ -123,6 +123,20 @@ bool applyKeyValueToken(const Slice& token, PidPatch& patch, bool& outOfRange) {
     if (parsed < kPidTargetDegMin || parsed > kPidTargetDegMax) outOfRange = true;
     return true;
   }
+  if (sliceEquals(key, "vkp")) {
+    if (patch.hasVkp) return false;
+    patch.hasVkp = true;
+    patch.vkp = parsed;
+    if (parsed < kPidVkpMin || parsed > kPidVkpMax) outOfRange = true;
+    return true;
+  }
+  if (sliceEquals(key, "vki")) {
+    if (patch.hasVki) return false;
+    patch.hasVki = true;
+    patch.vki = parsed;
+    if (parsed < kPidVkiMin || parsed > kPidVkiMax) outOfRange = true;
+    return true;
+  }
   return false;  // 알 수 없는 키 거부
 }
 
@@ -291,7 +305,7 @@ PidCmdParseResult pidParseVerifiedCommand(const char* raw, size_t rawLen,
     return PidCmdParseResult::Ok;
   }
 
-  // set 페이로드: 세미콜론(';') 구분 key=value 1~4개
+  // set 페이로드: 세미콜론(';') 구분 key=value 1~6개
   if (sliceEquals(payload, "-")) {
     return PidCmdParseResult::InvalidParam;
   }
@@ -341,12 +355,15 @@ size_t pidFormatAck(char* out, size_t outSize, const char* deviceId, const char*
 
   char canonBuf[kPidMaxPacketBytes];
   const int canonLenInt = snprintf(
-      canonBuf, sizeof(canonBuf), "#ack1,%s,%s,%lu,%s,%s,%lu,%lu,%d,%.4f,%.4f,%.4f,%.4f", deviceId,
-      bootId, static_cast<unsigned long>(cmdSeq), statusStr, detailStr,
-      static_cast<unsigned long>(tMs), static_cast<unsigned long>(params.revision), persistedInt,
+      canonBuf, sizeof(canonBuf),
+      "#ack1,%s,%s,%lu,%s,%s,%lu,%lu,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f", deviceId, bootId,
+      static_cast<unsigned long>(cmdSeq), statusStr, detailStr, static_cast<unsigned long>(tMs),
+      static_cast<unsigned long>(params.revision), persistedInt,
       static_cast<double>(normalizeZero(params.kp)), static_cast<double>(normalizeZero(params.ki)),
       static_cast<double>(normalizeZero(params.kd)),
-      static_cast<double>(normalizeZero(params.targetDeg)));
+      static_cast<double>(normalizeZero(params.targetDeg)),
+      static_cast<double>(normalizeZero(params.vkp)),
+      static_cast<double>(normalizeZero(params.vki)));
   if (canonLenInt <= 0 || static_cast<size_t>(canonLenInt) >= sizeof(canonBuf)) {
     return 0;
   }
