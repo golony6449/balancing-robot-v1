@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// Wi-Fi UDP 텔레메트리 전송 상태. netTask가 갱신하고 uiTask가 읽는다.
+// Wi-Fi UDP 텔레메트리 전송·명령 수신 상태. netTask가 갱신하고 uiTask가 읽는다.
 enum class NetState { Disabled, Connecting, Connected, Backoff };
 
 struct NetStatus {
@@ -14,6 +14,10 @@ struct NetStatus {
   uint16_t queueDepth;
   uint32_t rxCmds;
   uint32_t rxCmdInvalid;
+  // 조종 명령 #drv1(SCRUM-438, UDP 포트 DRIVE_PORT 기본 5051). 서명·세션·형식 실패와 순번 탈락은 모두 invalid.
+  uint32_t rxDrive;
+  uint32_t rxDriveInvalid;
+  char ip[16];  // 연결됐을 때 로컬 IP("192.168.0.10"), 아니면 "-"
 };
 
 // 시리얼 net: 줄에 쓰는 상태 이름("disabled"/"connecting"/"connected"/"backoff").

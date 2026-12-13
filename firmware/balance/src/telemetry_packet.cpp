@@ -61,7 +61,8 @@ size_t telemetryFormatBatch(char* out, size_t outSize, const char* deviceId, con
   const size_t seqLen = static_cast<size_t>(seqWritten);
 
   // 샘플 1~5줄을 먼저 고정 버퍼에 조립해 서명 입력과 전송 패킷에서 그대로 재사용한다.
-  char samplesBuf[768];
+  // 14열 최악값(실수 열 15자, 정수 열 최소값) 5줄도 담도록 패킷 상한만큼 잡는다(SCRUM-438).
+  char samplesBuf[kTelemetryMaxPacketBytes];
   size_t samplesLen = 0;
   for (size_t i = 0; i < sampleCount; ++i) {
     const TelemetrySample& s = samples[i];
@@ -69,17 +70,22 @@ size_t telemetryFormatBatch(char* out, size_t outSize, const char* deviceId, con
     char gyroText[16];
     char filtText[16];
     char gxText[16];
+    char drvVText[16];
+    char drvWText[16];
     formatFloatField(s.tiltDeg, tiltText, sizeof(tiltText));
     formatFloatField(s.gyroDeg, gyroText, sizeof(gyroText));
     formatFloatField(s.filterDeg, filtText, sizeof(filtText));
     formatFloatField(s.gx, gxText, sizeof(gxText));
+    formatFloatField(s.drvV, drvVText, sizeof(drvVText));
+    formatFloatField(s.drvW, drvWText, sizeof(drvWText));
 
+    // 14열: t_ms,mode,tilt,gyro,filt,gx,bat,jitter_max_us,enc_l,enc_r,motor_l,motor_r,drv_v,drv_w
     const size_t remaining = sizeof(samplesBuf) - samplesLen;
-    const int n =
-        snprintf(samplesBuf + samplesLen, remaining, "%lu,%c,%s,%s,%s,%s,%d,%lu,%ld,%ld,%ld,%ld\n",
-                 (unsigned long)s.tMs, s.mode, tiltText, gyroText, filtText, gxText, s.batteryLevel,
-                 (unsigned long)s.jitterMaxUs, (long)s.encL, (long)s.encR, (long)s.motorL,
-                 (long)s.motorR);
+    const int n = snprintf(samplesBuf + samplesLen, remaining,
+                           "%lu,%c,%s,%s,%s,%s,%d,%lu,%ld,%ld,%ld,%ld,%s,%s\n", (unsigned long)s.tMs,
+                           s.mode, tiltText, gyroText, filtText, gxText, s.batteryLevel,
+                           (unsigned long)s.jitterMaxUs, (long)s.encL, (long)s.encR,
+                           (long)s.motorL, (long)s.motorR, drvVText, drvWText);
     if (n <= 0 || static_cast<size_t>(n) >= remaining) {
       out[0] = '\0';
       return 0;

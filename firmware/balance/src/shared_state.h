@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 
+#include "drive_cmd.h"
 #include "gyro_cal.h"
 #include "imu_reader.h"
 #include "jitter.h"
@@ -29,6 +30,10 @@ struct ControlSnapshot {
   float wheelSpeedCps;
   // 속도 루프(SCRUM-367)가 각도 PID 목표에 더한 보정 각도(deg, 뒤 = -).
   float tiltOffsetDeg;
+  // 조종 목표(SCRUM-438): drive_cmd 목표 상태의 출력(자르고·게이트·데드맨을 거친 값)과 그 이유.
+  float driveSpeedRps;  // rev/s, 앞 = +
+  float driveTurnDps;   // deg/s, 왼쪽 = +
+  DriveReason driveReason;
 };
 
 // 화면/관리 태스크(Core 0)가 갱신해 두고, 제어 태스크(Core 1)가 텔레메트리 샘플을
@@ -70,3 +75,15 @@ JitterSummary sharedTakeJitterSummary();
 // Core 1 제어 태스크가 스핀락으로 스냅샷만 읽어 지터 영향을 없앤다.
 void sharedPublishPidParams(const PidParams& params);
 PidParams sharedReadPidParams();
+
+// 조종 명령(#drv1, SCRUM-438): netTask(Core 0)가 서명·세션·순번 검증을 통과한 최신 명령만 게시한다.
+// rxCount는 게시할 때마다 1씩 늘어, 제어 태스크(Core 1)가 바뀌었을 때만 목표 상태에 넣는다.
+// 데드맨·상한·게이트 판단은 제어 태스크가 drive_cmd 목표 상태로 한다.
+struct DriveCmdShared {
+  float speedRps;   // 자르기 전 값(유한)
+  float turnDps;
+  uint32_t rxMs;    // netTask가 받은 millis
+  uint32_t rxCount; // 단조 증가 게시 횟수
+};
+void sharedPublishDriveCmd(float speedRps, float turnDps, uint32_t rxMs);
+DriveCmdShared sharedReadDriveCmd();

@@ -15,6 +15,7 @@
 #include "balance_toggle.h"
 #include "cal_store.h"
 #include "comp_filter.h"
+#include "drive_cmd.h"
 #include "gyro_cal.h"
 #include "i2c_lock.h"
 #include "imu_reader.h"
@@ -65,7 +66,8 @@ constexpr float kFilterAlpha = 0.99f;
 
 constexpr uint32_t kControlStackSize = 4096;
 constexpr uint32_t kUiStackSize = 4096;
-constexpr uint32_t kNetStackSize = 6144;
+// SCRUM-438: 14열 텔레메트리 조립 버퍼(768→1024B)·조종 수신 버퍼·mDNS 시작이 더해져 여유를 늘렸다.
+constexpr uint32_t kNetStackSize = 8192;
 constexpr UBaseType_t kControlPriority = tskIDLE_PRIORITY + 3;
 constexpr UBaseType_t kUiPriority = tskIDLE_PRIORITY + 1;
 constexpr UBaseType_t kNetPriority = tskIDLE_PRIORITY + 1;
@@ -223,15 +225,17 @@ void printStatus(Mode mode, const ControlSnapshot& snap, int batteryLevel, UsbPo
 
   // 새 키는 맨 끝에만 덧붙인다(기존 키·순서는 그대로). enc_l·enc_r·mot_l·mot_r은 SCRUM-361,
   // tilt_off는 SCRUM-367 속도 루프가 목표 각도에 더한 보정값이다.
+  // drv_v·drv_w·drv는 SCRUM-438 조종 목표(자르고·게이트·데드맨을 거친 값)와 그 이유다.
   Serial.printf(
       "t=%lu mode=%s ax=%.3f ay=%.3f az=%.3f gx=%.2f gy=%.2f gz=%.2f tilt=%s bat=%d chg=%d "
       "motor=%s gyro=%s cal=%s filt=%s enc_l=%ld enc_r=%ld mot_l=%d mot_r=%d safety=%s "
-      "spd_raw=%.1f spd=%.1f tilt_off=%.2f\n",
+      "spd_raw=%.1f spd=%.1f tilt_off=%.2f drv_v=%.2f drv_w=%.1f drv=%s\n",
       (unsigned long)millis(), modeName(mode), snap.imu.ax, snap.imu.ay, snap.imu.az, snap.imu.gx,
       snap.imu.gy, snap.imu.gz, tiltText, batteryLevel, isUsbPowerConnected(usbPower) ? 1 : 0,
       snap.motorOk ? "ok" : "fail", gyroText, calSourceName(snap.cal), filtText, (long)snap.encL,
       (long)snap.encR, (int)snap.motorL, (int)snap.motorR, safetyReasonName(snap.safetyReason),
-      snap.wheelSpeedRawCps, snap.wheelSpeedCps, snap.tiltOffsetDeg);
+      snap.wheelSpeedRawCps, snap.wheelSpeedCps, snap.tiltOffsetDeg, snap.driveSpeedRps,
+      snap.driveTurnDps, driveReasonName(snap.driveReason));
 }
 
 // 안전 게이트 이유가 바뀔 때 시리얼에 한 줄씩 남긴다(SCRUM-362). 화면/관리 태스크에서만 부른다.
@@ -372,6 +376,11 @@ void controlTask(void*) {
     safetyInit(safety, counts.estop, counts.clear);
   }
   SafetyOutput safetyOut = {false, SafetyReason::Rearm};
+  // 조종 목표 상태(SCRUM-438). 부팅 직후에는 중립 명령을 먼저 받아야 한다(Rearm).
+  DriveState driveState;
+  driveStateInit(driveState);
+  uint32_t driveRxSeen = sharedReadDriveCmd().rxCount;
+  DriveOutput drive = {0.0f, 0.0f, DriveReason::Rearm};
 
   TickType_t lastWake = xTaskGetTickCount();
 
@@ -438,6 +447,18 @@ void controlTask(void*) {
       const SafetyInput in = {meta.mode, s.ok, filterDeg, testActive, counts.estop, counts.clear};
       safetyOut = safetyStep(safety, in);
 
+      // 조종 목표(SCRUM-438): netTask가 새로 게시한 명령이 있으면 목표 상태에 넣고, 안전 게이트
+      // 판단을 넣어 한 걸음 진행한다. 게이트가 막히면 목표도 0이다. 조종 목표는 게이트를 열거나
+      // 우회하지 못하며, 이번 변경에서는 모터 명령에 쓰지 않는다(표시·텔레메트리만).
+      {
+        const DriveCmdShared rx = sharedReadDriveCmd();
+        if (rx.rxCount != driveRxSeen) {
+          driveRxSeen = rx.rxCount;
+          driveStateOnCommand(driveState, rx.speedRps, rx.turnDps, rx.rxMs);
+        }
+        drive = driveStateStep(driveState, millis(), safetyOut.allow);
+      }
+
       int16_t cmd = 0;  // 보드에 쓸 값(+ = 뒤). 앞으로 굴리려면 음수
       if (safetyOut.allow && hasRate) {
         // 속도 루프(SCRUM-367)가 만든 보정 각도를 목표에 더해 안쪽 각도 PID에 넘긴다.
@@ -459,6 +480,7 @@ void controlTask(void*) {
 
       I2cGuard guard;
       if (guard.locked()) {
+        // TODO(SCRUM-442): 조종 목표 회전(drive.turnDps, deg/s, 왼쪽 = +)으로 좌우 바퀴 차이를 만든다.
         motorOk = bala::setMotorSpeed(cmd, cmd, &motorL, &motorR);
         if (!motorOk) {
           motorL = 0;  // 쓰기에 실패하면 보드가 무엇을 받았는지 모른다. 표시는 0으로 둔다
@@ -480,6 +502,8 @@ void controlTask(void*) {
             wheelSpeedCps = ws.filteredCps;
             // 속도 루프는 엔코더 읽기가 성공한 50Hz 차례에만 한 스텝 적분한다(SCRUM-367).
             if (safetyOut.allow && ws.valid) {
+              // TODO(SCRUM-440): 조종 목표 앞뒤 속도(drive.speedRps, rev/s, 앞 = +)를 속도 루프
+              // 목표로 넣는다(지금은 목표 0 = 제자리 유지).
               const SpeedLoopOutput sl =
                   speedLoopStep(speedLoopState, pid.vkp, pid.vki, wheelSpeedCps, encDtSec);
               tiltOffsetDeg = sl.tiltOffsetDeg;
@@ -498,7 +522,7 @@ void controlTask(void*) {
     ControlSnapshot snap = {++seq,     s,      tiltDeg, gyroDeg, filterDeg,      motorOk,
                             calSource, motorL, motorR,  encL,    encR,
                             safetyOut.allow, safetyOut.reason, wheelSpeedRawCps, wheelSpeedCps,
-                            tiltOffsetDeg};
+                            tiltOffsetDeg, drive.speedRps, drive.turnDps, drive.reason};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
@@ -519,6 +543,8 @@ void controlTask(void*) {
       ts.encR = encR;
       ts.motorL = motorL;
       ts.motorR = motorR;
+      ts.drvV = drive.speedRps;
+      ts.drvW = drive.turnDps;
       telemetryQueuePush(ts);
     }
   }
@@ -746,11 +772,14 @@ void uiTask(void*) {
     if (now - lastNetPrint >= kNetPrintIntervalMs) {
       lastNetPrint = now;
       const NetStatus ns = netGetStatus();
+      // rx_drv·rx_drv_inv·ip는 SCRUM-438 조종 명령 수신 카운터와 로컬 IP(연결 전 "-")다. 끝에만 덧붙인다.
       Serial.printf(
-          "net: enabled=%d state=%s rssi=%d tx_pkt=%lu drop=%lu q=%u rx_cmd=%lu rx_inv=%lu\n",
+          "net: enabled=%d state=%s rssi=%d tx_pkt=%lu drop=%lu q=%u rx_cmd=%lu rx_inv=%lu "
+          "rx_drv=%lu rx_drv_inv=%lu ip=%s\n",
           ns.enabled ? 1 : 0, netStateName(ns.state), ns.rssi, (unsigned long)ns.txPackets,
           (unsigned long)ns.dropSamples, (unsigned)ns.queueDepth, (unsigned long)ns.rxCmds,
-          (unsigned long)ns.rxCmdInvalid);
+          (unsigned long)ns.rxCmdInvalid, (unsigned long)ns.rxDrive,
+          (unsigned long)ns.rxDriveInvalid, ns.ip);
     }
   }
 }

@@ -7,3 +7,5 @@
 #define TELEMETRY_PORT 5050
 #define TELEMETRY_DEVICE_ID "bala2-v1"
 #define TELEMETRY_HMAC_KEY ""
+// 조종 명령 #drv1(SCRUM-438)을 받는 UDP 포트. 이 줄이 없으면 5051.
+#define DRIVE_PORT 5051
