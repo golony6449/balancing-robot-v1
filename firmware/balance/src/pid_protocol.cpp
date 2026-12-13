@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "hmac_sha256.h"
+#include "strict_number.h"
 
 namespace {
 
@@ -27,59 +28,6 @@ bool sliceEquals(const Slice& s, const char* lit) {
   return s.len == n && memcmp(s.ptr, lit, n) == 0;
 }
 
-bool parseUint32Strict(const Slice& s, uint32_t& out) {
-  if (s.len == 0 || s.len > 10) return false;
-  uint64_t acc = 0;
-  for (size_t i = 0; i < s.len; ++i) {
-    const char c = s.ptr[i];
-    if (c < '0' || c > '9') return false;
-    acc = acc * 10u + static_cast<uint64_t>(c - '0');
-    if (acc > 0xFFFFFFFFull) return false;
-  }
-  out = static_cast<uint32_t>(acc);
-  return true;
-}
-
-// 유한 10진 실수만 엄격히 허용한다(선행·후행 공백, 16진수 0x, nan/inf, 꼬리 문자 거부).
-bool parseFiniteDecimalFloat(const Slice& s, float& out) {
-  if (s.len == 0 || s.len >= 64) return false;
-
-  const char first = s.ptr[0];
-  if (!((first >= '0' && first <= '9') || first == '+' || first == '-' || first == '.')) {
-    return false;
-  }
-
-  // 16진 부동소수점(0x / 0X) 차단
-  size_t numStart = (first == '+' || first == '-') ? 1 : 0;
-  if (s.len - numStart >= 2 && s.ptr[numStart] == '0' &&
-      (s.ptr[numStart + 1] == 'x' || s.ptr[numStart + 1] == 'X')) {
-    return false;
-  }
-
-  bool hasDigit = false;
-  for (size_t i = 0; i < s.len; ++i) {
-    const char c = s.ptr[i];
-    if (c >= '0' && c <= '9') {
-      hasDigit = true;
-    } else if (c != '.' && c != '+' && c != '-' && c != 'e' && c != 'E') {
-      return false;
-    }
-  }
-  if (!hasDigit) return false;
-
-  char buf[64];
-  memcpy(buf, s.ptr, s.len);
-  buf[s.len] = '\0';
-
-  char* endPtr = nullptr;
-  const float val = strtof(buf, &endPtr);
-  if (endPtr != buf + s.len || !std::isfinite(val)) {
-    return false;
-  }
-  out = (val == 0.0f) ? 0.0f : val;
-  return true;
-}
-
 // 단일 key=value 토큰을 패치에 반영한다. 구문/중복키/비정상 숫자는 false, 범위 초과는 outOfRange에 표시.
 bool applyKeyValueToken(const Slice& token, PidPatch& patch, bool& outOfRange) {
   const char* eq = static_cast<const char*>(memchr(token.ptr, '=', token.len));
@@ -93,7 +41,7 @@ bool applyKeyValueToken(const Slice& token, PidPatch& patch, bool& outOfRange) {
   if (memchr(val.ptr, '=', val.len) != nullptr) return false;
 
   float parsed = 0.0f;
-  if (!parseFiniteDecimalFloat(val, parsed)) return false;
+  if (!parseFiniteDecimalFloat(val.ptr, val.len, parsed)) return false;
 
   if (sliceEquals(key, "kp")) {
     if (patch.hasKp) return false;  // 중복 키 거부
@@ -270,7 +218,7 @@ PidCmdParseResult pidParseVerifiedCommand(const char* raw, size_t rawLen,
 
   // 3) cmd_seq(1 이상 uint32) 검증
   uint32_t seq = 0;
-  if (!parseUint32Strict(fields[3], seq) || seq == 0) {
+  if (!parseUint32Strict(fields[3].ptr, fields[3].len, seq) || seq == 0) {
     return PidCmdParseResult::InvalidFormat;
   }
 
