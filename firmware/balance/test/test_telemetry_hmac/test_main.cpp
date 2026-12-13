@@ -1,7 +1,9 @@
-// 텔레메트리 UDP 패킷 HMAC-SHA256 서명(SCRUM-394) PC 단위 테스트. 실행: pio test -e native
+// 텔레메트리 UDP 패킷 HMAC-SHA256 서명(SCRUM-394)·14열 샘플(SCRUM-438) PC 단위 테스트. 실행: pio test -e native
 #include <unity.h>
 
 #include <cmath>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
 
 #include "hmac_sha256.h"
@@ -95,13 +97,13 @@ void test_constant_time_equal() {
 
 void test_format_batch_without_key_keeps_dash_auth() {
   const TelemetrySample samples[2] = {
-      {12050, 'N', -1.23f, -1.10f, -1.18f, 0.45f, 100, 5002, 0, 0, 0, 0},
-      {12070, 'N', -1.21f, -1.08f, -1.17f, 0.32f, 100, 5002, 0, 0, 0, 0},
+      {12050, 'N', -1.23f, -1.10f, -1.18f, 0.45f, 100, 5002, 0, 0, 0, 0, 0.25f, -45.0f},
+      {12070, 'N', -1.21f, -1.08f, -1.17f, 0.32f, 100, 5002, 0, 0, 0, 0, 0.0f, 0.0f},
   };
   const char* expected =
       "#v1,bala2-v1,a3f91c20,42,-\n"
-      "12050,N,-1.23,-1.10,-1.18,0.45,100,5002,0,0,0,0\n"
-      "12070,N,-1.21,-1.08,-1.17,0.32,100,5002,0,0,0,0\n";
+      "12050,N,-1.23,-1.10,-1.18,0.45,100,5002,0,0,0,0,0.25,-45.00\n"
+      "12070,N,-1.21,-1.08,-1.17,0.32,100,5002,0,0,0,0,0.00,0.00\n";
 
   char outDefault[kTelemetryMaxPacketBytes];
   const size_t lenDefault =
@@ -124,14 +126,14 @@ void test_format_batch_without_key_keeps_dash_auth() {
 
 void test_format_batch_matches_golden_vector_two_samples() {
   const TelemetrySample samples[2] = {
-      {12050, 'N', -1.23f, -1.10f, -1.18f, 0.45f, 100, 5002, 0, 0, 0, 0},
-      {12070, 'N', -1.21f, -1.08f, -1.17f, 0.32f, 100, 5002, 0, 0, 0, 0},
+      {12050, 'N', -1.23f, -1.10f, -1.18f, 0.45f, 100, 5002, 0, 0, 0, 0, 0.25f, -45.0f},
+      {12070, 'N', -1.21f, -1.08f, -1.17f, 0.32f, 100, 5002, 0, 0, 0, 0, 0.0f, 0.0f},
   };
   const char* expected =
       "#v1,bala2-v1,a3f91c20,42,"
-      "hmac256:c906868fa8b97c02fa1845125cfbddc659f8127b4dcac0552e51434b4059f14b\n"
-      "12050,N,-1.23,-1.10,-1.18,0.45,100,5002,0,0,0,0\n"
-      "12070,N,-1.21,-1.08,-1.17,0.32,100,5002,0,0,0,0\n";
+      "hmac256:0fb59811bce7bfee31a724d509b5288d0501195582400efa62cda6a1a03774a5\n"
+      "12050,N,-1.23,-1.10,-1.18,0.45,100,5002,0,0,0,0,0.25,-45.00\n"
+      "12070,N,-1.21,-1.08,-1.17,0.32,100,5002,0,0,0,0,0.00,0.00\n";
 
   char out[kTelemetryMaxPacketBytes];
   const size_t len = telemetryFormatBatch(out, sizeof(out), "bala2-v1", "a3f91c20", 42, samples, 2,
@@ -144,12 +146,12 @@ void test_format_batch_matches_golden_vector_two_samples() {
 
 void test_format_batch_matches_golden_vector_nan_sample() {
   const TelemetrySample samples[1] = {
-      {1000, 'W', NAN, 0.00f, NAN, 0.12f, 75, 0, 0, 0, 0, 0},
+      {1000, 'W', NAN, 0.00f, NAN, 0.12f, 75, 0, 0, 0, 0, 0, 0.0f, 0.0f},
   };
   const char* expected =
       "#v1,bala2-v1,a3f91c20,0,"
-      "hmac256:89b6bb906513fdb92f7710e850b47c6f139130dd79dbe53d051053573e7a497b\n"
-      "1000,W,nan,0.00,nan,0.12,75,0,0,0,0,0\n";
+      "hmac256:07aaf1379e5e8e9e5b348ef498eb5c5d0579cc046a53a2d0fed15ce70c433942\n"
+      "1000,W,nan,0.00,nan,0.12,75,0,0,0,0,0,0.00,0.00\n";
 
   char out[kTelemetryMaxPacketBytes];
   const size_t len = telemetryFormatBatch(out, sizeof(out), "bala2-v1", "a3f91c20", 0, samples, 1,
@@ -162,12 +164,12 @@ void test_format_batch_matches_golden_vector_nan_sample() {
 
 void test_format_batch_fails_safely_when_buffer_too_small_for_hmac() {
   const TelemetrySample samples[1] = {
-      {1000, 'W', NAN, 0.00f, NAN, 0.12f, 75, 0, 0, 0, 0, 0},
+      {1000, 'W', NAN, 0.00f, NAN, 0.12f, 75, 0, 0, 0, 0, 0, 0.0f, 0.0f},
   };
   const char* expectedSigned =
       "#v1,bala2-v1,a3f91c20,0,"
-      "hmac256:89b6bb906513fdb92f7710e850b47c6f139130dd79dbe53d051053573e7a497b\n"
-      "1000,W,nan,0.00,nan,0.12,75,0,0,0,0,0\n";
+      "hmac256:07aaf1379e5e8e9e5b348ef498eb5c5d0579cc046a53a2d0fed15ce70c433942\n"
+      "1000,W,nan,0.00,nan,0.12,75,0,0,0,0,0,0.00,0.00\n";
   const size_t exactLen = strlen(expectedSigned);
 
   // 미서명일 때는 충분하지만 서명(72바이트)이 들어가면 부족한 버퍼 크기(NUL 1바이트 부족 포함)
@@ -199,6 +201,60 @@ void test_format_batch_fails_safely_when_buffer_too_small_for_hmac() {
   TEST_ASSERT_EQUAL_CHAR('\0', largeOut[0]);
 }
 
+void test_format_batch_14_columns_and_drive_nan() {
+  // 14열 순서: t_ms,mode,tilt,gyro,filt,gx,bat,jitter_max_us,enc_l,enc_r,motor_l,motor_r,drv_v,drv_w
+  const TelemetrySample samples[1] = {
+      {500, 'N', 1.0f, 2.0f, 3.0f, 4.0f, 50, 5100, -12, 34, -56, 78, -0.3f, NAN},
+  };
+  const char* expected =
+      "#v1,bala2-v1,a3f91c20,1,-\n"
+      "500,N,1.00,2.00,3.00,4.00,50,5100,-12,34,-56,78,-0.30,nan\n";
+  char out[kTelemetryMaxPacketBytes];
+  const size_t len =
+      telemetryFormatBatch(out, sizeof(out), "bala2-v1", "a3f91c20", 1, samples, 1);
+  TEST_ASSERT_EQUAL_UINT32(strlen(expected), len);
+  TEST_ASSERT_EQUAL_STRING(expected, out);
+
+  // 샘플 줄의 쉼표는 13개(= 14열)다.
+  const char* line = strchr(out, '\n') + 1;
+  size_t commas = 0;
+  for (const char* p = line; *p != '\n'; ++p) {
+    if (*p == ',') ++commas;
+  }
+  TEST_ASSERT_EQUAL_UINT32(13, commas);
+}
+
+void test_format_batch_worst_case_five_samples_fit_1024() {
+  // 모든 열이 가장 길게 찍히는 값: 실수 열은 15자(16바이트 버퍼 한도), 정수 열은 최소값,
+  // 순번·시각은 uint32 최대값. 이 경우에도 서명 포함 5샘플 패킷이 1024바이트 안에 들어야 한다.
+  const float longFloat = -99999999999.0f;  // "%.2f" → 15자
+  char probe[32];
+  snprintf(probe, sizeof(probe), "%.2f", static_cast<double>(longFloat));
+  TEST_ASSERT_EQUAL_UINT32(15, strlen(probe));
+
+  TelemetrySample samples[kTelemetryMaxBatchSamples];
+  for (size_t i = 0; i < kTelemetryMaxBatchSamples; ++i) {
+    samples[i] = {0xFFFFFFFFu, 'N',       longFloat,   longFloat, longFloat,
+                  longFloat,   INT32_MIN, 0xFFFFFFFFu, INT32_MIN, INT32_MIN,
+                  INT32_MIN,   INT32_MIN, longFloat,   longFloat};
+  }
+
+  char out[kTelemetryMaxPacketBytes + 64];
+  const size_t len = telemetryFormatBatch(out, sizeof(out), "bala2-v1", "a3f91c20", 0xFFFFFFFFu,
+                                          samples, kTelemetryMaxBatchSamples,
+                                          "test-shared-secret-394");
+  TEST_ASSERT_TRUE(len > 0);
+  TEST_ASSERT_TRUE(len <= kTelemetryMaxPacketBytes);
+  TEST_ASSERT_EQUAL_UINT32(strlen(out), len);
+
+  // 줄 수: 헤더 1 + 샘플 5
+  size_t lines = 0;
+  for (size_t i = 0; i < len; ++i) {
+    if (out[i] == '\n') ++lines;
+  }
+  TEST_ASSERT_EQUAL_UINT32(1 + kTelemetryMaxBatchSamples, lines);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_rfc4231_case2_short_key);
@@ -209,5 +265,7 @@ int main(int, char**) {
   RUN_TEST(test_format_batch_matches_golden_vector_two_samples);
   RUN_TEST(test_format_batch_matches_golden_vector_nan_sample);
   RUN_TEST(test_format_batch_fails_safely_when_buffer_too_small_for_hmac);
+  RUN_TEST(test_format_batch_14_columns_and_drive_nan);
+  RUN_TEST(test_format_batch_worst_case_five_samples_fit_1024);
   return UNITY_END();
 }

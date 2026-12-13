@@ -19,6 +19,8 @@ struct TelemetrySample {
   int32_t encR;
   int32_t motorL;
   int32_t motorR;
+  float drvV;           // 조종 목표 앞뒤 속도(rev/s, 앞 = +). drive_cmd 출력(SCRUM-438)
+  float drvW;           // 조종 목표 회전 속도(deg/s, 왼쪽 = +)
 };
 
 struct TelemetryQueueStats {
