@@ -4,6 +4,7 @@
 #include "net_task.h"
 
 #include <Arduino.h>
+#include <ESPmDNS.h>
 #include <WiFi.h>
 #include <WiFiUdp.h>
 #include <esp_random.h>
@@ -11,7 +12,9 @@
 #include <freertos/portmacro.h>
 #include <freertos/task.h>
 #include <stdio.h>
+#include <string.h>
 
+#include "drive_cmd.h"
 #include "pid_protocol.h"
 #include "pid_service.h"
 #include "shared_state.h"
@@ -41,6 +44,11 @@
 #ifndef TELEMETRY_HMAC_KEY
 #define TELEMETRY_HMAC_KEY ""
 #endif
+// 조종 명령 #drv1(SCRUM-438)을 받는 고정 UDP 포트. PC가 직접 보내므로 임의 포트가 아니다.
+#ifndef DRIVE_PORT
+#define DRIVE_PORT 5051
+#endif
+static_assert(DRIVE_PORT > 0 && DRIVE_PORT <= 65535, "DRIVE_PORT는 1~65535여야 한다");
 
 namespace {
 
@@ -77,9 +85,15 @@ size_t batchCount = 0;
 uint32_t batchFirstMs = 0;
 uint32_t lastRssiMs = 0;
 PidCmdTracker cmdTracker = {};
+// 조종 명령(SCRUM-438). boot_id가 부팅마다 바뀌므로 순번 추적기는 Wi-Fi 재연결에도 유지한다.
+uint32_t rxDrive = 0;
+uint32_t rxDriveInvalid = 0;
+DriveSeqTracker driveTracker = {0};
+bool mdnsStarted = false;
+char localIp[16] = "-";
 
 // uiTask가 읽는 스냅샷. 변경 시 netMux로 보호한다.
-NetStatus statusSnapshot = {false, false, NetState::Disabled, 0, 0, 0, 0, 0, 0};
+NetStatus statusSnapshot = {false, false, NetState::Disabled, 0, 0, 0, 0, 0, 0, 0, 0, "-"};
 
 bool readDesiredEnabled() {
   portENTER_CRITICAL(&netMux);
@@ -91,10 +105,11 @@ bool readDesiredEnabled() {
 // 상태 머신 한 바퀴가 끝날 때마다 현재 통계를 스냅샷으로 복사한다.
 void publishStatus() {
   const TelemetryQueueStats q = telemetryQueueStats();
-  const NetStatus snapshot = {
-      readDesiredEnabled(), configured, taskState, rssi, txPackets, q.droppedCount + droppedByNet,
-      q.depth,              rxCmds,     rxCmdInvalid,
-  };
+  NetStatus snapshot = {readDesiredEnabled(), configured,    taskState,
+                        rssi,                 txPackets,     q.droppedCount + droppedByNet,
+                        q.depth,              rxCmds,        rxCmdInvalid,
+                        rxDrive,              rxDriveInvalid, {0}};
+  memcpy(snapshot.ip, localIp, sizeof(snapshot.ip));
   portENTER_CRITICAL(&netMux);
   statusSnapshot = snapshot;
   portEXIT_CRITICAL(&netMux);
@@ -110,6 +125,27 @@ void startConnect(uint32_t now) {
   taskState = NetState::Connecting;
   connectStartMs = now;
   rssi = 0;  // 연결 전 RSSI는 의미가 없다
+}
+
+// Wi-Fi가 연결된 자리에서 텔레메트리 소켓·조종 소켓·mDNS를 함께 연다(SCRUM-438).
+// mDNS 호스트 이름은 TELEMETRY_DEVICE_ID(기본 bala2-v1 → bala2-v1.local). 실패해도 IP로 찾을 수 있다.
+void openLinks(WiFiUDP& udp, WiFiUDP& driveUdp) {
+  udp.begin(0);
+  driveUdp.begin(static_cast<uint16_t>(DRIVE_PORT));
+  mdnsStarted = MDNS.begin(TELEMETRY_DEVICE_ID);
+  const IPAddress ip = WiFi.localIP();
+  snprintf(localIp, sizeof(localIp), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+}
+
+// 끊기거나 네트워크를 끌 때 openLinks로 연 것을 모두 닫는다.
+void closeLinks(WiFiUDP& udp, WiFiUDP& driveUdp) {
+  udp.stop();
+  driveUdp.stop();
+  if (mdnsStarted) {
+    MDNS.end();
+    mdnsStarted = false;
+  }
+  snprintf(localIp, sizeof(localIp), "-");
 }
 
 // UDP 한 패킷을 보낸다. 목적지 IP를 미리 파싱했으면 DNS 블로킹 없이 그 IP로 보낸다.
@@ -221,6 +257,44 @@ void handleIncomingCommands(WiFiUDP& udp) {
   }
 }
 
+// 조종 소켓에 들어온 #drv1을 틱당 최대 kMaxRxPacketsPerTick개 논블로킹으로 처리한다(SCRUM-438).
+// 서명·세션·형식·순번을 모두 통과한 명령만 공유 상태에 게시한다. 응답은 보내지 않는다.
+// 데드맨·상한·게이트 판단은 여기서 하지 않고 제어 태스크(Core 1)의 drive_cmd 목표 상태가 한다.
+void handleIncomingDrive(WiFiUDP& driveUdp) {
+  for (size_t i = 0; i < kMaxRxPacketsPerTick; ++i) {
+    const int pktSize = driveUdp.parsePacket();
+    if (pktSize <= 0) break;
+
+    if (pktSize > static_cast<int>(kDriveMaxPacketBytes)) {
+      while (driveUdp.read() >= 0) {
+      }
+      ++rxDriveInvalid;
+      continue;
+    }
+
+    char rxBuf[kDriveMaxPacketBytes + 1];
+    const int readLen =
+        driveUdp.read(reinterpret_cast<uint8_t*>(rxBuf), static_cast<size_t>(pktSize));
+    if (readLen <= 0) {
+      ++rxDriveInvalid;
+      continue;
+    }
+    rxBuf[readLen] = '\0';
+
+    DriveCommand cmd = {};
+    const DriveParseResult res =
+        driveParseVerifiedCommand(rxBuf, static_cast<size_t>(readLen), TELEMETRY_DEVICE_ID,
+                                  bootId, TELEMETRY_HMAC_KEY, cmd);
+    if (res != DriveParseResult::Ok || !driveSeqTrackerAccept(driveTracker, cmd.seq)) {
+      ++rxDriveInvalid;
+      continue;
+    }
+
+    sharedPublishDriveCmd(cmd.speedRps, cmd.turnDps, millis());
+    ++rxDrive;
+  }
+}
+
 }  // namespace
 
 const char* netStateName(NetState state) {
@@ -238,6 +312,9 @@ void netInit() {
   pidCmdTrackerInit(cmdTracker);
   rxCmds = 0;
   rxCmdInvalid = 0;
+  driveSeqTrackerInit(driveTracker);
+  rxDrive = 0;
+  rxDriveInvalid = 0;
 
   configured = (WIFI_SSID[0] != '\0') && (TELEMETRY_HOST[0] != '\0') && (TELEMETRY_PORT > 0) &&
                (TELEMETRY_PORT <= 65535);
@@ -245,7 +322,7 @@ void netInit() {
 
   portENTER_CRITICAL(&netMux);
   desiredEnabled = configured;  // 설정이 채워졌을 때만 부팅 시 ON
-  statusSnapshot = {configured, configured, NetState::Disabled, 0, 0, 0, 0, 0, 0};
+  statusSnapshot = {configured, configured, NetState::Disabled, 0, 0, 0, 0, 0, 0, 0, 0, "-"};
   portEXIT_CRITICAL(&netMux);
 }
 
@@ -272,6 +349,7 @@ NetStatus netGetStatus() {
 
 void netTask(void*) {
   WiFiUDP udp;
+  WiFiUDP driveUdp;  // 조종 명령 #drv1 전용(고정 포트 DRIVE_PORT)
   TickType_t lastWake = xTaskGetTickCount();
 
   for (;;) {
@@ -281,7 +359,7 @@ void netTask(void*) {
     // 스트리밍 OFF 또는 설정 없음: RF를 완전히 끄고 큐만 비운다(drop 통계는 올리지 않음).
     if (!configured || !readDesiredEnabled()) {
       if (taskState != NetState::Disabled) {
-        udp.stop();
+        closeLinks(udp, driveUdp);
         WiFi.disconnect(true);
         WiFi.mode(WIFI_OFF);
         taskState = NetState::Disabled;
@@ -301,7 +379,7 @@ void netTask(void*) {
 
       case NetState::Connecting:
         if (WiFi.status() == WL_CONNECTED) {
-          udp.begin(0);
+          openLinks(udp, driveUdp);
           taskState = NetState::Connected;
           backoffMs = kBackoffInitialMs;
           batchCount = 0;
@@ -327,7 +405,7 @@ void netTask(void*) {
 
       case NetState::Connected:
         if (WiFi.status() != WL_CONNECTED) {
-          udp.stop();
+          closeLinks(udp, driveUdp);
           WiFi.disconnect(false);
           taskState = NetState::Backoff;
           backoffUntilMs = now + kBackoffInitialMs;
@@ -364,6 +442,7 @@ void netTask(void*) {
           }
 
           handleIncomingCommands(udp);
+          handleIncomingDrive(driveUdp);
 
           if (static_cast<uint32_t>(now - lastRssiMs) >= kRssiIntervalMs) {
             lastRssiMs = now;

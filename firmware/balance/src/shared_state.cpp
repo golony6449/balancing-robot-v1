@@ -15,6 +15,7 @@ UiMeta latestUiMeta = {Mode::Charging, 0, 0};
 uint32_t motorTestUntilMs = 0;
 EstopCounts estopCounts = {0, 0};
 PidParams latestPidParams = pidParamsDefault();
+DriveCmdShared latestDriveCmd = {0.0f, 0.0f, 0, 0};
 
 }  // namespace
 
@@ -29,12 +30,16 @@ void sharedStateInit(CalSource cal) {
   latestSnapshot.seq = 0;
   latestSnapshot.safetyAllow = false;
   latestSnapshot.safetyReason = SafetyReason::Rearm;
+  latestSnapshot.driveSpeedRps = 0.0f;
+  latestSnapshot.driveTurnDps = 0.0f;
+  latestSnapshot.driveReason = DriveReason::Rearm;  // 부팅 직후 조종은 중립 대기
   jitterReset(jitterStats);
   // 초기 안전 기본값: 모드 불명이면 충전(모터 차단)으로 두고 지터는 아직 없다.
   latestUiMeta = {Mode::Charging, 0, 0};
   motorTestUntilMs = 0;
   estopCounts = {0, 0};
   latestPidParams = pidParamsDefault();
+  latestDriveCmd = {0.0f, 0.0f, 0, 0};
   portEXIT_CRITICAL(&stateMux);
 }
 
@@ -119,6 +124,22 @@ void sharedPublishPidParams(const PidParams& params) {
 PidParams sharedReadPidParams() {
   portENTER_CRITICAL(&stateMux);
   const PidParams copy = latestPidParams;
+  portEXIT_CRITICAL(&stateMux);
+  return copy;
+}
+
+void sharedPublishDriveCmd(float speedRps, float turnDps, uint32_t rxMs) {
+  portENTER_CRITICAL(&stateMux);
+  latestDriveCmd.speedRps = speedRps;
+  latestDriveCmd.turnDps = turnDps;
+  latestDriveCmd.rxMs = rxMs;
+  ++latestDriveCmd.rxCount;
+  portEXIT_CRITICAL(&stateMux);
+}
+
+DriveCmdShared sharedReadDriveCmd() {
+  portENTER_CRITICAL(&stateMux);
+  const DriveCmdShared copy = latestDriveCmd;
   portEXIT_CRITICAL(&stateMux);
   return copy;
 }
