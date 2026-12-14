@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from bala_sim.compare import MeasuredRun, UnknownSegment, load_measured
+from bala_sim.live import main_live
 from bala_sim.native import SIM_DIR, CompilerNotFound
 from bala_sim.physics import load_params
 from bala_sim.plot import plot_run
@@ -84,6 +85,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="결과 CSV·PNG 저장 폴더 (기본: tools/sim/runs)",
     )
     parser.add_argument("--no-show", action="store_true", help="그래프 창을 띄우지 않음")
+    parser.add_argument("--live", action="store_true", help="실시간 시뮬레이터 놀이터 창 실행")
     return parser
 
 
@@ -117,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.live:
+            live_gains = _resolve_gains(Gains(), None, args)
+            live_seed = args.seed if args.seed is not None else 0
+            return main_live(args.params, live_gains, args.noise, live_seed)
+
         measured: MeasuredRun | None = None
         if args.compare is not None:
             measured = load_measured(args.compare, segment=args.segment)

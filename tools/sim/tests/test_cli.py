@@ -6,6 +6,9 @@ import csv
 import json
 from pathlib import Path
 
+import pytest
+
+import bala_sim.cli as cli_mod
 from bala_sim.cli import main
 from bala_sim.runner import COLUMNS
 
@@ -73,3 +76,21 @@ def test_unknown_segment_exit_code(tmp_path: Path) -> None:
         ]
     )
     assert code == 2
+
+
+def test_cli_live_calls_main_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, object] = {}
+
+    def fake_main_live(params_path: Path | None, gains: object, noise: bool, seed: int) -> int:
+        captured["params_path"] = params_path
+        captured["gains"] = gains
+        captured["noise"] = noise
+        captured["seed"] = seed
+        return 0
+
+    monkeypatch.setattr(cli_mod, "main_live", fake_main_live)
+    code = main(["--live", "--vkp", "3"])
+    assert code == 0
+    assert captured["gains"].vkp == 3.0  # type: ignore[union-attr]
+    assert captured["noise"] is False
+    assert captured["seed"] == 0
