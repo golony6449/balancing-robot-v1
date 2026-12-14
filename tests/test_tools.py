@@ -235,7 +235,7 @@ class MainTests(unittest.TestCase):
         code, out, _ = run_main(["list"], fake)
 
         self.assertEqual(code, 0)
-        for name in ("plot", "build", "flash", "tune"):
+        for name in ("plot", "build", "flash", "tune", "drive"):
             self.assertIn(name, out)
         self.assertEqual(fake.calls, [])
 
@@ -307,6 +307,38 @@ class TuneTests(unittest.TestCase):
         code, _, _ = run_main(["tune", "set"], fake)
 
         self.assertEqual(code, 2)
+        self.assertEqual(len(fake.calls), 1)
+
+
+class DriveTests(unittest.TestCase):
+    def test_drive_delegates_to_drive_script_with_args(self):
+        fake = FakeRunner()
+
+        code, _, _ = run_main(["drive", "--dry-run", "--host", "192.168.0.50", "--speed", "0.2"], fake)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            fake.calls,
+            [(
+                [
+                    sys.executable,
+                    str(tools.ROOT / "tools" / "drive.py"),
+                    "--dry-run",
+                    "--host",
+                    "192.168.0.50",
+                    "--speed",
+                    "0.2",
+                ],
+                tools.ROOT,
+            )],
+        )
+
+    def test_drive_propagates_exit_code(self):
+        fake = FakeRunner(returncode=1)
+
+        code, _, _ = run_main(["drive"], fake)
+
+        self.assertEqual(code, 1)
         self.assertEqual(len(fake.calls), 1)
 
 
