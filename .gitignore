@@ -1,5 +1,7 @@
 .pio/
 .vscode/
 tools/serial-plot/logs/
+tools/sim/runs/
+tools/sim/build/
 __pycache__/
 firmware/balance/src/wifi_secrets.h
