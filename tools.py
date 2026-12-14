@@ -140,6 +140,12 @@ def _run_tune(args: list[str], runner: Runner) -> int:
     return runner(cmd, ROOT)
 
 
+def _run_drive(args: list[str], runner: Runner) -> int:
+    """PC 키보드 조종 도구(tools/drive.py)를 실행한다. 인자는 그대로 넘긴다."""
+    cmd = [sys.executable, str(ROOT / "tools" / "drive.py"), *args]
+    return runner(cmd, ROOT)
+
+
 def _print_tool_list(stream: TextIO) -> None:
     """도구 이름과 한 줄 설명을 출력한다."""
     for tool in TOOLS.values():
@@ -169,6 +175,11 @@ TOOLS: dict[str, Tool] = {
     "build": Tool("build", "펌웨어 빌드: build [펌웨어] (기본 balance)", _run_build),
     "flash": Tool("flash", "펌웨어 굽기: flash [펌웨어] [--port 포트] (기본 balance, COM4)", _run_flash),
     "tune": Tool("tune", "실행 중 PID 계수 조회·변경·저장: tune <get|set|save|reset> [...]", _run_tune),
+    "drive": Tool(
+        "drive",
+        "PC 키보드 조종(#drv1 송신): drive [--host 주소] [--speed V] [--turn W] [--dry-run]",
+        _run_drive,
+    ),
 }
 
 
