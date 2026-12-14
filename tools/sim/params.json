@@ -1,0 +1,62 @@
+{
+  "body_mass_kg": {
+    "value": 0.13,
+    "source": "추정",
+    "note": "M5Stack Bala2 Fire 공식 순수 무게 154~161g 중 양쪽 바퀴 약 30g을 제외한 몸체 질량(저울 미측정)"
+  },
+  "com_height_m": {
+    "value": 0.0075,
+    "source": "실측",
+    "note": "무게중심 바닥에서 약 3cm - 바퀴 반지름 2.25cm = 바퀴 축 위 약 0.75cm (2026-12-14 균형점 측정, ±1cm 오차)"
+  },
+  "body_inertia_kgm2": {
+    "value": 0.00012,
+    "source": "추정",
+    "note": "몸체 크기 54x54x65mm 직육면체 근사(~7.7e-5)와 상단 M5Fire 배터리 질량 분포를 반영한 무게중심 기준 관성"
+  },
+  "wheel_radius_m": {
+    "value": 0.0225,
+    "source": "실측",
+    "note": "바퀴 지름 4.5cm 자 측정 (2026-12-14)"
+  },
+  "wheel_mass_kg": {
+    "value": 0.03,
+    "source": "추정",
+    "note": "양쪽 바퀴 2개 합산 질량(각 약 15g)"
+  },
+  "wheel_inertia_kgm2": {
+    "value": 1.2e-05,
+    "source": "추정",
+    "note": "양쪽 바퀴 원판 관성(m*r^2/2 ≈ 7.6e-6) + N20 1:30 기어박스 등가 회전자 관성"
+  },
+  "mount_offset_deg": {
+    "value": 0.28,
+    "source": "실측",
+    "note": "세션 28 정지 균형점 filt ≈ +0.28도 (47초간 엔코더 0클릭 정지)"
+  },
+  "motor_torque_per_cmd_nm": {
+    "value": 8e-05,
+    "source": "추정",
+    "note": "양쪽 N20 1:30 모터 합산 토크 계수(600 cmd에서 약 0.048 Nm, 정지 마찰 제외 후 약 0.039 Nm)"
+  },
+  "motor_back_emf_nms": {
+    "value": 0.000553,
+    "source": "추정",
+    "note": "바퀴 띄움 +150 -> 약 350 cps(5.787 rad/s) 실측(세션 21)에 맞춘 속도 비례 감쇠 ((150-110)*kt / 5.787)"
+  },
+  "motor_static_friction_nm": {
+    "value": 0.0088,
+    "source": "추정",
+    "note": "데드존 약 ±120 실측(세션 21·28)에 맞춘 정지 마찰 (110 * kt)"
+  },
+  "floor_angle_deg": {
+    "value": 80.0,
+    "source": "추정",
+    "note": "몸체가 바닥에 닿아 멈추는 기울기 각도(안전 게이트 래치 40도보다 큼)"
+  },
+  "gravity": {
+    "value": 9.81,
+    "source": "추정",
+    "note": "표준 중력가속도 (m/s^2)"
+  }
+}
