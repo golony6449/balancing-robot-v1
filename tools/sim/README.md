@@ -7,6 +7,7 @@
 레포 루트에서 `tools.py`로 실행합니다(`--no-show`를 주면 창을 띄우지 않고 파일만 저장합니다).
 
 ```bash
+python tools.py sim --live
 python tools.py sim stand --no-show
 python tools.py sim push --no-show
 python tools.py sim vkp50 --compare docs/journal/data/2026-12-12-speed-loop-tuning-session28-highlights.csv --segment vkp50_limit_cycle --no-show
@@ -16,6 +17,7 @@ python tools.py sim drive-step --no-show
 
 ## 시나리오와 주요 옵션
 
+- 실시간 놀이터: `--live` (키보드로 조종·밀기 `X`/`Z`, 슬라이더로 계수 6개 실시간 변경, `P` 일시정지, `R` 다시 세우기, `[`/`]` 배속, `Esc` 닫기. 시나리오 인자는 무시)
 - 시나리오: `stand`, `push`, `vkp50`, `vkp0-push`, `drive-step`
 - 길이·초기값·잡음: `--seconds 10`, `--tilt0 1.5`, `--noise`, `--seed 0`
 - 계수 덮어쓰기: `--kp --ki --kd --target-deg --vkp --vki`
