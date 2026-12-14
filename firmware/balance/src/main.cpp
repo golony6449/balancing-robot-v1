@@ -10,11 +10,10 @@
 #include <math.h>
 #include <stdio.h>
 
-#include "angle_pid.h"
 #include "bala_motor.h"
 #include "balance_toggle.h"
 #include "cal_store.h"
-#include "comp_filter.h"
+#include "control_step.h"
 #include "drive_cmd.h"
 #include "gyro_cal.h"
 #include "i2c_lock.h"
@@ -26,19 +25,14 @@
 #include "pid_protocol.h"
 #include "pid_service.h"
 #include "shared_state.h"
-#include "speed_loop.h"
-#include "wheel_speed.h"
 #include "telemetry_packet.h"
 #include "telemetry_queue.h"
-#include "tilt.h"
 #include "ui.h"
 
 namespace {
 
-constexpr uint32_t kControlPeriodMs = 5;     // 200Hz
-// 200Hz / 1 = 200Hz 안전 게이트·각도 PID·모터 명령 쓰기(SCRUM-364). 실측 지터가 넘치면 2(100Hz)로 조정한다.
-constexpr uint32_t kMotorCmdDivisor = 1;
-constexpr uint32_t kEncoderDivisor = 4;  // 200Hz / 4 = 50Hz 엔코더 읽기
+// 제어 주기·분주·필터 계수(kControlPeriodMs, kMotorCmdDivisor, kEncoderDivisor, kFilterAlpha)는
+// control_step.h에 있다(SCRUM-454, 펌웨어와 PC 시뮬레이터가 같이 쓴다).
 // 밸런싱 시작(SCRUM-365): A를 이만큼 길게 누르면 밸런싱 토글이 켜져 각도 PID 출력으로 모터를 돌린다.
 constexpr uint32_t kMotorTestHoldMs = 500;
 // 임대(lease) 기한: 화면/관리 태스크(20ms 주기)가 갱신을 멈추면 이 시간 안에 모터가 스스로 멈춘다.
@@ -60,9 +54,6 @@ constexpr uint32_t kNetToggleHoldMs = 1000;
 constexpr uint32_t kControlStallMs = 100;
 // 멈춘 동안 화면/관리 태스크가 모터 정지 명령을 이 간격으로 다시 쓴다.
 constexpr uint32_t kStallStopIntervalMs = 200;
-// 상보 필터 계수: 200Hz에서 시간 상수 τ ≈ 0.99 × 0.005 / 0.01 = 0.495초.
-// 100Hz에서 검증한 0.98(τ ≈ 0.49초, SCRUM-352)과 같은 시간 상수다.
-constexpr float kFilterAlpha = 0.99f;
 
 constexpr uint32_t kControlStackSize = 4096;
 constexpr uint32_t kUiStackSize = 4096;
@@ -336,51 +327,56 @@ void pollSerialPidCommand(char* lineBuf, size_t& lineLen, bool& lineOverflow) {
   }
 }
 
-// 제어 태스크: Core 1 고정, 200Hz. IMU 읽기·각도·상보 필터를 로컬에서 끝내고
-// 스냅샷 한 번으로 게시한다. 모터 명령 쓰기는 매 틱(200Hz), 엔코더 읽기는 4틱(50Hz)마다 한다.
+// control_step의 하드웨어 콜백(펌웨어 구현). IMU는 내부 I2C를 쓰므로 잠금 안에서 읽는다.
+// 못 잠그면 이번 틱은 실패 샘플(ok=false)로 둔다.
+ImuSample controlReadImu(void*) {
+  ImuSample s = {};
+  I2cGuard guard;
+  if (guard.locked()) {
+    s = imuRead();
+  }
+  return s;
+}
+
+// 잠금 하나 안에서 모터 쓰기 → (차례면) 엔코더 읽기. 못 잠그면 아무것도 하지 않는다(locked=false).
+// 엔코더 읽기는 모터 쓰기 성공 여부와 상관없이 시도한다(리팩터링 전과 같다).
+MotorIoResult controlMotorIo(void*, int32_t cmdL, int32_t cmdR, bool readEncoders) {
+  MotorIoResult r = {};
+  I2cGuard guard;
+  if (!guard.locked()) {
+    return r;
+  }
+  r.locked = true;
+  r.writeOk = bala::setMotorSpeed(cmdL, cmdR, &r.sentL, &r.sentR);
+  if (readEncoders) {
+    int32_t l = 0;
+    int32_t rr = 0;
+    r.encRead = bala::readEncoders(l, rr);
+    if (r.encRead) {
+      r.encL = l;
+      r.encR = rr;
+    }
+  }
+  return r;
+}
+
+// 제어 태스크: Core 1 고정, 200Hz. 한 틱의 제어 순서(IMU·각도·상보 필터·안전 게이트·PID·모터·엔코더·
+// 속도 루프)는 control_step(SCRUM-454)이 맡고, 여기서는 지터 기록·공유 상태 읽기·스냅샷 게시·
+// 텔레메트리 큐 넣기만 한다. 모터 명령 쓰기는 매 틱(200Hz), 엔코더 읽기는 4틱(50Hz)마다 한다.
 void controlTask(void*) {
-  float gyroDeg = 0.0f;   // 자이로만 쌓은 각도(드리프트 비교용으로 남겨 둔다)
-  float filterDeg = NAN;  // 상보 필터 각도. 첫 샘플에서 가속도 각도로 시작한다
-  bool gyroStarted = false;
-  uint32_t lastGyroUs = 0;
   uint32_t prevTickUs = 0;
   bool hasPrevTick = false;
-  uint32_t motorCmdTicks = kMotorCmdDivisor;  // 첫 틱에서 바로 한 번 쓴다(정지)
-  uint32_t encoderTicks = kEncoderDivisor;    // 첫 틱에서 바로 한 번 읽는다
-  int16_t motorL = 0;
-  int16_t motorR = 0;
-  int32_t encL = 0;
-  int32_t encR = 0;
-  // 바퀴 속도(SCRUM-366): 엔코더 읽기가 성공한 차례마다 실측 dt로 차분한다.
-  WheelSpeedState wheelSpeedState = {};
-  wheelSpeedReset(wheelSpeedState);
-  uint32_t lastEncUs = 0;
-  bool hasLastEnc = false;
-  float wheelSpeedRawCps = 0.0f;
-  float wheelSpeedCps = 0.0f;
-  // 속도·위치 PI(SCRUM-367). 안전 게이트가 허용할 때만 적분하고, 막히면 매 틱 리셋한다.
-  SpeedLoopState speedLoopState = {};
-  speedLoopReset(speedLoopState);
-  float tiltOffsetDeg = 0.0f;
   uint32_t seq = 0;
   uint32_t telemetryTicks = 0;
-  bool motorOk = true;
-  // 각도 PID(SCRUM-364) 적분 상태. 안전 게이트가 막으면 매 틱 리셋한다.
-  AnglePidState pidState = {};
-  anglePidReset(pidState);
-  float pidDtAccumSec = 0.0f;  // 모터 명령 차례 사이에 쌓인 dt. 쓸 때마다 0으로 되돌린다
-  // 안전 게이트(SCRUM-362). 시작 시점의 비상 정지 카운터를 "이미 본 값"으로 둔다.
-  SafetyState safety;
+
+  // 시작 시점의 비상 정지 카운터·조종 명령 수신 횟수를 "이미 본 값"으로 둔다.
+  ControlState ctl;
   {
     const EstopCounts counts = sharedReadEstopCounts();
-    safetyInit(safety, counts.estop, counts.clear);
+    controlStateInit(ctl, counts.estop, counts.clear, sharedReadDriveCmd().rxCount);
   }
-  SafetyOutput safetyOut = {false, SafetyReason::Rearm};
-  // 조종 목표 상태(SCRUM-438). 부팅 직후에는 중립 명령을 먼저 받아야 한다(Rearm).
-  DriveState driveState;
-  driveStateInit(driveState);
-  uint32_t driveRxSeen = sharedReadDriveCmd().rxCount;
-  DriveOutput drive = {0.0f, 0.0f, DriveReason::Rearm};
+  const ControlHw hw = {nullptr, controlReadImu, controlMotorIo};
+  ControlOutput out = {};
 
   TickType_t lastWake = xTaskGetTickCount();
 
@@ -394,135 +390,55 @@ void controlTask(void*) {
     prevTickUs = nowUs;
     hasPrevTick = true;
 
-    // IMU는 내부 I2C를 쓰므로 잠금 안에서 읽는다. 못 잠그면 이번 틱은 실패 샘플로 둔다.
-    ImuSample s = {};
-    {
-      I2cGuard guard;
-      if (guard.locked()) {
-        s = imuRead();
-      }
-    }
-
-    // tilt: 가속도로 구한 각도
-    const float tiltDeg = tiltFromAccel(s.ax, s.ay, s.az);
-
-    // 자이로 적분: 각도 += 회전 속도 × 지난 시간 (SCRUM-371, 보정 없이 드리프트 관찰)
-    bool hasRate = false;  // 이번 틱에 유효한 각속도(= 두 번째 유효 샘플부터)가 있는지
-    float rateDegPerSec = 0.0f;
-    if (s.ok) {          // 읽기 실패면 gx를 믿을 수 없으니 건너뛴다
-      if (!gyroStarted) {  // 첫 읽기: 시각만 기억한다(dt가 부팅 후 전체 시간이 되지 않게)
-        gyroStarted = true;
-        filterDeg = tiltDeg;  // 필터는 가속도 각도에서 시작한다(NAN이면 다음 걸음에서 다시 시도)
-      } else {
-        const float dtSec = (float)(nowUs - lastGyroUs) / 1000000.0f;
-        rateDegPerSec = -(s.gx - gyroOffset.x);  // 앞으로 기울 때 gx가 음수(실측)
-        gyroDeg = gyroDeg + rateDegPerSec * dtSec;
-
-        // 상보 필터(SCRUM-351): 자이로로 예측하고 가속도 각도로 조금씩 바로잡는다
-        filterDeg = compFilterStep(filterDeg, rateDegPerSec, dtSec, tiltDeg, kFilterAlpha);
-        hasRate = true;
-        pidDtAccumSec += dtSec;
-      }
-      lastGyroUs = nowUs;
-    }
-
+    // 틱 바깥 값을 공유 상태에서 읽는다. 데드맨·임대 판단은 이번 틱 millis 하나로 한다.
+    ControlInput in = {};
+    in.nowUs = nowUs;
+    in.nowMs = millis();
+    in.gyroOffset = gyroOffset;
     // SCRUM-364: 제어 틱마다 PID 설정(NVS 값 스냅샷)을 읽는다.
-    const PidParams pid = sharedReadPidParams();
-
-    // 모터: 200Hz로 안전 게이트를 거쳐 각도 PID 출력을 쓰고, 50Hz로 엔코더를 읽는다.
-    // 돌려도 되는 조건은 매번 안전 게이트가 판단한다.
-    //  - NORMAL 모드(USB 분리·유선 모드 꺼짐), IMU·각도 유효, 기울기·비상 정지 래치 없음
-    //  - 화면/관리 태스크가 갱신한 밸런싱 임대(lease) 기한이 아직 남아 있음(= 요청)
-    // 게이트가 막으면 적분을 리셋하고 0을 쓴다. 이번 틱에 못 잠그면 다음 차례에 다시 쓴다.
-    ++motorCmdTicks;
-    if (motorCmdTicks >= kMotorCmdDivisor) {
-      motorCmdTicks = 0;
-      const float pidDtSec = pidDtAccumSec;  // 이번 명령에 쓸 dt. 정지 뒤에도 1주기 값만 들어간다
-      pidDtAccumSec = 0.0f;
+    in.pid = sharedReadPidParams();
+    {
       const UiMeta meta = sharedReadUiMeta();
+      in.mode = meta.mode;
+    }
+    {
+      // 화면/관리 태스크가 갱신한 밸런싱 임대(lease) 기한이 아직 남아 있으면 요청이다.
       const uint32_t until = sharedReadMotorTestUntil();
-      const bool testActive =
-          until != 0 && (int32_t)(until - millis()) > 0;  // millis 넘침(49일)에도 맞게 차이로 비교
+      in.motorRequested =
+          until != 0 && (int32_t)(until - in.nowMs) > 0;  // millis 넘침(49일)에도 맞게 차이로 비교
+    }
+    {
       const EstopCounts counts = sharedReadEstopCounts();
-      const SafetyInput in = {meta.mode, s.ok, filterDeg, testActive, counts.estop, counts.clear};
-      safetyOut = safetyStep(safety, in);
-
-      // 조종 목표(SCRUM-438): netTask가 새로 게시한 명령이 있으면 목표 상태에 넣고, 안전 게이트
-      // 판단을 넣어 한 걸음 진행한다. 게이트가 막히면 목표도 0이다. 조종 목표는 게이트를 열거나
-      // 우회하지 못하며, 이번 변경에서는 모터 명령에 쓰지 않는다(표시·텔레메트리만).
-      {
-        const DriveCmdShared rx = sharedReadDriveCmd();
-        if (rx.rxCount != driveRxSeen) {
-          driveRxSeen = rx.rxCount;
-          driveStateOnCommand(driveState, rx.speedRps, rx.turnDps, rx.rxMs);
-        }
-        drive = driveStateStep(driveState, millis(), safetyOut.allow);
-      }
-
-      int16_t cmd = 0;  // 보드에 쓸 값(+ = 뒤). 앞으로 굴리려면 음수
-      if (safetyOut.allow && hasRate) {
-        // 속도 루프(SCRUM-367)가 만든 보정 각도를 목표에 더해 안쪽 각도 PID에 넘긴다.
-        // vkp=vki=0(기본값)이면 tiltOffsetDeg도 0이라 기존 SCRUM-365 동작과 같다.
-        PidParams effectivePid = pid;
-        effectivePid.targetDeg = pid.targetDeg + tiltOffsetDeg;
-        const AnglePidOutput pidOut = anglePidStep(pidState, effectivePid, filterDeg,
-                                                   rateDegPerSec, pidDtSec, bala::kMotorLimit);
-        cmd = anglePidToMotorBoardCmd(pidOut.forwardCmd);
-      } else {
-        anglePidReset(pidState);
-        speedLoopReset(speedLoopState);
-        tiltOffsetDeg = 0.0f;
-      }
-
-      ++encoderTicks;
-      const bool readEncNow = (encoderTicks >= kEncoderDivisor);
-      if (readEncNow) encoderTicks = 0;
-
-      I2cGuard guard;
-      if (guard.locked()) {
-        // TODO(SCRUM-442): 조종 목표 회전(drive.turnDps, deg/s, 왼쪽 = +)으로 좌우 바퀴 차이를 만든다.
-        motorOk = bala::setMotorSpeed(cmd, cmd, &motorL, &motorR);
-        if (!motorOk) {
-          motorL = 0;  // 쓰기에 실패하면 보드가 무엇을 받았는지 모른다. 표시는 0으로 둔다
-          motorR = 0;
-        }
-        if (readEncNow) {
-          int32_t l = 0;
-          int32_t r = 0;
-          if (bala::readEncoders(l, r)) {
-            encL = l;
-            encR = r;
-            // 실패한 차례는 lastEncUs를 건드리지 않아, 다음 성공 때 실제 간격으로 계산된다.
-            const float encDtSec =
-                hasLastEnc ? static_cast<float>(nowUs - lastEncUs) / 1000000.0f : 0.0f;
-            lastEncUs = nowUs;
-            hasLastEnc = true;
-            const WheelSpeedOutput ws = wheelSpeedStep(wheelSpeedState, encL, encR, encDtSec);
-            wheelSpeedRawCps = ws.valid ? ws.rawAvgCps : 0.0f;
-            wheelSpeedCps = ws.filteredCps;
-            // 속도 루프는 엔코더 읽기가 성공한 50Hz 차례에만 한 스텝 적분한다(SCRUM-367).
-            if (safetyOut.allow && ws.valid) {
-              // TODO(SCRUM-440): 조종 목표 앞뒤 속도(drive.speedRps, rev/s, 앞 = +)를 속도 루프
-              // 목표로 넣는다(지금은 목표 0 = 제자리 유지).
-              const SpeedLoopOutput sl =
-                  speedLoopStep(speedLoopState, pid.vkp, pid.vki, wheelSpeedCps, encDtSec);
-              tiltOffsetDeg = sl.tiltOffsetDeg;
-            } else if (!safetyOut.allow) {
-              // 정지 중 바퀴가 굴러도 재개 시 적분이 튀지 않게 매번 지운다.
-              speedLoopReset(speedLoopState);
-              tiltOffsetDeg = 0.0f;
-            }
-          }
-        }
-      } else {
-        motorOk = false;
-      }
+      in.estopCount = counts.estop;
+      in.estopClearCount = counts.clear;
+    }
+    {
+      // 조종 명령(SCRUM-438): netTask가 게시한 최신 명령. rxCount가 바뀌었을 때만 목표 상태에 들어간다.
+      const DriveCmdShared rx = sharedReadDriveCmd();
+      in.drive = ControlDriveRx{rx.speedRps, rx.turnDps, rx.rxMs, rx.rxCount};
     }
 
-    ControlSnapshot snap = {++seq,     s,      tiltDeg, gyroDeg, filterDeg,      motorOk,
-                            calSource, motorL, motorR,  encL,    encR,
-                            safetyOut.allow, safetyOut.reason, wheelSpeedRawCps, wheelSpeedCps,
-                            tiltOffsetDeg, drive.speedRps, drive.turnDps, drive.reason};
+    controlStep(ctl, in, hw, out);
+
+    ControlSnapshot snap = {++seq,
+                            out.imu,
+                            out.tiltDeg,
+                            out.gyroDeg,
+                            out.filterDeg,
+                            out.motorOk,
+                            calSource,
+                            out.motorL,
+                            out.motorR,
+                            out.encL,
+                            out.encR,
+                            out.safety.allow,
+                            out.safety.reason,
+                            out.wheelSpeedRawCps,
+                            out.wheelSpeedCps,
+                            out.tiltOffsetDeg,
+                            out.drive.speedRps,
+                            out.drive.turnDps,
+                            out.drive.reason};
     sharedPublishControl(snap);
 
     // 4틱마다(50Hz) 텔레메트리 샘플을 링 버퍼에 넣는다. Wi-Fi·I2C·동적 할당은 여기서 하지 않는다.
@@ -533,18 +449,18 @@ void controlTask(void*) {
       TelemetrySample ts = {};
       ts.tMs = millis();
       ts.mode = telemetryModeCode(meta.mode);
-      ts.tiltDeg = tiltDeg;
-      ts.gyroDeg = gyroDeg;
-      ts.filterDeg = filterDeg;
-      ts.gx = s.gx;
+      ts.tiltDeg = out.tiltDeg;
+      ts.gyroDeg = out.gyroDeg;
+      ts.filterDeg = out.filterDeg;
+      ts.gx = out.imu.gx;
       ts.batteryLevel = meta.batteryLevel;
       ts.jitterMaxUs = meta.lastJitterMaxUs;
-      ts.encL = encL;
-      ts.encR = encR;
-      ts.motorL = motorL;
-      ts.motorR = motorR;
-      ts.drvV = drive.speedRps;
-      ts.drvW = drive.turnDps;
+      ts.encL = out.encL;
+      ts.encR = out.encR;
+      ts.motorL = out.motorL;
+      ts.motorR = out.motorR;
+      ts.drvV = out.drive.speedRps;
+      ts.drvW = out.drive.turnDps;
       telemetryQueuePush(ts);
     }
   }
