@@ -146,6 +146,12 @@ def _run_drive(args: list[str], runner: Runner) -> int:
     return runner(cmd, ROOT)
 
 
+def _run_sim(args: list[str], runner: Runner) -> int:
+    """uv로 PC 시뮬레이터(bala-sim)를 실행한다. 인자는 그대로 넘긴다."""
+    cmd = ["uv", "run", "--project", "tools/sim", "bala-sim", *args]
+    return runner(cmd, ROOT)
+
+
 def _print_tool_list(stream: TextIO) -> None:
     """도구 이름과 한 줄 설명을 출력한다."""
     for tool in TOOLS.values():
@@ -179,6 +185,11 @@ TOOLS: dict[str, Tool] = {
         "drive",
         "PC 키보드 조종(#drv1 송신): drive [--host 주소] [--speed V] [--turn W] [--dry-run]",
         _run_drive,
+    ),
+    "sim": Tool(
+        "sim",
+        "PC 시뮬레이터 실행: sim [stand|push|vkp50|vkp0-push|drive-step] [옵션...]",
+        _run_sim,
     ),
 }
 

@@ -235,7 +235,7 @@ class MainTests(unittest.TestCase):
         code, out, _ = run_main(["list"], fake)
 
         self.assertEqual(code, 0)
-        for name in ("plot", "build", "flash", "tune", "drive"):
+        for name in ("plot", "build", "flash", "tune", "drive", "sim"):
             self.assertIn(name, out)
         self.assertEqual(fake.calls, [])
 
@@ -340,6 +340,22 @@ class DriveTests(unittest.TestCase):
 
         self.assertEqual(code, 1)
         self.assertEqual(len(fake.calls), 1)
+
+
+class SimTests(unittest.TestCase):
+    def test_sim_runs_uv_project(self):
+        fake = FakeRunner()
+
+        code, _, _ = run_main(["sim", "stand", "--no-show"], fake)
+
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            fake.calls,
+            [(
+                ["uv", "run", "--project", "tools/sim", "bala-sim", "stand", "--no-show"],
+                tools.ROOT,
+            )],
+        )
 
 
 if __name__ == "__main__":

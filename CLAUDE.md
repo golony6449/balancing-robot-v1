@@ -9,7 +9,8 @@ M5Stack Bala2 Fire(ESP32, 플래시 16MB, PSRAM 없음으로 보임) 밸런싱 �
 - `firmware/balance/`: 밸런싱 로봇 펌웨어(1단계: IMU 읽기 뼈대, B 버튼 유선 모드). PlatformIO, `pio run -t upload`
 - `docs/journal/`: 집필 노트. 책 『웹 개발자의 밸런싱 로봇 개발기』의 재료. 형식은 `thermostat-esp32`의 `docs/journal/`과 같다(이 노트에 대해, 사용자 발언 원문 그대로, 근거 표기 `실측`·`문헌 기반`·`추정`·`확인 필요`)
 - `tools/serial-plot/`: 시리얼 값을 PC에서 실시간 그래프로 보는 uv 프로젝트. 시리얼 원시 줄과 PC 단조 시각을 기록 파일로 남긴다
-- `tools.py`: 레포 도구 실행기(파이썬 표준 라이브러리만 사용). `python tools.py list`, `python tools.py build balance`, `python tools.py flash balance --port COM4`, `python tools.py plot --port COM4`, `python tools.py drive [--dry-run]`(PC 키보드 조종, `#drv1` 송신, SCRUM-439)
+- `tools/sim/`: PC 시뮬레이터 uv 프로젝트. 제어 순서는 `firmware/balance/src/control_step.*`에 있고 펌웨어와 시뮬레이터가 같은 코드를 컴파일해 같이 쓴다
+- `tools.py`: 레포 도구 실행기(파이썬 표준 라이브러리만 사용). `python tools.py list`, `python tools.py build balance`, `python tools.py flash balance --port COM4`, `python tools.py plot --port COM4`, `python tools.py drive [--dry-run]`(PC 키보드 조종, `#drv1` 송신, SCRUM-439), `python tools.py sim [시나리오]`(PC 시뮬레이터, SCRUM-454)
 - 조종 명령 `#drv1`(SCRUM-438): PC → 로봇 UDP 포트 5051(`DRIVE_PORT`), mDNS `bala2-v1.local`, 서명은 텔레메트리와 같은 HMAC 키. 파서·목표 상태는 `firmware/balance/src/drive_cmd.*`, 텔레메트리 샘플은 14열(`drv_v`·`drv_w` 추가)
 
 ## 하드웨어 메모(실측)
